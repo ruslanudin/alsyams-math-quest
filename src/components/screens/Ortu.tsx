@@ -1,0 +1,115 @@
+'use client';
+import { useState } from 'react';
+import * as E from '@/lib/engine.ts';
+import type { NodeId } from '@/lib/engine.ts';
+import { HARI, MAIN, TARGET_DETIK, addDays, baru, cekLencana, kuasai, parseDay, pelindungAda, posisi, rangkaian, today, type Mode } from '@/lib/store.ts';
+import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
+import { labelMinat } from './Awal.tsx';
+import { HasilMisi, SalinStruk } from './Misi.tsx';
+
+export function GerbangOrtu() {
+  const { S, go } = useGame();
+  const [[a, b]] = useState(() => [6 + Math.floor(Math.random() * 4), 6 + Math.floor(Math.random() * 4)]);
+  const [isi, setIsi] = useState('');
+  const [salah, setSalah] = useState(false);
+  return (
+    <>
+      <div className="wrap">
+        <Kembali ke={() => go(S.profil ? 'pulau' : 'sambut')} judul="Untuk orang tua" />
+        <form className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+          onSubmit={(e) => { e.preventDefault(); if (Number(isi) === a * b) go('ortu'); else setSalah(true); }}>
+          <label htmlFor="kunciOrtu">Bagian ini untuk orang tua dan guru. Berapa {a} × {b}?</label>
+          <input id="kunciOrtu" className="field" inputMode="numeric" autoComplete="off" autoFocus value={isi} onChange={(e) => setIsi(e.target.value)} />
+          {salah ? <p style={{ color: 'var(--coral)', fontWeight: 700 }}>Jawaban belum tepat.</p> : null}
+          <button className="btn" type="submit">Masuk</button>
+        </form>
+      </div>
+      <Kaki />
+    </>
+  );
+}
+
+export function Ortu() {
+  const { S, ubah, go } = useGame();
+  const [hapus, setHapus] = useState(false);
+  if (!S.profil) return null;
+  const pos = posisi(S);
+  const days = Array.from({ length: 7 }, (_, k) => addDays(today(), k - 6));
+  const mx = Math.max(TARGET_DETIK, ...days.map((d) => S.waktu[d] || 0));
+  const minggu = days.reduce((s, d) => s + (S.waktu[d] || 0), 0);
+  const sulit = (Object.entries(S.stat) as [NodeId, { soal: number; pertama: number; bantu: number }][])
+    .filter(([, s]) => s.soal >= 3).map(([id, s]) => ({ id, acc: s.pertama / s.soal, s }))
+    .filter((x) => x.acc < 0.8).sort((x, y) => x.acc - y.acc).slice(0, 3);
+  const kuasaiN = MAIN.filter((id) => kuasai(S, id)).length;
+  return (
+    <>
+      <TopBar />
+      <div className="wrap">
+        <h2>Laporan {S.profil.nama || 'anak'}</h2>
+        <div className="grid2">
+          <div className="card"><p className="muted small">Posisi di peta</p><p className="num" style={{ fontSize: 26 }}>Pulau Hitung · {pos.nama}</p></div>
+          <div className="card"><p className="muted small">Zona Bilangan dikuasai</p><p className="num" style={{ fontSize: 40 }}>{Math.round((kuasaiN / 6) * 100)}%</p>
+            <div className="bar"><i style={{ width: (kuasaiN / 6) * 100 + '%', background: 'var(--leaf)' }} /></div></div>
+        </div>
+        <div className="card">
+          <h3>Waktu belajar 7 hari terakhir</h3>
+          <p className="muted small">{Math.round(minggu / 60)} menit minggu ini · target 10 menit per hari · rangkaian {rangkaian(S)} hari · pelindung {pelindungAda(S) ? 'tersedia' : 'terpakai'}</p>
+          <div className="days" style={{ marginTop: 10 }}>
+            {days.map((d) => {
+              const v = S.waktu[d] || 0;
+              return <div key={d}><span>{Math.round(v / 60)}</span><i style={{ height: Math.round((v / mx) * 80) + '%', background: v >= TARGET_DETIK ? 'var(--leaf)' : undefined }} /><span>{HARI[parseDay(d).getDay()]}</span></div>;
+            })}
+          </div>
+        </div>
+        <div className="card">
+          <h3>Keterampilan yang sedang sulit</h3>
+          {sulit.length ? sulit.map((x) => (
+            <div key={x.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
+              <b>{E.NODE[x.id].title}</b> · {Math.round(x.acc * 100)}% benar di percobaan pertama ({x.s.soal} soal)
+              <p className="small">Di rumah: {E.NODE[x.id].rumah}</p>
+            </div>
+          )) : <p className="muted">Belum ada. Bagian ini terisi setelah anak mengerjakan minimal 3 soal di satu level dan benarnya di bawah 80 persen.</p>}
+        </div>
+        <div className="card">
+          <h3>Galeri hasil misi</h3>
+          {S.galeri.length ? <><HasilMisi k={S.galeri[0]} /><div className="row" style={{ marginTop: 10 }}><SalinStruk k={S.galeri[0]} /></div></>
+            : <p className="muted">Menu dan struk Warung Mini muncul di sini setelah misi selesai.</p>}
+        </div>
+        <div className="card">
+          <h3>Peta kurikulum zona Bilangan</h3>
+          <div className="scroll">
+            <table className="stack">
+              <thead><tr><th>Level</th><th>Kurikulum Merdeka</th><th>Cambridge</th></tr></thead>
+              <tbody>{E.NODES.map((n) => <tr key={n.id}><td data-l="Level">{n.title}</td><td data-l="Kurikulum Merdeka">{n.cp}</td><td data-l="Cambridge">{n.cam}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p className="small muted" style={{ marginTop: 8 }}>Minat anak: {labelMinat(S.profil.minat)}. Mode: {S.profil.mode}.</p>
+        </div>
+        <div className="card">
+          <h3>Pengaturan</h3>
+          <label htmlFor="setMode" className="switch"><span>Mode kurikulum</span>
+            <select id="setMode" className="field" style={{ width: 'auto', minHeight: 44 }} value={S.profil.mode}
+              onChange={(e) => ubah((S2) => { if (S2.profil) S2.profil.mode = e.target.value as Mode; cekLencana(S2); })}>
+              <option value="nasional">Nasional</option><option value="cambridge">Cambridge</option><option value="gabungan">Gabungan</option>
+            </select>
+          </label>
+          <label className="switch" htmlFor="setBaca"><span>Bacakan soal otomatis</span>
+            <input type="checkbox" id="setBaca" checked={S.set.bacakan} onChange={(e) => ubah((S2) => { S2.set.bacakan = e.target.checked; })} /></label>
+          <label className="switch" htmlFor="setUji"><span>Mode uji coba: buka semua level dan misi</span>
+            <input type="checkbox" id="setUji" checked={S.set.ujiBuka} onChange={(e) => ubah((S2) => { S2.set.ujiBuka = e.target.checked; })} /></label>
+          {hapus ? (
+            <div className="row" style={{ marginTop: 10 }}>
+              <span style={{ fontWeight: 800, color: 'var(--coral)' }}>Hapus semua kemajuan di perangkat ini?</span>
+              <button className="btn alt" onClick={() => setHapus(false)}>Batal</button>
+              <button className="btn" style={{ background: 'var(--coral)', color: '#fff', boxShadow: 'none' }} onClick={() => { ubah((S2) => { Object.assign(S2, baru()); }); go('sambut'); }}>Ya, hapus</button>
+            </div>
+          ) : <button className="link" style={{ paddingLeft: 0 }} onClick={() => setHapus(true)}>Hapus kemajuan dan mulai dari awal</button>}
+          <p className="small muted" style={{ marginTop: 6 }}>Kemajuan tersimpan di browser perangkat ini saja.</p>
+        </div>
+        <button className="btn wide" onClick={() => go('pulau')}>Kembali ke Pulau Hitung</button>
+      </div>
+      <Kaki />
+    </>
+  );
+}
+
