@@ -148,3 +148,10 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.top,.foot,.btn,.lvtop,.mentor,.toast{display:none!important}body{background:#fff}.card{box-shadow:none}}
+/* zona dan pilihan bergambar */
+.zone{cursor:pointer}
+.zone .zpct{font-size:12px;font-weight:700;opacity:.85}
+.ch.txt{font-size:clamp(18px,5vw,22px);line-height:1.15;padding:10px 8px}
+.ch.img{display:flex;align-items:center;justify-content:center;min-height:92px;padding:6px}
+.ch.img svg{width:auto;height:72px;max-width:100%}
+th.zrow{background:var(--bg);font-weight:800}

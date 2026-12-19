@@ -80,12 +80,13 @@ export function Sapa({ children, mood }: { children: ReactNode; mood?: string })
   );
 }
 
-const EQ = /^[\d\s+−=?_,]+$/;
+const EQ = /^[\d\s+−×=?_,]+$/;
 export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis = false, onJawab }: {
   q: Soal; salah?: number[]; benar?: number | null; kunci?: boolean; hintVis?: boolean; onJawab: (i: number) => void;
 }) {
   const { bacakan } = useGame();
   const parts = q.prompt.split('__');
+  const kata = q.choices.some((c) => !/^[\d<>=]+$/.test(c.label));
   return (
     <div className="card q">
       <div className="qtext">
@@ -99,9 +100,10 @@ export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis 
       <div className={'choices' + (q.choices.length === 3 ? ' c3' : '')}>
         {q.choices.map((c, i) => {
           const no = salah.includes(i);
+          const jenis = c.gambar ? ' img' : kata ? ' txt' : '';
           return (
-            <button key={i} className={'ch' + (no ? ' no' : '') + (benar === i ? ' yes' : '')} disabled={kunci || no} onClick={() => onJawab(i)}>
-              {c.label}
+            <button key={i} className={'ch' + jenis + (no ? ' no' : '') + (benar === i ? ' yes' : '')} disabled={kunci || no} onClick={() => onJawab(i)} aria-label={c.gambar ? c.label : undefined}>
+              {c.gambar ? <Svg html={G.visual(c.gambar)} /> : c.label}
             </button>
           );
         })}

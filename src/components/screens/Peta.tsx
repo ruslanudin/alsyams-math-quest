@@ -2,7 +2,7 @@
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
-import { LENCANA, MAIN, TARGET_DETIK, bonusWajib, misiTerbuka, pelindungAda, posisi, terbuka, today } from '@/lib/store.ts';
+import { LENCANA, TARGET_DETIK, bonusWajib, misiTerbuka, pelindungAda, persenZona, posisi, posisiZona, terbuka, today, zonaSelesai } from '@/lib/store.ts';
 import { Bintang, Kaki, Svg, TopBar, useGame } from '../ui.tsx';
 
 export function Dunia() {
@@ -29,14 +29,20 @@ export function Dunia() {
   );
 }
 
-const SEQ: NodeId[] = ['n1', 'n2', 'bonus', 'n3', 'n4', 'n5', 'n6'];
-
 export function Pulau() {
-  const { S, go, toast } = useGame();
+  const { S, ubah, go, toast, data } = useGame();
   const det = S.waktu[today()] || 0;
   const pct = Math.min(100, Math.round((det / TARGET_DETIK) * 100));
-  const pos = posisi(S).id;
   const misiBuka = misiTerbuka(S);
+  const zona = E.ZONA_BY[(data.zona as E.ZonaId) || S.zona || 'bilangan'];
+  const pos = posisiZona(S, zona);
+  const pilihZona = (id: E.ZonaId) => { ubah((S2) => { S2.zona = id; }); go('pulau', { zona: id }); };
+  const kunciPesan = (id: NodeId) => {
+    const syarat = zona.syarat[id];
+    return syarat ? 'Level bonus ini terbuka setelah ' + E.NODE[syarat].title + ' dikuasai.' : 'Kuasai level sebelumnya dulu (minimal 2 bintang).';
+  };
+  const semuaSelesai = E.ZONA.every((z) => zonaSelesai(S, z)) && S.misi.selesai;
+  let k = 0;
   return (
     <>
       <TopBar />
@@ -51,46 +57,52 @@ export function Pulau() {
         </div>
       </section>
       <div className="wrap">
-        <div className="zones" role="list">
-          {['Bilangan', 'Aljabar', 'Pengukuran', 'Geometri', 'Data dan Peluang'].map((z, i) => (
-            <span key={z} role="listitem" className={'zone ' + (i === 0 ? 'on' : 'off')}>
-              {i ? <Svg html={G.icon('lock', 16)} /> : null}{z}{i ? ' · segera' : ''}
-            </span>
-          ))}
+        <div className="zones" role="tablist" aria-label="Zona Pulau Hitung">
+          {E.ZONA.map((z) => {
+            const on = z.id === zona.id, selesai = zonaSelesai(S, z);
+            return (
+              <button key={z.id} role="tab" aria-selected={on} className={'zone ' + (on ? 'on' : '')} onClick={() => pilihZona(z.id)}>
+                {selesai ? <Svg html={G.icon('check', 16, on ? '#fff' : 'var(--ok)')} /> : null}{z.nama}
+                <span className="zpct">{persenZona(S, z)}%</span>
+              </button>
+            );
+          })}
         </div>
-        <div className="path">
-          {SEQ.map((id, i) => {
-            const N = E.NODE[id], n = S.nodes[id], open = terbuka(S, id);
+        <div className="path" role="tabpanel" aria-label={'Zona ' + zona.nama}>
+          {zona.seq.map((id) => {
+            const N = E.NODE[id], n = S.nodes[id], open = terbuka(S, id), i = k++;
             const tag = N.bonus ? 'Bonus Cambridge' + (bonusWajib(S) ? ', wajib' : ', pilihan') : n?.tes && !n.bintang ? 'Lulus tes' : '';
             return (
               <button key={id} className={'node p' + (i % 4) + (open ? '' : ' lock') + (pos === id ? ' now' : '')}
-                onClick={() => open ? go('level', { node: id }) : toast(N.bonus ? 'Level bonus ini terbuka setelah Bilangan sampai 100 dikuasai.' : 'Kuasai level sebelumnya dulu (minimal 2 bintang).')}
+                onClick={() => open ? go('level', { node: id }) : toast(kunciPesan(id))}
                 aria-label={N.title + (open ? ', ' + (n?.bintang ?? 0) + ' bintang' : ', terkunci')}>
-                <span className="dot">{!open ? <Svg html={G.icon('lock', 28)} /> : N.bonus ? <span style={{ fontSize: 17 }}>2·5·10</span> : MAIN.indexOf(id) + 1}</span>
+                <span className="dot">{!open ? <Svg html={G.icon('lock', 28)} /> : N.bonus ? <span style={{ fontSize: id === 'bonus' ? 17 : 15 }}>{id === 'bonus' ? '2·5·10' : N.short}</span> : zona.main.indexOf(id) + 1}</span>
                 <span className="nm">{N.title}</span>
                 {tag ? <span className="tag">{tag}</span> : null}
                 <span className="st">{open ? <Bintang n={n?.bintang ?? 0} size={18} /> : null}</span>
               </button>
             );
           })}
-          <button className={'node misi p3' + (misiBuka ? '' : ' lock') + (pos === 'misi' ? ' now' : '')}
-            onClick={() => misiBuka ? go('misi') : toast('Misi terbuka setelah Tambah dan Kurang sampai 20 dikuasai.')} aria-label="Misi Warung Mini">
-            <span className="dot"><Svg html={misiBuka ? G.item('kue', 46) : G.icon('lock', 28)} /></span>
-            <span className="nm">Misi Warung Mini</span><span className="tag">Misi proyek</span>
-            <span className="st">{S.misi.selesai ? <Svg html={G.icon('check', 18, 'var(--ok)')} /> : null}</span>
-          </button>
-          <button className="node lock p0" onClick={() => toast('Gerbang ke Kepulauan Kali-Bagi akan berisi tantangan campuran lima zona. Segera hadir.')}>
+          {zona.id === 'bilangan' ? (
+            <button className={'node misi p' + (k++ % 4) + (misiBuka ? '' : ' lock') + (posisi(S).id === 'misi' ? ' now' : '')}
+              onClick={() => misiBuka ? go('misi') : toast('Misi terbuka setelah Tambah dan Kurang sampai 20 dikuasai.')} aria-label="Misi Warung Mini">
+              <span className="dot"><Svg html={misiBuka ? G.item('kue', 46) : G.icon('lock', 28)} /></span>
+              <span className="nm">Misi Warung Mini</span><span className="tag">Misi proyek</span>
+              <span className="st">{S.misi.selesai ? <Svg html={G.icon('check', 18, 'var(--ok)')} /> : null}</span>
+            </button>
+          ) : null}
+          <button className={'node lock p' + (k++ % 4)} onClick={() => toast(semuaSelesai ? 'Kamu sudah menyelesaikan Pulau Hitung! Gerbang ke Kepulauan Kali-Bagi masih dibangun.' : 'Gerbang ke Kepulauan Kali-Bagi terbuka setelah kelima zona dan misi Warung Mini selesai. Pulau 2 masih dibangun.')}>
             <span className="dot"><Svg html={G.icon('lock', 28)} /></span><span className="nm">Gerbang Pulau 2</span><span className="tag">Segera</span><span className="st" />
           </button>
         </div>
         <div className="card">
           <h3>Lencanaku</h3>
           <div className="badges" style={{ marginTop: 10 }}>
-            {Object.entries(LENCANA).map(([k, l]) => {
-              const punya = S.lencana.includes(k);
+            {Object.entries(LENCANA).map(([key, l]) => {
+              const punya = S.lencana.includes(key);
               return (
-                <div key={k} className={'badge' + (punya ? '' : ' no')}>
-                  <Svg html={G.lencana(k, 40)} />
+                <div key={key} className={'badge' + (punya ? '' : ' no')}>
+                  <Svg html={G.lencana(key, 40)} />
                   <div>{l.nama}{punya ? null : <><br /><span className="small">{l.cara}</span></>}</div>
                 </div>
               );

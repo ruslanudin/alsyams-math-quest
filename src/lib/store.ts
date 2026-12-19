@@ -1,6 +1,6 @@
 /* Keadaan pemain dan aturan kemajuan. Saat ini disimpan di localStorage perangkat;
    lihat src/lib/supabase.ts untuk sinkronisasi ke Supabase setelah login keluarga dibuat. */
-import { NODE, type Harga, type NodeId, type Pembeli } from './engine.ts';
+import { NODE, ZONA, ZONA_BY, type Harga, type InfoZona, type NodeId, type Pembeli, type ZonaId } from './engine.ts';
 
 export const KEY = 'alsyams-math-quest-v1';
 export const MAIN: NodeId[] = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'];
@@ -14,7 +14,9 @@ export interface Karya { tanggal: string; harga: Harga; daftar: Pembeli[]; terla
 export interface State {
   v: 1;
   profil: Profil | null;
-  tes: { mulai: number; tanggal?: string; lewat?: boolean } | null;
+  tes: { mulai: number; tanggal?: string; lewat?: boolean; zona?: Partial<Record<ZonaId, number>> } | null;
+  /** Zona yang terakhir dibuka di peta pulau. */
+  zona?: ZonaId;
   nodes: Partial<Record<NodeId, NodeState>>;
   xp: number;
   lencana: string[];
@@ -54,17 +56,30 @@ export const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 // ---------- aturan kemajuan ----------
 export const kuasai = (S: State, id: NodeId) => { const n = S.nodes[id]; return !!n && (n.bintang >= 2 || n.tes); };
+/** Setiap zona terbuka sendiri-sendiri: level pertama selalu terbuka, level berikutnya setelah level sebelumnya dikuasai,
+    level bonus setelah level syaratnya dikuasai. */
 export function terbuka(S: State, id: NodeId) {
-  if (S.set.ujiBuka || id === 'n1') return true;
-  if (id === 'bonus') return kuasai(S, 'n2');
-  const i = MAIN.indexOf(id);
-  return kuasai(S, MAIN[i - 1]) || kuasai(S, id);
+  if (S.set.ujiBuka) return true;
+  const z = ZONA_BY[NODE[id].zona];
+  if (id === z.main[0]) return true;
+  const syarat = z.syarat[id];
+  if (syarat) return kuasai(S, syarat) || kuasai(S, id);
+  const i = z.main.indexOf(id);
+  return kuasai(S, z.main[i - 1]) || kuasai(S, id);
 }
 export const misiTerbuka = (S: State) => S.set.ujiBuka || (kuasai(S, 'n5') && kuasai(S, 'n6'));
 export const bonusWajib = (S: State) => !!S.profil && S.profil.mode !== 'nasional';
+/** Level berikutnya yang perlu dikerjakan di satu zona, atau null kalau zona itu sudah selesai. */
+export function posisiZona(S: State, z: InfoZona): NodeId | null {
+  for (const id of z.main) if (!kuasai(S, id)) return id;
+  if (bonusWajib(S)) for (const id of z.bonus) if (!kuasai(S, id)) return id;
+  return null;
+}
+export const zonaSelesai = (S: State, z: InfoZona) => posisiZona(S, z) === null;
+/** Persentase level utama zona yang sudah dikuasai. */
+export const persenZona = (S: State, z: InfoZona) => Math.round((z.main.filter((id) => kuasai(S, id)).length / z.main.length) * 100);
 export function posisi(S: State): { id: string; nama: string } {
-  for (const id of MAIN) if (!kuasai(S, id)) return { id, nama: NODE[id].title };
-  if (bonusWajib(S) && !kuasai(S, 'bonus')) return { id: 'bonus', nama: NODE.bonus.title };
+  for (const z of ZONA) { const id = posisiZona(S, z); if (id) return { id, nama: z.nama + ': ' + NODE[id].title }; }
   if (!S.misi.selesai) return { id: 'misi', nama: 'Misi Warung Mini' };
   return { id: 'gerbang', nama: 'Gerbang ke Kepulauan Kali-Bagi' };
 }
@@ -72,15 +87,21 @@ export function posisi(S: State): { id: string; nama: string } {
 export const LENCANA: Record<string, { nama: string; cara: string }> = {
   langkah: { nama: 'Langkah Pertama', cara: 'Selesaikan satu level' },
   bilangan: { nama: 'Ahli Bilangan Pulau Hitung', cara: 'Kuasai semua level zona Bilangan' },
+  aljabar: { nama: 'Ahli Pola Pulau Hitung', cara: 'Kuasai semua level zona Aljabar' },
+  ukur: { nama: 'Ahli Ukur Pulau Hitung', cara: 'Kuasai semua level zona Pengukuran' },
+  geo: { nama: 'Ahli Bangun Pulau Hitung', cara: 'Kuasai semua level zona Geometri' },
+  data: { nama: 'Ahli Data Pulau Hitung', cara: 'Kuasai semua level zona Data dan Peluang' },
   warung: { nama: 'Pemilik Warung', cara: 'Selesaikan misi Warung Mini' },
+  pulau: { nama: 'Penjelajah Pulau Hitung', cara: 'Selesaikan kelima zona dan misi Warung Mini' },
 };
 /** Memberi lencana yang syaratnya terpenuhi. Mengubah S dan mengembalikan lencana yang baru didapat. */
 export function cekLencana(S: State): string[] {
   const dapat: string[] = [];
   const beri = (k: string) => { if (!S.lencana.includes(k)) { S.lencana.push(k); dapat.push(k); } };
   if (Object.values(S.nodes).some((n) => n && n.main > 0)) beri('langkah');
-  if (MAIN.every((id) => kuasai(S, id)) && (!bonusWajib(S) || kuasai(S, 'bonus'))) beri('bilangan');
+  for (const z of ZONA) if (zonaSelesai(S, z)) beri(z.lencana);
   if (S.misi.selesai) beri('warung');
+  if (S.misi.selesai && ZONA.every((z) => zonaSelesai(S, z))) beri('pulau');
   return dapat;
 }
 

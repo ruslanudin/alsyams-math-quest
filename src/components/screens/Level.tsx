@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { HasilSoal, NodeId, Soal } from '@/lib/engine.ts';
-import { LENCANA, MAIN, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib/store.ts';
+import { LENCANA, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib/store.ts';
 import { Bintang, KartuSoal, Kaki, Mentor, Svg, useGame } from '../ui.tsx';
 
 const PUJI = ['Hebat!', 'Tepat sekali!', 'Keren!', 'Mantap!', 'Pintar!', 'Betul!'];
@@ -16,8 +16,9 @@ export function Level() {
   const prompts = useRef(new Set<string>());
   const buat = (): Soal => {
     let q: Soal, coba = 0;
-    do { q = E.soal(node); coba++; } while (prompts.current.has(q.prompt) && coba < 15);
-    prompts.current.add(q.prompt);
+    const kunciSoal = (x: Soal) => x.prompt + JSON.stringify(x.visual);
+    do { q = E.soal(node); coba++; } while (prompts.current.has(kunciSoal(q)) && coba < 15);
+    prompts.current.add(kunciSoal(q));
     return q;
   };
   const [q, setQ] = useState<Soal>(buat);
@@ -67,7 +68,7 @@ export function Level() {
       return;
     }
     const b = E.bintang(semua), xp = semua.reduce((s, h) => s + (h.xp || 0), 0);
-    const hitungBuka = (S2: typeof S) => MAIN.filter((id) => terbuka(S2, id)).length + (misiTerbuka(S2) ? 1 : 0);
+    const hitungBuka = (S2: typeof S) => E.NODES.filter((n) => terbuka(S2, n.id)).length + (misiTerbuka(S2) ? 1 : 0);
     const sebelum = hitungBuka(S);
     let lenc: string[] = [], sesudah = sebelum;
     ubah((S2) => {
@@ -84,7 +85,7 @@ export function Level() {
     <>
       <div className="wrap" style={{ paddingBottom: 8 }}>
         <div className="lvtop">
-          <button className="ibtn" style={{ background: 'var(--card)' }} onClick={() => go('pulau')} aria-label="Kembali ke pulau"><Svg html={G.icon('back')} /></button>
+          <button className="ibtn" style={{ background: 'var(--card)' }} onClick={() => go('pulau', { zona: N.zona })} aria-label="Kembali ke pulau"><Svg html={G.icon('back')} /></button>
           <h3>{N.title}</h3>
           <div className="dots" aria-label={'Soal ' + (i + 1) + ' dari ' + SOAL_PER_LEVEL}>
             {Array.from({ length: SOAL_PER_LEVEL }, (_, k) => {
@@ -124,7 +125,7 @@ export function LevelAkhir() {
         ))}
         <div className="row" style={{ justifyContent: 'center' }}>
           <button className="btn alt" onClick={() => go('level', { node })}>Main lagi</button>
-          <button className="btn" onClick={() => go('pulau')} autoFocus>Ke peta pulau</button>
+          <button className="btn" onClick={() => go('pulau', { zona: E.NODE[node].zona })} autoFocus>Ke peta pulau</button>
         </div>
       </div>
       <Kaki />

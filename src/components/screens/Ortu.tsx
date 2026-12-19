@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
-import { HARI, MAIN, TARGET_DETIK, addDays, baru, cekLencana, kuasai, parseDay, pelindungAda, posisi, rangkaian, today, type Mode } from '@/lib/store.ts';
+import { HARI, TARGET_DETIK, addDays, baru, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, rangkaian, today, type Mode } from '@/lib/store.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { labelMinat } from './Awal.tsx';
 import { HasilMisi, SalinStruk } from './Misi.tsx';
@@ -40,7 +40,8 @@ export function Ortu() {
   const sulit = (Object.entries(S.stat) as [NodeId, { soal: number; pertama: number; bantu: number }][])
     .filter(([, s]) => s.soal >= 3).map(([id, s]) => ({ id, acc: s.pertama / s.soal, s }))
     .filter((x) => x.acc < 0.8).sort((x, y) => x.acc - y.acc).slice(0, 3);
-  const kuasaiN = MAIN.filter((id) => kuasai(S, id)).length;
+  const totalMain = E.ZONA.reduce((x, z) => x + z.main.length, 0);
+  const kuasaiN = E.ZONA.reduce((x, z) => x + z.main.filter((id) => kuasai(S, id)).length, 0);
   return (
     <>
       <TopBar />
@@ -48,8 +49,23 @@ export function Ortu() {
         <h2>Laporan {S.profil.nama || 'anak'}</h2>
         <div className="grid2">
           <div className="card"><p className="muted small">Posisi di peta</p><p className="num" style={{ fontSize: 26 }}>Pulau Hitung · {pos.nama}</p></div>
-          <div className="card"><p className="muted small">Zona Bilangan dikuasai</p><p className="num" style={{ fontSize: 40 }}>{Math.round((kuasaiN / 6) * 100)}%</p>
-            <div className="bar"><i style={{ width: (kuasaiN / 6) * 100 + '%', background: 'var(--leaf)' }} /></div></div>
+          <div className="card"><p className="muted small">Pulau Hitung dikuasai</p><p className="num" style={{ fontSize: 40 }}>{Math.round((kuasaiN / totalMain) * 100)}%</p>
+            <div className="bar"><i style={{ width: (kuasaiN / totalMain) * 100 + '%', background: 'var(--leaf)' }} /></div></div>
+        </div>
+        <div className="card">
+          <h3>Kemajuan per zona</h3>
+          <div className="list" style={{ marginTop: 10 }}>
+            {E.ZONA.map((z) => {
+              const id = posisiZona(S, z);
+              return (
+                <div key={z.id} style={{ flexDirection: 'column', alignItems: 'stretch', gap: 4 }}>
+                  <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>{z.nama}</span><span>{persenZona(S, z)}%</span></span>
+                  <div className="bar" style={{ height: 10 }}><i style={{ width: persenZona(S, z) + '%', background: 'var(--leaf)' }} /></div>
+                  <span className="small muted" style={{ fontWeight: 600 }}>{id ? 'Sekarang: ' + E.NODE[id].title : 'Selesai'}</span>
+                </div>
+              );
+            })}
+          </div>
         </div>
         <div className="card">
           <h3>Waktu belajar 7 hari terakhir</h3>
@@ -76,11 +92,14 @@ export function Ortu() {
             : <p className="muted">Menu dan struk Warung Mini muncul di sini setelah misi selesai.</p>}
         </div>
         <div className="card">
-          <h3>Peta kurikulum zona Bilangan</h3>
+          <h3>Peta kurikulum Pulau Hitung</h3>
           <div className="scroll">
             <table className="stack">
               <thead><tr><th>Level</th><th>Kurikulum Merdeka</th><th>Cambridge</th></tr></thead>
-              <tbody>{E.NODES.map((n) => <tr key={n.id}><td data-l="Level">{n.title}</td><td data-l="Kurikulum Merdeka">{n.cp}</td><td data-l="Cambridge">{n.cam}</td></tr>)}</tbody>
+              <tbody>{E.ZONA.map((z) => [
+                <tr key={z.id}><th colSpan={3} className="zrow">{z.nama}</th></tr>,
+                ...z.seq.map((id) => { const n = E.NODE[id]; return <tr key={n.id}><td data-l="Level">{n.title}{n.bonus ? ' (bonus)' : ''}</td><td data-l="Kurikulum Merdeka">{n.cp}</td><td data-l="Cambridge">{n.cam}</td></tr>; }),
+              ])}</tbody>
             </table>
           </div>
           <p className="small muted" style={{ marginTop: 8 }}>Minat anak: {labelMinat(S.profil.minat)}. Mode: {S.profil.mode}.</p>

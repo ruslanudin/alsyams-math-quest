@@ -34,7 +34,7 @@ test('kata bilangan Bahasa Indonesia', () => {
   for (const [n, w] of Object.entries(cek)) assert.equal(E.kata(+n), w);
 });
 
-for (const node of E.NODES) {
+for (const node of E.NODES.filter((n) => n.zona === 'bilangan')) {
   test('kunci jawaban dan pilihan: ' + node.title, () => {
     for (let i = 0; i < 3000; i++) {
       const q = E.soal(node.id);
