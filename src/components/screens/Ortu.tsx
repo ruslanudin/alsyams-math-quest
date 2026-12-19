@@ -8,6 +8,7 @@ import { labelMinat } from './Awal.tsx';
 import { HasilMisi, SalinStruk } from './Misi.tsx';
 import { HasilPesta, SalinPesta } from './Pesta.tsx';
 import { HasilTaman, SalinTaman } from './Taman.tsx';
+import { HasilHarta, SalinHarta } from './Harta.tsx';
 
 export function GerbangOrtu() {
   const { S, go } = useGame();
@@ -110,6 +111,10 @@ export function Ortu() {
           <div style={{ marginTop: 14 }}>
             {S.galeri3?.length ? <><HasilTaman k={S.galeri3[0]} /><div className="row" style={{ marginTop: 10 }}><SalinTaman k={S.galeri3[0]} /></div></>
               : <p className="muted">Denah dan rincian biaya Taman Sekolah muncul di sini setelah misi Pulau 3 selesai.</p>}
+          </div>
+          <div style={{ marginTop: 14 }}>
+            {S.galeri4?.length ? <><HasilHarta k={S.galeri4[0]} /><div className="row" style={{ marginTop: 10 }}><SalinHarta k={S.galeri4[0]} /></div></>
+              : <p className="muted">Peta berskala dan rencana perjalanan Peta Harta Karun muncul di sini setelah misi Pulau 4 selesai.</p>}
           </div>
         </div>
         <div className="card">

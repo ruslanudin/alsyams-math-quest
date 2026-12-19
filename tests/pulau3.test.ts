@@ -402,7 +402,8 @@ test('aturan buka Pulau 3: gerbang, tes penempatan, misi, dan lencana', async ()
   S.misi3 = { selesai: true };
   St.cekLencana(S);
   for (const k of ['bilangan3', 'aljabar3', 'ukur3', 'geo3', 'data3', 'taman', 'pulau3']) assert.ok(S.lencana.includes(k), k);
-  assert.equal(St.posisi(S).id, 'gerbang4');
+  assert.equal(St.posisi(S).id, 'gerbang', 'berikutnya Gerbang ke Lembah Bilangan Bulat di peta Pulau 3');
+  assert.equal(St.posisi(S).pulau, 3);
   assert.match(St.posisi(S).nama, /Lembah Bilangan Bulat/);
   for (const k of Object.keys(St.LENCANA)) { const s = G.lencana(k, 40); assert.ok(s.startsWith('<svg') && !/NaN|undefined/.test(s), k); }
 });

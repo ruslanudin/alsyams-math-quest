@@ -178,3 +178,10 @@ th.zrow{background:var(--bg);font-weight:800}
 .kebun button{aspect-ratio:1;min-height:30px;border-radius:6px;background:rgba(53,164,87,.55);border:2px solid var(--leaf2)}
 .kebun button.on{background:#f48fb8;border-color:#b0336a}
 .kebun button.luar{background:transparent;border:1px dashed var(--line)}
+/* Misi Peta Harta Karun: titik-titik peta yang bisa diketuk */
+.petaketuk{position:relative;width:100%;max-width:316px;margin-inline:auto}
+.petaketuk>span,.petaketuk>div{display:block}
+.petaketuk svg{display:block;width:100%;height:auto;max-width:none}
+.petaketuk button{position:absolute;width:8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;border:0;padding:0}
+.petaketuk button:hover,.petaketuk button:focus-visible{background:rgba(28,163,204,.35)}
+.petaketuk button.on{background:rgba(224,78,43,.55);box-shadow:0 0 0 2px #fff}

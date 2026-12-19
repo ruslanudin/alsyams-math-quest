@@ -55,8 +55,8 @@ export function Pulau() {
     return syarat ? 'Level bonus ini terbuka setelah ' + E.NODE[syarat].title + ' dikuasai.' : 'Kuasai level sebelumnya dulu (minimal 2 bintang).';
   };
   const misiBuka = misiTerbuka(S, no);
-  const tampilMisi = no === 1 ? zona.id === 'bilangan' : no === 2 ? zona.id === 'bilangan2' || zona.id === 'data2' : zona.id === 'ukur3' || zona.id === 'geo3';
-  const layarMisi = no === 1 ? 'misi' : no === 2 ? 'pesta' : 'taman';
+  const tampilMisi = no === 1 ? zona.id === 'bilangan' : no === 2 ? zona.id === 'bilangan2' || zona.id === 'data2' : no === 3 ? zona.id === 'ukur3' || zona.id === 'geo3' : zona.id === 'bilangan4' || zona.id === 'geo4';
+  const layarMisi = no === 1 ? 'misi' : no === 2 ? 'pesta' : no === 3 ? 'taman' : 'harta';
   const berikut = E.PULAU_ISI[no], namaBerikut = E.NAMA_PULAU[no];
   const syaratMisi = SYARAT_MISI[no].map((id) => E.NODE[id].title).join(', ');
   const pulauIni = E.PULAU_ISI.filter((p) => pulauTerbuka(S, p.no));
@@ -109,7 +109,7 @@ export function Pulau() {
           {tampilMisi ? (
             <button className={'node misi p' + (k++ % 4) + (misiBuka ? '' : ' lock') + (posisi(S).id === 'misi' && posisi(S).pulau === no ? ' now' : '')}
               onClick={() => misiBuka ? go(layarMisi) : toast(P.misi + ' terbuka setelah ' + syaratMisi + ' dikuasai.')} aria-label={P.misi}>
-              <span className="dot"><Svg html={misiBuka ? (no === 1 ? G.item('kue', 46) : G.lencana(no === 2 ? 'pesta' : 'taman', 50)) : G.icon('lock', 28)} /></span>
+              <span className="dot"><Svg html={misiBuka ? (no === 1 ? G.item('kue', 46) : G.lencana(no === 2 ? 'pesta' : no === 3 ? 'taman' : 'harta', 50)) : G.icon('lock', 28)} /></span>
               <span className="nm">{P.misi}</span><span className="tag">Misi proyek</span>
               <span className="st">{misiSelesai(S, no) ? <Svg html={G.icon('check', 18, 'var(--ok)')} /> : null}</span>
             </button>

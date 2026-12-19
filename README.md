@@ -2,7 +2,7 @@
 
 Aplikasi belajar matematika berbentuk peta petualangan, dari kelas 1 SD sampai kelas 12, dengan pendekatan Kurikulum Merdeka dan Cambridge. Dikembangkan oleh **alsyamsDev Production**.
 
-Versi ini berisi tiga pulau, masing-masing dengan lima zona sesuai elemen CP.
+Versi ini berisi empat pulau, masing-masing dengan lima zona sesuai elemen CP.
 
 ### Pulau 1, Pulau Hitung (kelas 1–2, fase A, Cambridge Primary Stage 1–2)
 
@@ -42,16 +42,32 @@ Versi ini berisi tiga pulau, masing-masing dengan lima zona sesuai elemen CP.
 - **Misi Taman Sekolah:** lahan berbentuk L di kertas berpetak (1 petak = 1 m). Anak merancang petak bunga berbentuk persegi panjang dengan luas tertentu dengan mengetuk petak, lalu menghitung 9 langkah: keliling pagar, biaya pagar, luas taman, luas rumput, biaya rumput, banyak bibit, biaya bibit, total, dan sisa dana. Terbuka setelah level uang, bangun gabungan, dan peta berpetak dikuasai.
 - **Lencana Pulau 3:** satu per zona, Pendobrak Benteng, Arsitek Taman, Penjelajah Benteng Pecahan.
 
+### Pulau 4, Lembah Bilangan Bulat (kelas 7, fase D awal, Cambridge Lower Secondary Stage 7)
+
+| Zona | Level wajib | Level bonus Cambridge |
+| --- | --- | --- |
+| Bilangan | Bilangan bulat pada garis bilangan, tambah dan kurang bilangan bulat (termasuk suhu), kali dan bagi bilangan bulat, bilangan rasional (pecahan, desimal, persen), pangkat dan akar, rasio dan pembagian dengan rasio, skala peta, laju (kecepatan, harga satuan, debit) | Urutan operasi dengan bilangan bulat (7Ni.02), pangkat 10 dan pembulatan desimal (7Np.01, 7Np.02) |
+| Aljabar | Bentuk aljabar (koefisien, konstanta, substitusi), menyederhanakan dan menjabarkan, kalimat menjadi bentuk aljabar dan rumus sederhana, persamaan linear satu variabel satu langkah, persamaan dua langkah dan soal cerita | Rumus suku ke-n (7As.01, 7As.02), mesin fungsi (7As.03) |
+| Pengukuran | Unsur lingkaran, keliling lingkaran, hubungan sudut (pelurus, bertolak belakang, sekitar titik), sudut pada garis sejajar, konversi satuan luas dan hektare | Volume kubus dan balok (7Gg.07), luas permukaan (7Gg.09) |
+| Geometri | Segi banyak beraturan (nama, simetri, sudut luar), jumlah sudut dalam segi banyak, koordinat Kartesius (jarak dan geser), simetri dan kongruensi | Pencerminan terhadap sumbu dan putaran terhadap titik asal (7Gp.04, 7Gp.05), dilatasi bilangan bulat dari titik asal (7Gp.06) |
+| Data dan Peluang | Jenis data, pertanyaan statistik dan sampel, rata-rata, median, modus, jangkauan (termasuk dari tabel frekuensi dan nilai yang hilang), memilih dan membaca diagram, skala peluang 0 sampai 1, peluang teoretis | Diagram pencar dan hubungan dua data (7Ss.03, 7Ss.05), peluang eksperimen dan prediksi (7Sp.05) |
+
+- **Gerbang Pulau 4:** 10 soal dari dua level terakhir setiap zona Pulau 3, aturan lulus sama dengan gerbang lain.
+- **Misi Peta Harta Karun:** peta berpetak berskala (1 petak = 2.000, 5.000, atau 10.000 cm). Anak mencari letak pohon kelapa, batu besar, dan harta dengan mengetuk peta, lalu menghitung 9 langkah: letak petak, tiga arah mata angin, tiga jarak sebenarnya dalam meter, jarak total, dan waktu tempuh dengan laju tertentu. Terbuka setelah level skala, laju, dan koordinat Kartesius dikuasai.
+- **Lencana Pulau 4:** satu per zona, Penuruni Lembah, Pemburu Harta, Penjelajah Lembah Bilangan Bulat.
+- **Kelas 7** bisa dipilih di perkenalan dan tes penempatan dimulai di awal Pulau 4.
+- **Catatan kurikulum:** keliling lingkaran ada di CP fase D, tetapi di Cambridge baru muncul di Stage 8 (8Gg.02). Persamaan dua langkah diajarkan di kelas 7 sesuai CP; kode Cambridge untuk bagian ini belum dicek.
+
 Setiap zona terbuka sendiri-sendiri, jadi anak bisa lebih maju di satu bidang. Fitur lainnya:
 
-- **Perkenalan:** nama panggilan, kelas 1 sampai 6, mode kurikulum (Nasional, Cambridge, Gabungan), dan minat.
-- **Tes penempatan adaptif per bidang, lintas pulau:** setiap bidang punya satu tangga level (level wajib Pulau 1, Pulau 2, lalu Pulau 3). Kelas ganjil mulai di awal pulaunya (kelas 1 Pulau 1, kelas 3 Pulau 2, kelas 5 Pulau 3), kelas genap sedikit lebih tinggi. Bilangan memakai dua benar berturut untuk naik dan berhenti setelah 10 soal atau 3 kali berbalik arah; bidang lain naik setelah satu benar dan berhenti di belokan pertama. Paling banyak 34 soal, hasilnya titik mulai di setiap bidang, bisa di pulau yang berbeda.
-- **Peta dunia 9 pulau** (Pulau 1 terbuka, Pulau 2 dan 3 terbuka lewat gerbang atau tes penempatan) dan peta pulau dengan tab pulau, dengan tab lima zona, persentase penguasaan, dan jalur level per zona.
+- **Perkenalan:** nama panggilan, kelas 1 sampai 7, mode kurikulum (Nasional, Cambridge, Gabungan), dan minat.
+- **Tes penempatan adaptif per bidang, lintas pulau:** setiap bidang punya satu tangga level (level wajib Pulau 1 sampai Pulau 4). Kelas ganjil sampai kelas 5 mulai di awal pulaunya (kelas 1 Pulau 1, kelas 3 Pulau 2, kelas 5 Pulau 3), kelas genap sedikit lebih tinggi, dan kelas 7 mulai di awal Pulau 4. Bilangan memakai dua benar berturut untuk naik dan berhenti setelah 10 soal atau 3 kali berbalik arah; bidang lain naik setelah satu benar dan berhenti di belokan pertama. Paling banyak 34 soal, hasilnya titik mulai di setiap bidang, bisa di pulau yang berbeda.
+- **Peta dunia 9 pulau** (Pulau 1 terbuka, Pulau 2 sampai 4 terbuka lewat gerbang atau tes penempatan) dan peta pulau dengan tab pulau, dengan tab lima zona, persentase penguasaan, dan jalur level per zona.
 - **Level:** 5 soal acak per level, pengecoh dari kesalahan umum, maskot Syamsi dengan tangga petunjuk 5 tingkat (baca ulang, pancingan, ganti cara melihat, langkah pertama, contoh kembar) yang tidak memberikan jawaban.
 - **Soal bergambar:** pola, timbangan, pita, gelas, klip, jam, uang, bangun datar dan ruang, rak, simetri, turus, piktogram, dan koin digambar sebagai SVG; pilihan jawaban boleh berupa gambar.
 - **Hadiah:** XP, 1 sampai 3 bintang, 8 lencana (satu per zona, Langkah Pertama, Pemilik Warung, Penjelajah Pulau Hitung), target 10 menit per hari dengan satu pelindung rangkaian per minggu.
 - **Misi Warung Mini (Pulau 1):** menyusun harga, melayani 3 pembeli, menghitung total dan kembalian, mencatat turus, membaca piktogram, lalu menyimpan menu dan 3 struk.
-- **Laporan orang tua:** posisi di peta, persentase per pulau, skor gerbang, kemajuan per zona, waktu belajar 7 hari, keterampilan yang sedang sulit dengan saran kegiatan di rumah, galeri hasil ketiga misi, peta kurikulum tiga pulau, dan pengaturan.
+- **Laporan orang tua:** posisi di peta, persentase per pulau, skor gerbang, kemajuan per zona, waktu belajar 7 hari, keterampilan yang sedang sulit dengan saran kegiatan di rumah, galeri hasil keempat misi, peta kurikulum empat pulau, dan pengaturan.
 
 ## Menjalankan
 
@@ -70,16 +86,19 @@ npm run build
 | `src/lib/pulau2.ts` | Generator 25 level Pulau 2, data bangun, dan misi Pesta Kelas |
 | `src/lib/pulau3.ts` | Generator 33 level Pulau 3 (25 wajib, 8 bonus), data bangun ruang dan peta, dan misi Taman Sekolah |
 | `src/lib/gfx3.ts` | Gambar SVG Pulau 3: nilai tempat enam kolom, uang, pecahan campuran, garis desimal, rasio, bangun berukuran, busur derajat, sudut, kubus isometrik, denah, tampak, peta berpetak, bangun ruang, koordinat empat kuadran, transformasi, diagram batang berskala, piringan putar, dadu, diagram lingkaran, denah taman |
+| `src/lib/pulau4.ts` | Generator 37 level Pulau 4 (27 wajib, 10 bonus), data jenis data, simetri, dan peluang, dan misi Peta Harta Karun |
+| `src/lib/gfx4.ts` | Gambar SVG Pulau 4: garis bilangan bulat, peta berskala, neraca, mesin fungsi, unsur lingkaran dan keliling yang digulung, sudut, garis sejajar, segi banyak, koordinat Kartesius dengan transformasi, balok berukuran dan jaring-jaringnya, diagram batang ganda, diagram pencar, skala peluang, model batang, kartu, peta harta |
 | `src/lib/acak.ts` | Pengacak dan penyusun pilihan jawaban yang dipakai kedua pulau |
 | `src/lib/gfx.ts` | Gambar SVG Pulau 1: maskot, peta, bingkai sepuluh, balok puluhan, garis bilangan, barang warung, lencana |
 | `src/lib/gfx2.ts` | Gambar SVG Pulau 2: blok ribuan, susun bersusun, larik, pecahan, termometer, penggaris, timbangan, petak, kubus, segi banyak, jam 24 jam, jaring-jaring, koordinat, tabel, diagram batang dan titik |
 | `src/lib/store.ts` | Keadaan pemain dan aturan kemajuan, disimpan di `localStorage` |
 | `src/lib/supabase.ts` | Klien Supabase dan fungsi simpan kemajuan (belum dipakai antarmuka) |
-| `src/components/` | Layar React: awal dan tes, peta, level, misi Warung Mini, gerbang, misi Pesta Kelas, misi Taman Sekolah, orang tua |
+| `src/components/` | Layar React: awal dan tes, peta, level, misi Warung Mini, gerbang, misi Pesta Kelas, misi Taman Sekolah, misi Peta Harta Karun, orang tua |
 | `supabase/migrations/` | Skema tabel `anak`, `kemajuan`, `percobaan` dengan Row Level Security per keluarga |
 | `tests/engine.test.ts` | Uji zona Bilangan: setiap kunci dihitung ulang dari teks soal |
 | `tests/pulau2.test.ts` | Uji Pulau 2 (1.500 soal acak per level): kunci dihitung ulang secara mandiri (bangun dari titik sudut, lipatan kubus, kalimat soal), pengecoh berbeda dari kunci, petunjuk tidak menyebut jawaban, misi Pesta Kelas 3.000 kali, gerbang, tes penempatan lintas pulau, aturan buka zona |
 | `tests/pulau3.test.ts` | Uji Pulau 3 (1.500 soal acak per level): kunci dihitung ulang secara mandiri (pecahan sebagai bilangan rasional, keliling dan luas dari titik sudut, sudut dari koordinat, tampak dan transformasi dari petak), pilihan pecahan dan desimal tidak ada yang bernilai sama, petunjuk tidak menyebut jawaban, gambar tidak terlalu lebar, misi Taman Sekolah 3.000 kali, gerbang, tes penempatan tiga pulau, aturan buka zona dan lencana |
+| `tests/pulau4.test.ts` | Uji Pulau 4 (1.500 soal acak per level): kunci dihitung ulang secara mandiri (bilangan bulat dan rasional, persamaan diperiksa dengan substitusi, bentuk aljabar dibandingkan sebagai fungsi, sudut dari gambar, tabel jenis data, simetri, dan peluang), pilihan tidak ada yang bernilai sama, petunjuk tidak menyebut jawaban, gambar tidak terlalu lebar, misi Peta Harta Karun 3.000 kali, gerbang, tes penempatan kelas 7, aturan buka zona dan lencana |
 | `tests/zona.test.ts` | Uji empat zona lain Pulau 1 (2.500 soal acak per level): kunci dihitung ulang dari soal dan gambarnya, pilihan unik, petunjuk 1 sampai 4 tidak menyebut jawaban, semua gambar bisa digambar, tes penempatan, aturan buka level dan lencana |
 
 ## Supabase
@@ -94,8 +113,8 @@ Tanpa langkah ini aplikasi tetap berjalan dan menyimpan kemajuan di perangkat.
 - Login orang tua (Supabase Auth) dan pilihan anak, lalu sinkronkan kemajuan ke tabel `kemajuan` dan `percobaan`.
 - Rekaman suara untuk soal kelas 1 (sekarang memakai suara bawaan browser).
 - Mentor AI di rute API server, berpijak pada kunci dan petunjuk yang sudah ada di setiap soal.
-- Pulau 4 (Lembah Bilangan Bulat, kelas 7) dan gerbangnya.
-- Kurikulum: teks resmi CP 2025 (Kepka BSKAP 046/H/KR/2025) belum dicocokkan kata per kata (fase B dan C dicocokkan dengan ringkasan sekolah); kode Cambridge diambil dari kerangka Primary 0096 yang berlaku, yang bisa berubah mulai September 2026.
+- Pulau 5 (kelas 8) dan gerbangnya.
+- Kurikulum: teks resmi CP 2025 (Kepka BSKAP 046/H/KR/2025) belum dicocokkan kata per kata (fase B, C, dan D dicocokkan dengan ringkasan sekolah); kode Cambridge diambil dari kerangka Primary 0096 dan Lower Secondary 0862 yang berlaku, yang bisa berubah mulai September 2026.
 
 Rancangan lengkap ada di dokumen "Cetak biru aplikasi matematika petualangan".
 

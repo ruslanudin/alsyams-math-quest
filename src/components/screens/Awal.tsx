@@ -39,12 +39,12 @@ export function Kenalan() {
           <label htmlFor="nama"><h3>Nama panggilanmu</h3></label>
           <input id="nama" className="field" maxLength={20} autoComplete="off" placeholder="Misalnya Dina" value={nama} onChange={(e) => setNama(e.target.value)} />
           <h3>Kelas berapa?</h3>
-          <div className="opts" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))' }}>{[1, 2, 3, 4, 5, 6].map((k) => <span key={k} style={{ display: 'contents' }}>{opsi(kelas, k, setKelas, 'Kelas ' + k)}</span>)}</div>
-          <p className="muted small">Prototipe ini berisi Pulau 1 (kelas 1–2), Pulau 2 (kelas 3–4), dan Pulau 3 (kelas 5–6). Pulau untuk SMP dan SMA menyusul.</p>
+          <div className="opts" style={{ gridTemplateColumns: 'repeat(4,minmax(0,1fr))' }}>{[1, 2, 3, 4, 5, 6, 7].map((k) => <span key={k} style={{ display: 'contents' }}>{opsi(kelas, k, setKelas, 'Kelas ' + k)}</span>)}</div>
+          <p className="muted small">Prototipe ini berisi Pulau 1 (kelas 1–2), Pulau 2 (kelas 3–4), Pulau 3 (kelas 5–6), dan Pulau 4 (kelas 7). Pulau untuk kelas 8 sampai SMA menyusul.</p>
           <h3>Kurikulum</h3>
           <div className="opts">
             {opsi<Mode>(mode, 'nasional', setMode, 'Nasional', 'Kurikulum Merdeka')}
-            {opsi<Mode>(mode, 'cambridge', setMode, 'Cambridge', 'Primary Stage 1–6')}
+            {opsi<Mode>(mode, 'cambridge', setMode, 'Cambridge', 'Stage 1–7')}
             {opsi<Mode>(mode, 'gabungan', setMode, 'Gabungan', 'Keduanya')}
           </div>
           <p className="muted small">Mode hanya mengubah level mana yang wajib. Level bonus Cambridge wajib di mode Cambridge dan Gabungan.</p>

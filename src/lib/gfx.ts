@@ -6,6 +6,8 @@ import type { VisualP2 } from './pulau2.ts';
 import { visualP2 } from './gfx2.ts';
 import { visualP3 } from './gfx3.ts';
 import type { VisualP3 } from './pulau3.ts';
+import { visualP4 } from './gfx4.ts';
+import type { VisualP4 } from './pulau4.ts';
 
 /* Gambar SVG untuk Alsyams Math Quest. Semua fungsi mengembalikan string SVG. */
 export const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
@@ -119,7 +121,7 @@ export function visual(v: Visual | null | undefined): string {
     case 'line': return line(v.lo, v.hi, v.mark, v.ask);
     case 'jumps': return jumps(v.seq, v.step);
   }
-  return visualZona(v as VisualZona) || visualP2(v as VisualP2, { benda, starPts }) || visualP3(v as VisualP3);
+  return visualZona(v as VisualZona) || visualP2(v as VisualP2, { benda, starPts }) || visualP3(v as VisualP3) || visualP4(v as VisualP4);
 }
 
 // Barang warung
@@ -159,13 +161,13 @@ export const icon = (k: string, size?: number, stroke?: string): string => '<svg
 
 // Lencana
 export function lencana(kind: string, size: number): string {
-  const ke = /^(bilangan|aljabar|ukur|geo|data)([23])$/.exec(kind)?.[2];
+  const ke = /^(bilangan|aljabar|ukur|geo|data)([234])$/.exec(kind)?.[2];
   const dua = !!ke;
   const dasar = dua ? kind.slice(0, -1) : kind;
-  const col = ({ langkah: ['#1ca3cc', '#0b6f8c'], bilangan: ['#35a457', '#1f7d3e'], warung: ['#e04e2b', '#a83418'], aljabar: ['#8a5cd6', '#5b3a99'], ukur: ['#ff9a1a', '#b85f00'], geo: ['#1ca3cc', '#0b5a72'], data: ['#e0478a', '#9c2a5e'], pulau: ['#ffc21a', '#c98a00'], pulau2: ['#ffc21a', '#a86f00'], pesta: ['#e0478a', '#9c2a5e'], gerbang2: ['#8d9aa5', '#4f5d68'], gerbang3: ['#7a6a5a', '#4a3d30'], pulau3: ['#ffc21a', '#8a5a00'], taman: ['#35a457', '#1f7d3e'] } as Record<string, string[]>)[dasar] || ['#9db7c0', '#6c8790'];
+  const col = ({ langkah: ['#1ca3cc', '#0b6f8c'], bilangan: ['#35a457', '#1f7d3e'], warung: ['#e04e2b', '#a83418'], aljabar: ['#8a5cd6', '#5b3a99'], ukur: ['#ff9a1a', '#b85f00'], geo: ['#1ca3cc', '#0b5a72'], data: ['#e0478a', '#9c2a5e'], pulau: ['#ffc21a', '#c98a00'], pulau2: ['#ffc21a', '#a86f00'], pesta: ['#e0478a', '#9c2a5e'], gerbang2: ['#8d9aa5', '#4f5d68'], gerbang3: ['#7a6a5a', '#4a3d30'], pulau3: ['#ffc21a', '#8a5a00'], taman: ['#35a457', '#1f7d3e'], gerbang4: ['#3f7fa8', '#1d4a66'], pulau4: ['#ffc21a', '#6f4a00'], harta: ['#c98a00', '#7a5400'] } as Record<string, string[]>)[dasar] || ['#9db7c0', '#6c8790'];
   const t = (x: string, fs = 16) => '<text x="30" y="' + (30 + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#fff" font-family="Baloo 2,sans-serif">' + x + '</text>';
   const inner = ({
-    langkah: t('1', 22), bilangan: t(ke === '3' ? '½' : dua ? '×÷' : '123', dua ? 18 : 16), warung: '<g transform="translate(14 12) scale(.55)">' + ITEM.kue + '</g>',
+    langkah: t('1', 22), bilangan: t(ke === '4' ? '±' : ke === '3' ? '½' : dua ? '×÷' : '123', dua ? 18 : 16), warung: '<g transform="translate(14 12) scale(.55)">' + ITEM.kue + '</g>',
     aljabar: '<circle cx="22" cy="30" r="5" fill="#fff"/><path d="M30 25 l5 10 h-10z" fill="#fff"/><circle cx="40" cy="30" r="5" fill="#fff"/>',
     ukur: '<rect x="17" y="25" width="26" height="10" rx="2" fill="#fff"/><path d="M22 25 v4 M27 25 v6 M32 25 v4 M37 25 v6" stroke="' + col[1] + '" stroke-width="1.5"/>',
     geo: '<path d="M30 19 l11 20 h-22z" fill="#fff"/>',
@@ -176,6 +178,9 @@ export function lencana(kind: string, size: number): string {
     gerbang2: '<path d="M19 41 v-12 a11 11 0 0 1 22 0 v12" fill="none" stroke="#fff" stroke-width="4"/><path d="M26 41 v-9 a4 4 0 0 1 8 0 v9" fill="#fff"/>',
     gerbang3: '<path d="M17 41 v-16 h4 v-4 h4 v4 h10 v-4 h4 v4 h4 v16z" fill="#fff"/><path d="M26 41 v-8 a4 4 0 0 1 8 0 v8" fill="' + col[1] + '"/>',
     pulau3: '<polygon points="' + starPts(20, 32, 7) + '" fill="#fff"/><polygon points="' + starPts(30, 26, 7) + '" fill="#fff"/><polygon points="' + starPts(40, 32, 7) + '" fill="#fff"/>',
+    gerbang4: '<path d="M15 41 l8 -16 l7 8 l7 -12 l8 20z" fill="#fff"/><path d="M26 41 v-6 a4 4 0 0 1 8 0 v6" fill="' + col[1] + '"/>',
+    pulau4: '<polygon points="' + starPts(19, 33, 6.5) + '" fill="#fff"/><polygon points="' + starPts(26, 25, 6.5) + '" fill="#fff"/><polygon points="' + starPts(34, 25, 6.5) + '" fill="#fff"/><polygon points="' + starPts(41, 33, 6.5) + '" fill="#fff"/>',
+    harta: '<rect x="18" y="28" width="24" height="13" rx="2" fill="#fff"/><path d="M18 28 q12 -12 24 0z" fill="#ffe27a"/><rect x="28" y="30" width="4" height="5" fill="' + col[1] + '"/>',
     taman: '<rect x="17" y="34" width="26" height="6" rx="2" fill="#fff"/><path d="M24 34 v-8 M30 34 v-11 M36 34 v-8" stroke="#fff" stroke-width="2"/><circle cx="24" cy="24" r="4" fill="#f48fb8"/><circle cx="30" cy="21" r="4" fill="#ffe27a"/><circle cx="36" cy="24" r="4" fill="#f48fb8"/>',
   } as Record<string, string>)[dasar] || '';
   const tanda2 = dua ? '<circle cx="47" cy="13" r="9" fill="#fff" stroke="' + col[1] + '" stroke-width="2"/><text x="47" y="17.5" text-anchor="middle" font-size="12" font-weight="800" fill="' + col[1] + '" font-family="Baloo 2,sans-serif">' + ke + '</text>' : '';
