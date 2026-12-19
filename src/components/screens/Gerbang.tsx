@@ -74,7 +74,7 @@ export function Gerbang() {
       <div className="wrap">
         <Kembali ke={() => go('pulau', { pulau: ke - 1 })} judul={'Gerbang ke ' + tujuan.nama} />
         <div className="card center" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <Svg html={G.lencana('gerbang2', 110)} />
+          <Svg html={G.lencana('gerbang' + ke, 110)} />
           <h2>Tantangan Gerbang</h2>
           <p>Ada {E.GERBANG_SOAL} soal campuran dari kelima zona {asal.nama}. Jawab benar minimal {E.GERBANG_LULUS} soal di percobaan pertama untuk membuka {tujuan.nama}.</p>
           <p className="muted small">Petunjuk boleh dipakai sampai tingkat 3. Kamu boleh mencoba gerbang kapan saja. Kalau lulus lebih awal, level-level {asal.nama} yang belum dikerjakan ikut ditandai dikuasai.</p>
@@ -92,7 +92,7 @@ export function Gerbang() {
       <>
         <TopBar />
         <div className="wrap center" style={{ justifyContent: 'center' }}>
-          <Svg html={lulus ? G.lencana('gerbang2', 110) : G.syamsi(100)} />
+          <Svg html={lulus ? G.lencana('gerbang' + ke, 110) : G.syamsi(100)} />
           <h2>{lulus ? 'Gerbang terbuka!' : 'Hampir!'}</h2>
           <div className="skor" aria-label={skor + ' dari ' + E.GERBANG_SOAL + ' benar'}>{semua.map((h, k) => <i key={k} className={h.pertamaBenar && h.petunjuk < 4 ? 'ok' : 'no'} />)}</div>
           <p style={{ fontSize: 20, fontWeight: 800 }}>{skor} dari {E.GERBANG_SOAL} benar di percobaan pertama</p>

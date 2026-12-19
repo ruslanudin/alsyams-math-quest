@@ -7,6 +7,7 @@ import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { labelMinat } from './Awal.tsx';
 import { HasilMisi, SalinStruk } from './Misi.tsx';
 import { HasilPesta, SalinPesta } from './Pesta.tsx';
+import { HasilTaman, SalinTaman } from './Taman.tsx';
 
 export function GerbangOrtu() {
   const { S, go } = useGame();
@@ -47,7 +48,7 @@ export function Ortu() {
     const t = zs.reduce((x, z) => x + z.main.length, 0), k = zs.reduce((x, z) => x + z.main.filter((id) => kuasai(S, id)).length, 0);
     return Math.round((k / t) * 100);
   };
-  const g2 = S.gerbang?.[2];
+  const gerbang = E.PULAU_ISI.slice(1).map((p) => ({ no: p.no, g: S.gerbang?.[p.no] }));
   return (
     <>
       <TopBar />
@@ -62,7 +63,7 @@ export function Ortu() {
                 <div className="bar"><i style={{ width: persenPulau(p.no) + '%', background: 'var(--leaf)' }} /></div>
               </div>
             ))}
-            <p className="small muted" style={{ marginTop: 6 }}>Gerbang Pulau 2: {g2 ? (g2.lulus ? 'lulus' : 'belum lulus') + ', skor terbaik ' + g2.skor + '/' + E.GERBANG_SOAL : 'belum dicoba'}</p></div>
+            {gerbang.map(({ no, g }) => <p key={no} className="small muted" style={{ marginTop: 6 }}>Gerbang Pulau {no}: {g ? (g.lulus ? 'lulus' : 'belum lulus') + ', skor terbaik ' + g.skor + '/' + E.GERBANG_SOAL : 'belum dicoba'}</p>)}</div>
         </div>
         <div className="card">
           <h3>Kemajuan per zona</h3>
@@ -105,6 +106,10 @@ export function Ortu() {
           <div style={{ marginTop: 14 }}>
             {S.galeri2?.length ? <><HasilPesta k={S.galeri2[0]} /><div className="row" style={{ marginTop: 10 }}><SalinPesta k={S.galeri2[0]} /></div></>
               : <p className="muted">Diagram survei dan daftar belanja Pesta Kelas muncul di sini setelah misi Pulau 2 selesai.</p>}
+          </div>
+          <div style={{ marginTop: 14 }}>
+            {S.galeri3?.length ? <><HasilTaman k={S.galeri3[0]} /><div className="row" style={{ marginTop: 10 }}><SalinTaman k={S.galeri3[0]} /></div></>
+              : <p className="muted">Denah dan rincian biaya Taman Sekolah muncul di sini setelah misi Pulau 3 selesai.</p>}
           </div>
         </div>
         <div className="card">

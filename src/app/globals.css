@@ -173,3 +173,8 @@ th.zrow{background:var(--bg);font-weight:800}
 .brow .val{font:800 18px/1 var(--font-baloo),"Baloo 2",sans-serif}
 .daftar td,.daftar th{padding:6px 8px}
 .daftar td:last-child,.daftar th:last-child{text-align:right}
+/* Misi Taman Sekolah: denah berpetak yang bisa diketuk */
+.kebun{display:grid;gap:3px;max-width:360px;margin-inline:auto}
+.kebun button{aspect-ratio:1;min-height:30px;border-radius:6px;background:rgba(53,164,87,.55);border:2px solid var(--leaf2)}
+.kebun button.on{background:#f48fb8;border-color:#b0336a}
+.kebun button.luar{background:transparent;border:1px dashed var(--line)}

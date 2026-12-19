@@ -367,7 +367,7 @@ test('tes penempatan lintas pulau', () => {
   const sim = (kelas: number, z: E.ZonaId, fn: (l: number) => boolean) => { const t = E.tesBaru(kelas, z); while (!t.selesai) { E.tesSoal(t); E.tesJawab(t, fn(t.level)); } return { t, h: E.tesHasil(t) }; };
   for (const z of E.ELEMEN) {
     const T = E.tangga(z.id), L1 = z.main.length;
-    assert.equal(T.length, L1 + E.ZONA.find((x) => x.pulau === 2 && x.elemen === z.id)!.main.length);
+    assert.equal(T.slice(0, L1 + E.ZONA.find((x) => x.pulau === 2 && x.elemen === z.id)!.main.length).every((id) => E.ZONA_BY[E.NODE[id].zona].pulau <= 2), true);
     // Kelas 3 yang menguasai Pulau 1 tetapi belum Pulau 2 mulai di level pertama Pulau 2.
     assert.equal(sim(3, z.id, (l) => l <= L1).h.mulai, L1 + 1, z.id + ' kelas 3');
     // Kelas 3 yang lemah turun ke Pulau 1.
@@ -414,5 +414,6 @@ test('aturan buka Pulau 2: gerbang, tes penempatan, misi, dan lencana', async ()
   const l = St.cekLencana(S);
   for (const k of ['bilangan2', 'aljabar2', 'ukur2', 'geo2', 'data2', 'pesta', 'pulau2']) assert.ok(S.lencana.includes(k), k);
   void l;
-  assert.equal(St.posisi(S).id, 'gerbang3');
+  assert.equal(St.posisi(S).id, 'gerbang', 'berikutnya Gerbang ke Benteng Pecahan di peta Pulau 2');
+  assert.equal(St.posisi(S).pulau, 2);
 });

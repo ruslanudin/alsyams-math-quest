@@ -15,7 +15,7 @@ export function Dunia() {
     if ('key' in e) { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
     const no = Number(g.dataset.arg) + 1;
     if (g.dataset.act === 'island') go('pulau', { pulau: no });
-    else if (no === 2) toast('Kepulauan Kali-Bagi terbuka setelah kamu lulus Gerbang Pulau 2. Gerbangnya ada di peta Pulau Hitung, dan boleh dicoba kapan saja.');
+    else if (no <= E.PULAU_ISI.length) toast(E.PULAU_ISI[no - 1].nama + ' terbuka setelah kamu lulus Gerbang Pulau ' + no + '. Gerbangnya ada di peta ' + E.PULAU_ISI[no - 2].nama + ', dan boleh dicoba kapan saja.');
     else toast(G.PULAU[no - 1].n + ' masih dibangun.');
   };
   const nama = E.PULAU_ISI[Math.min(pos.pulau, E.PULAU_ISI.length) - 1]?.nama ?? 'Pulau Hitung';
@@ -50,12 +50,14 @@ export function Pulau() {
   const pilihZona = (id: E.ZonaId) => { ubah((S2) => { S2.zona = id; S2.pulau = no; }); go('pulau', { zona: id, pulau: no }); };
   const pilihPulau = (n: number) => { ubah((S2) => { S2.pulau = n; }); go('pulau', { pulau: n }); };
   const kunciPesan = (id: NodeId) => {
-    if (!buka) return 'Zona ini terbuka setelah kamu lulus Gerbang Pulau 2 di peta Pulau Hitung.';
+    if (!buka) return 'Zona ini terbuka setelah kamu lulus Gerbang Pulau ' + no + ' di peta ' + E.PULAU_ISI[no - 2].nama + '.';
     const syarat = zona.syarat[id];
     return syarat ? 'Level bonus ini terbuka setelah ' + E.NODE[syarat].title + ' dikuasai.' : 'Kuasai level sebelumnya dulu (minimal 2 bintang).';
   };
   const misiBuka = misiTerbuka(S, no);
-  const tampilMisi = no === 1 ? zona.id === 'bilangan' : zona.id === 'bilangan2' || zona.id === 'data2';
+  const tampilMisi = no === 1 ? zona.id === 'bilangan' : no === 2 ? zona.id === 'bilangan2' || zona.id === 'data2' : zona.id === 'ukur3' || zona.id === 'geo3';
+  const layarMisi = no === 1 ? 'misi' : no === 2 ? 'pesta' : 'taman';
+  const berikut = E.PULAU_ISI[no], namaBerikut = E.NAMA_PULAU[no];
   const syaratMisi = SYARAT_MISI[no].map((id) => E.NODE[id].title).join(', ');
   const pulauIni = E.PULAU_ISI.filter((p) => pulauTerbuka(S, p.no));
   let k = 0;
@@ -106,21 +108,21 @@ export function Pulau() {
           })}
           {tampilMisi ? (
             <button className={'node misi p' + (k++ % 4) + (misiBuka ? '' : ' lock') + (posisi(S).id === 'misi' && posisi(S).pulau === no ? ' now' : '')}
-              onClick={() => misiBuka ? go(no === 1 ? 'misi' : 'pesta') : toast(P.misi + ' terbuka setelah ' + syaratMisi + ' dikuasai.')} aria-label={P.misi}>
-              <span className="dot"><Svg html={misiBuka ? (no === 1 ? G.item('kue', 46) : G.lencana('pesta', 50)) : G.icon('lock', 28)} /></span>
+              onClick={() => misiBuka ? go(layarMisi) : toast(P.misi + ' terbuka setelah ' + syaratMisi + ' dikuasai.')} aria-label={P.misi}>
+              <span className="dot"><Svg html={misiBuka ? (no === 1 ? G.item('kue', 46) : G.lencana(no === 2 ? 'pesta' : 'taman', 50)) : G.icon('lock', 28)} /></span>
               <span className="nm">{P.misi}</span><span className="tag">Misi proyek</span>
               <span className="st">{misiSelesai(S, no) ? <Svg html={G.icon('check', 18, 'var(--ok)')} /> : null}</span>
             </button>
           ) : null}
-          {no === 1 ? (
-            <button className={'node gerbang p' + (k++ % 4) + (posisi(S).id === 'gerbang' && posisi(S).pulau === 1 ? ' now' : '')} onClick={() => go('gerbang', { pulau: 2 })} aria-label="Gerbang ke Kepulauan Kali-Bagi">
-              <span className="dot"><Svg html={G.lencana('gerbang2', 54)} /></span><span className="nm">Gerbang Pulau 2</span>
-              <span className="tag">{gerbangLulus(S, 2) ? 'Sudah lulus' : 'Tantangan 10 soal'}</span>
-              <span className="st">{gerbangLulus(S, 2) ? <Svg html={G.icon('check', 18, 'var(--ok)')} /> : null}</span>
+          {berikut ? (
+            <button className={'node gerbang p' + (k++ % 4) + (posisi(S).id === 'gerbang' && posisi(S).pulau === no ? ' now' : '')} onClick={() => go('gerbang', { pulau: no + 1 })} aria-label={'Gerbang ke ' + berikut.nama}>
+              <span className="dot"><Svg html={G.lencana('gerbang' + (no + 1), 54)} /></span><span className="nm">Gerbang Pulau {no + 1}</span>
+              <span className="tag">{gerbangLulus(S, no + 1) ? 'Sudah lulus' : 'Tantangan 10 soal'}</span>
+              <span className="st">{gerbangLulus(S, no + 1) ? <Svg html={G.icon('check', 18, 'var(--ok)')} /> : null}</span>
             </button>
           ) : (
-            <button className={'node lock p' + (k++ % 4)} onClick={() => toast(pulauSelesai(S, 2) ? 'Kamu sudah menjelajahi Kepulauan Kali-Bagi! Benteng Pecahan masih dibangun.' : 'Gerbang ke Benteng Pecahan masih dibangun.')}>
-              <span className="dot"><Svg html={G.icon('lock', 28)} /></span><span className="nm">Gerbang Pulau 3</span><span className="tag">Segera</span><span className="st" />
+            <button className={'node lock p' + (k++ % 4)} onClick={() => toast(pulauSelesai(S, no) ? 'Kamu sudah menjelajahi ' + P.nama + '! ' + namaBerikut + ' masih dibangun.' : 'Gerbang ke ' + namaBerikut + ' masih dibangun.')}>
+              <span className="dot"><Svg html={G.icon('lock', 28)} /></span><span className="nm">Gerbang Pulau {no + 1}</span><span className="tag">Segera</span><span className="st" />
             </button>
           )}
         </div>

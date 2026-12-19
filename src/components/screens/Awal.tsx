@@ -39,12 +39,12 @@ export function Kenalan() {
           <label htmlFor="nama"><h3>Nama panggilanmu</h3></label>
           <input id="nama" className="field" maxLength={20} autoComplete="off" placeholder="Misalnya Dina" value={nama} onChange={(e) => setNama(e.target.value)} />
           <h3>Kelas berapa?</h3>
-          <div className="opts" style={{ gridTemplateColumns: 'repeat(4,minmax(0,1fr))' }}>{[1, 2, 3, 4].map((k) => <span key={k} style={{ display: 'contents' }}>{opsi(kelas, k, setKelas, 'Kelas ' + k)}</span>)}</div>
-          <p className="muted small">Prototipe ini berisi Pulau 1 (kelas 1–2) dan Pulau 2 (kelas 3–4). Pulau untuk kelas 5 sampai 12 menyusul.</p>
+          <div className="opts" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))' }}>{[1, 2, 3, 4, 5, 6].map((k) => <span key={k} style={{ display: 'contents' }}>{opsi(kelas, k, setKelas, 'Kelas ' + k)}</span>)}</div>
+          <p className="muted small">Prototipe ini berisi Pulau 1 (kelas 1–2), Pulau 2 (kelas 3–4), dan Pulau 3 (kelas 5–6). Pulau untuk SMP dan SMA menyusul.</p>
           <h3>Kurikulum</h3>
           <div className="opts">
             {opsi<Mode>(mode, 'nasional', setMode, 'Nasional', 'Kurikulum Merdeka')}
-            {opsi<Mode>(mode, 'cambridge', setMode, 'Cambridge', 'Primary Stage 1–4')}
+            {opsi<Mode>(mode, 'cambridge', setMode, 'Cambridge', 'Primary Stage 1–6')}
             {opsi<Mode>(mode, 'gabungan', setMode, 'Gabungan', 'Keduanya')}
           </div>
           <p className="muted small">Mode hanya mengubah level mana yang wajib. Level bonus Cambridge wajib di mode Cambridge dan Gabungan.</p>
@@ -145,8 +145,10 @@ export function TesPenempatan() {
         for (let k = 0; k < (h[z.id] ?? 0); k++) S2.nodes[T[k]] = { ...(S2.nodes[T[k]] ?? { bintang: 0, main: 0 }), tes: true };
       }
       S2.tes = { mulai: (h.bilangan ?? 0) + 1, tanggal: today(), zona: Object.fromEntries(E.ELEMEN.map((z) => [z.id, (h[z.id] ?? 0) + 1])) };
-      const di2 = E.ELEMEN.filter((z) => (h[z.id] ?? 0) >= z.main.length);
-      if (di2.length) { S2.pulau = 2; S2.zona = E.ZONA.find((x) => x.pulau === 2 && x.elemen === di2[0].id)!.id; }
+      // Buka pulau tertinggi tempat salah satu bidang mulai, dan zona bidang itu.
+      const pulauMulai = (z: E.InfoZona) => { const id = E.tangga(z.id)[h[z.id] ?? 0]; return id ? E.ZONA_BY[E.NODE[id].zona].pulau : E.PULAU_ISI.length; };
+      const tertinggi = Math.max(...E.ELEMEN.map(pulauMulai));
+      if (tertinggi > 1) { const z = E.ELEMEN.find((x) => pulauMulai(x) === tertinggi)!; S2.pulau = tertinggi; S2.zona = E.ZONA.find((x) => x.pulau === tertinggi && x.elemen === z.id)!.id; }
       cekLencana(S2);
     });
     go('tesHasil', { hasil: h });

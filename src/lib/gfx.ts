@@ -4,6 +4,8 @@ import type { Visual, VisualZona, Tok, Pita, BarisUkur, Timbang } from './engine
 import { FIGUR, GABUNG, SIMETRI } from './engine.ts';
 import type { VisualP2 } from './pulau2.ts';
 import { visualP2 } from './gfx2.ts';
+import { visualP3 } from './gfx3.ts';
+import type { VisualP3 } from './pulau3.ts';
 
 /* Gambar SVG untuk Alsyams Math Quest. Semua fungsi mengembalikan string SVG. */
 export const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
@@ -117,7 +119,7 @@ export function visual(v: Visual | null | undefined): string {
     case 'line': return line(v.lo, v.hi, v.mark, v.ask);
     case 'jumps': return jumps(v.seq, v.step);
   }
-  return visualZona(v as VisualZona) || visualP2(v as VisualP2, { benda, starPts });
+  return visualZona(v as VisualZona) || visualP2(v as VisualP2, { benda, starPts }) || visualP3(v as VisualP3);
 }
 
 // Barang warung
@@ -157,12 +159,13 @@ export const icon = (k: string, size?: number, stroke?: string): string => '<svg
 
 // Lencana
 export function lencana(kind: string, size: number): string {
-  const dua = /2$/.test(kind) && kind !== 'pulau2' && kind !== 'gerbang2';
+  const ke = /^(bilangan|aljabar|ukur|geo|data)([23])$/.exec(kind)?.[2];
+  const dua = !!ke;
   const dasar = dua ? kind.slice(0, -1) : kind;
-  const col = ({ langkah: ['#1ca3cc', '#0b6f8c'], bilangan: ['#35a457', '#1f7d3e'], warung: ['#e04e2b', '#a83418'], aljabar: ['#8a5cd6', '#5b3a99'], ukur: ['#ff9a1a', '#b85f00'], geo: ['#1ca3cc', '#0b5a72'], data: ['#e0478a', '#9c2a5e'], pulau: ['#ffc21a', '#c98a00'], pulau2: ['#ffc21a', '#a86f00'], pesta: ['#e0478a', '#9c2a5e'], gerbang2: ['#8d9aa5', '#4f5d68'] } as Record<string, string[]>)[dasar] || ['#9db7c0', '#6c8790'];
+  const col = ({ langkah: ['#1ca3cc', '#0b6f8c'], bilangan: ['#35a457', '#1f7d3e'], warung: ['#e04e2b', '#a83418'], aljabar: ['#8a5cd6', '#5b3a99'], ukur: ['#ff9a1a', '#b85f00'], geo: ['#1ca3cc', '#0b5a72'], data: ['#e0478a', '#9c2a5e'], pulau: ['#ffc21a', '#c98a00'], pulau2: ['#ffc21a', '#a86f00'], pesta: ['#e0478a', '#9c2a5e'], gerbang2: ['#8d9aa5', '#4f5d68'], gerbang3: ['#7a6a5a', '#4a3d30'], pulau3: ['#ffc21a', '#8a5a00'], taman: ['#35a457', '#1f7d3e'] } as Record<string, string[]>)[dasar] || ['#9db7c0', '#6c8790'];
   const t = (x: string, fs = 16) => '<text x="30" y="' + (30 + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#fff" font-family="Baloo 2,sans-serif">' + x + '</text>';
   const inner = ({
-    langkah: t('1', 22), bilangan: t(dua ? '×÷' : '123', dua ? 18 : 16), warung: '<g transform="translate(14 12) scale(.55)">' + ITEM.kue + '</g>',
+    langkah: t('1', 22), bilangan: t(ke === '3' ? '½' : dua ? '×÷' : '123', dua ? 18 : 16), warung: '<g transform="translate(14 12) scale(.55)">' + ITEM.kue + '</g>',
     aljabar: '<circle cx="22" cy="30" r="5" fill="#fff"/><path d="M30 25 l5 10 h-10z" fill="#fff"/><circle cx="40" cy="30" r="5" fill="#fff"/>',
     ukur: '<rect x="17" y="25" width="26" height="10" rx="2" fill="#fff"/><path d="M22 25 v4 M27 25 v6 M32 25 v4 M37 25 v6" stroke="' + col[1] + '" stroke-width="1.5"/>',
     geo: '<path d="M30 19 l11 20 h-22z" fill="#fff"/>',
@@ -171,8 +174,11 @@ export function lencana(kind: string, size: number): string {
     pulau2: '<polygon points="' + starPts(24, 31, 8) + '" fill="#fff"/><polygon points="' + starPts(37, 31, 8) + '" fill="#fff"/>',
     pesta: '<ellipse cx="25" cy="27" rx="6" ry="8" fill="#fff"/><ellipse cx="36" cy="25" rx="6" ry="8" fill="#ffe27a"/><path d="M25 35 q2 4 -1 8 M36 33 q-2 5 1 9" stroke="#fff" stroke-width="1.5" fill="none"/>',
     gerbang2: '<path d="M19 41 v-12 a11 11 0 0 1 22 0 v12" fill="none" stroke="#fff" stroke-width="4"/><path d="M26 41 v-9 a4 4 0 0 1 8 0 v9" fill="#fff"/>',
+    gerbang3: '<path d="M17 41 v-16 h4 v-4 h4 v4 h10 v-4 h4 v4 h4 v16z" fill="#fff"/><path d="M26 41 v-8 a4 4 0 0 1 8 0 v8" fill="' + col[1] + '"/>',
+    pulau3: '<polygon points="' + starPts(20, 32, 7) + '" fill="#fff"/><polygon points="' + starPts(30, 26, 7) + '" fill="#fff"/><polygon points="' + starPts(40, 32, 7) + '" fill="#fff"/>',
+    taman: '<rect x="17" y="34" width="26" height="6" rx="2" fill="#fff"/><path d="M24 34 v-8 M30 34 v-11 M36 34 v-8" stroke="#fff" stroke-width="2"/><circle cx="24" cy="24" r="4" fill="#f48fb8"/><circle cx="30" cy="21" r="4" fill="#ffe27a"/><circle cx="36" cy="24" r="4" fill="#f48fb8"/>',
   } as Record<string, string>)[dasar] || '';
-  const tanda2 = dua ? '<circle cx="47" cy="13" r="9" fill="#fff" stroke="' + col[1] + '" stroke-width="2"/><text x="47" y="17.5" text-anchor="middle" font-size="12" font-weight="800" fill="' + col[1] + '" font-family="Baloo 2,sans-serif">2</text>' : '';
+  const tanda2 = dua ? '<circle cx="47" cy="13" r="9" fill="#fff" stroke="' + col[1] + '" stroke-width="2"/><text x="47" y="17.5" text-anchor="middle" font-size="12" font-weight="800" fill="' + col[1] + '" font-family="Baloo 2,sans-serif">' + ke + '</text>' : '';
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 3l7 5 9 0 3 8 7 6-3 8 3 9-7 6-3 8-9 0-7 5-7-5-9 0-3-8-7-6 3-9-3-8 7-6 3-8 9 0z" fill="' + col[0] + '" stroke="' + col[1] + '" stroke-width="2"/><circle cx="30" cy="30" r="15" fill="' + col[1] + '"/>' + inner + tanda2 + '</svg>';
 }
 
