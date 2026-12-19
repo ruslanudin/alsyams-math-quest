@@ -89,6 +89,7 @@ svg text{font-family:"Nunito",system-ui,sans-serif}
 .qtext{display:flex;gap:10px;align-items:flex-start}
 .qtext p{flex:1;font:800 clamp(22px,6vw,30px)/1.2 var(--font-baloo),"Baloo 2",sans-serif}
 .qtext p.eq{font-size:clamp(38px,11vw,54px);text-align:center;letter-spacing:.02em}
+.qtext p.eq.panjang{font-size:clamp(26px,7.2vw,38px)}
 .vis{display:flex;justify-content:center}
 .vis svg{max-width:100%;height:auto}
 .hintvis{border-top:2px dashed var(--line);padding-top:12px}
@@ -155,3 +156,20 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 .ch.img{display:flex;align-items:center;justify-content:center;min-height:92px;padding:6px}
 .ch.img svg{width:auto;height:72px;max-width:100%}
 th.zrow{background:var(--bg);font-weight:800}
+/* Pulau 2: gerbang, misi Pesta Kelas, pemilih pulau */
+.pulau-tab{display:flex;gap:8px}
+.pulau-tab button{flex:1;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:15px}
+.pulau-tab button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.node.gerbang .dot{background:#5f6b75;box-shadow:0 6px 0 #3b454d}
+.skor{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.skor i{width:22px;height:22px;border-radius:50%;background:var(--line);display:block}
+.skor i.ok{background:var(--ok)}.skor i.no{background:var(--coral)}
+.vote{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.vote b{font-size:15px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.brow{display:grid;grid-template-columns:96px minmax(0,1fr) 44px 44px;gap:8px;align-items:center;padding:6px;border-radius:14px;background:var(--bg)}
+.brow b{font-size:14px;line-height:1.15}
+.brow button{width:44px;height:44px;border-radius:12px;background:var(--card);border:2px solid var(--line);font:800 22px/1 var(--font-baloo),"Baloo 2",sans-serif}
+.brow .val{font:800 18px/1 var(--font-baloo),"Baloo 2",sans-serif}
+.daftar td,.daftar th{padding:6px 8px}
+.daftar td:last-child,.daftar th:last-child{text-align:right}

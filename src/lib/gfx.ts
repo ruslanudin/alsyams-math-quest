@@ -2,6 +2,8 @@
    (bukan masukan pengguna), lalu dipasang lewat komponen <Svg>. */
 import type { Visual, VisualZona, Tok, Pita, BarisUkur, Timbang } from './engine.ts';
 import { FIGUR, GABUNG, SIMETRI } from './engine.ts';
+import type { VisualP2 } from './pulau2.ts';
+import { visualP2 } from './gfx2.ts';
 
 /* Gambar SVG untuk Alsyams Math Quest. Semua fungsi mengembalikan string SVG. */
 export const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
@@ -115,7 +117,7 @@ export function visual(v: Visual | null | undefined): string {
     case 'line': return line(v.lo, v.hi, v.mark, v.ask);
     case 'jumps': return jumps(v.seq, v.step);
   }
-  return visualZona(v as VisualZona);
+  return visualZona(v as VisualZona) || visualP2(v as VisualP2, { benda, starPts });
 }
 
 // Barang warung
@@ -155,17 +157,23 @@ export const icon = (k: string, size?: number, stroke?: string): string => '<svg
 
 // Lencana
 export function lencana(kind: string, size: number): string {
-  const col = ({ langkah: ['#1ca3cc', '#0b6f8c'], bilangan: ['#35a457', '#1f7d3e'], warung: ['#e04e2b', '#a83418'], aljabar: ['#8a5cd6', '#5b3a99'], ukur: ['#ff9a1a', '#b85f00'], geo: ['#1ca3cc', '#0b5a72'], data: ['#e0478a', '#9c2a5e'], pulau: ['#ffc21a', '#c98a00'] } as Record<string, string[]>)[kind] || ['#9db7c0', '#6c8790'];
+  const dua = /2$/.test(kind) && kind !== 'pulau2' && kind !== 'gerbang2';
+  const dasar = dua ? kind.slice(0, -1) : kind;
+  const col = ({ langkah: ['#1ca3cc', '#0b6f8c'], bilangan: ['#35a457', '#1f7d3e'], warung: ['#e04e2b', '#a83418'], aljabar: ['#8a5cd6', '#5b3a99'], ukur: ['#ff9a1a', '#b85f00'], geo: ['#1ca3cc', '#0b5a72'], data: ['#e0478a', '#9c2a5e'], pulau: ['#ffc21a', '#c98a00'], pulau2: ['#ffc21a', '#a86f00'], pesta: ['#e0478a', '#9c2a5e'], gerbang2: ['#8d9aa5', '#4f5d68'] } as Record<string, string[]>)[dasar] || ['#9db7c0', '#6c8790'];
   const t = (x: string, fs = 16) => '<text x="30" y="' + (30 + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#fff" font-family="Baloo 2,sans-serif">' + x + '</text>';
   const inner = ({
-    langkah: t('1', 22), bilangan: t('123'), warung: '<g transform="translate(14 12) scale(.55)">' + ITEM.kue + '</g>',
+    langkah: t('1', 22), bilangan: t(dua ? '×÷' : '123', dua ? 18 : 16), warung: '<g transform="translate(14 12) scale(.55)">' + ITEM.kue + '</g>',
     aljabar: '<circle cx="22" cy="30" r="5" fill="#fff"/><path d="M30 25 l5 10 h-10z" fill="#fff"/><circle cx="40" cy="30" r="5" fill="#fff"/>',
     ukur: '<rect x="17" y="25" width="26" height="10" rx="2" fill="#fff"/><path d="M22 25 v4 M27 25 v6 M32 25 v4 M37 25 v6" stroke="' + col[1] + '" stroke-width="1.5"/>',
     geo: '<path d="M30 19 l11 20 h-22z" fill="#fff"/>',
     data: '<rect x="20" y="30" width="5" height="9" fill="#fff"/><rect x="28" y="23" width="5" height="16" fill="#fff"/><rect x="36" y="27" width="5" height="12" fill="#fff"/>',
     pulau: '<polygon points="' + starPts(30, 31, 11) + '" fill="#fff"/>',
-  } as Record<string, string>)[kind] || '';
-  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 3l7 5 9 0 3 8 7 6-3 8 3 9-7 6-3 8-9 0-7 5-7-5-9 0-3-8-7-6 3-9-3-8 7-6 3-8 9 0z" fill="' + col[0] + '" stroke="' + col[1] + '" stroke-width="2"/><circle cx="30" cy="30" r="15" fill="' + col[1] + '"/>' + inner + '</svg>';
+    pulau2: '<polygon points="' + starPts(24, 31, 8) + '" fill="#fff"/><polygon points="' + starPts(37, 31, 8) + '" fill="#fff"/>',
+    pesta: '<ellipse cx="25" cy="27" rx="6" ry="8" fill="#fff"/><ellipse cx="36" cy="25" rx="6" ry="8" fill="#ffe27a"/><path d="M25 35 q2 4 -1 8 M36 33 q-2 5 1 9" stroke="#fff" stroke-width="1.5" fill="none"/>',
+    gerbang2: '<path d="M19 41 v-12 a11 11 0 0 1 22 0 v12" fill="none" stroke="#fff" stroke-width="4"/><path d="M26 41 v-9 a4 4 0 0 1 8 0 v9" fill="#fff"/>',
+  } as Record<string, string>)[dasar] || '';
+  const tanda2 = dua ? '<circle cx="47" cy="13" r="9" fill="#fff" stroke="' + col[1] + '" stroke-width="2"/><text x="47" y="17.5" text-anchor="middle" font-size="12" font-weight="800" fill="' + col[1] + '" font-family="Baloo 2,sans-serif">2</text>' : '';
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 3l7 5 9 0 3 8 7 6-3 8 3 9-7 6-3 8-9 0-7 5-7-5-9 0-3-8-7-6 3-9-3-8 7-6 3-8 9 0z" fill="' + col[0] + '" stroke="' + col[1] + '" stroke-width="2"/><circle cx="30" cy="30" r="15" fill="' + col[1] + '"/>' + inner + tanda2 + '</svg>';
 }
 
 // Peta dunia: 9 pulau di laut
@@ -180,7 +188,9 @@ export const PULAU = [
   { n: 'Pelabuhan Model', k: 'Kelas 11–12', x: 256, y: 118 },
   { n: 'Puncak Kalkulus', k: 'Kelas 11–12 pilihan', x: 150, y: 52 },
 ];
-export function peta(info?: { pin?: boolean }): string {
+/** Peta dunia. `buka` berisi nomor pulau yang terbuka (mulai 1), `pinDi` nomor pulau tempat penanda posisi. */
+export function peta(info?: { pin?: boolean; buka?: number[]; pinDi?: number }): string {
+  const buka = info?.buka ?? [1], pinDi = info?.pinDi ?? buka[buka.length - 1];
   let path = 'M' + PULAU[0].x + ' ' + PULAU[0].y;
   for (let i = 1; i < PULAU.length; i++) {
     const a = PULAU[i - 1], b = PULAU[i];
@@ -194,7 +204,7 @@ export function peta(info?: { pin?: boolean }): string {
   }
   s += '<path d="' + path + '" fill="none" stroke="#fff7d6" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" opacity=".9"/>';
   PULAU.forEach((p, i) => {
-    const open = i === 0;
+    const open = buka.includes(i + 1);
     const sand = open ? '#ffe1a0' : 'var(--lock2)', sand2 = open ? '#f4c46a' : 'var(--lock)', hill = open ? '#35a457' : 'var(--lock)';
     const label = esc(p.n);
     s += '<g class="isl" data-act="' + (open ? 'island' : 'locked') + '" data-arg="' + i + '" tabindex="0" role="button" aria-label="' + label + ', ' + esc(p.k) + (open ? '' : ', terkunci') + '" transform="translate(' + p.x + ' ' + p.y + ')">';
@@ -207,7 +217,7 @@ export function peta(info?: { pin?: boolean }): string {
     if (open) {
       s += '<path d="M24 0 Q22 -22 28 -34" stroke="#8a5a2b" stroke-width="4" fill="none"/><path d="M28 -34 q-14 -4 -20 4 M28 -34 q12 -6 20 2 M28 -34 q-4 -12 -14 -14 M28 -34 q8 -10 16 -8" stroke="#1f7d3e" stroke-width="5" fill="none" stroke-linecap="round"/>';
       s += '<rect x="-14" y="-12" width="22" height="14" fill="#c7782f"/><path d="M-17 -12 L-3 -22 L11 -12Z" fill="#e04e2b"/>';
-      if (info && info.pin) s += '<g class="pin"><path d="M-4 -46 c0 -12 18 -12 18 0 c0 8 -9 16 -9 16 c0 0 -9 -8 -9 -16z" fill="#e04e2b" stroke="#fff" stroke-width="2"/><circle cx="5" cy="-46" r="4" fill="#fff"/></g>';
+      if (info && info.pin && pinDi === i + 1) s += '<g class="pin"><path d="M-4 -46 c0 -12 18 -12 18 0 c0 8 -9 16 -9 16 c0 0 -9 -8 -9 -16z" fill="#e04e2b" stroke="#fff" stroke-width="2"/><circle cx="5" cy="-46" r="4" fill="#fff"/></g>';
     } else {
       s += '<g transform="translate(26 -26)"><circle r="13" fill="#fff"/><g transform="translate(-9 -9) scale(.75)" stroke="var(--lock)" fill="none" stroke-width="2.6" stroke-linecap="round">' + ICON.lock + '</g></g>';
     }

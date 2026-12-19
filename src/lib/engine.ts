@@ -5,8 +5,14 @@ export type NodeId = 'n1' | 'n2' | 'n3' | 'n4' | 'n5' | 'n6' | 'bonus'
   | 'a1' | 'a2' | 'a3' | 'ab'
   | 'u1' | 'u2' | 'u3' | 'u4' | 'uu' | 'uj'
   | 'g1' | 'g2' | 'g3' | 'g4' | 'gs'
-  | 'd1' | 'd2' | 'd3' | 'dp';
-export type ZonaId = 'bilangan' | 'aljabar' | 'ukur' | 'geo' | 'data';
+  | 'd1' | 'd2' | 'd3' | 'dp'
+  // Pulau 2, Kepulauan Kali-Bagi
+  | 'b21' | 'b22' | 'b23' | 'b24' | 'b25' | 'b26' | 'b27' | 'b28' | 'b2n'
+  | 'a21' | 'a22' | 'a23' | 'a24' | 'a2k'
+  | 'u21' | 'u22' | 'u23' | 'u24' | 'u25' | 'u2j'
+  | 'g21' | 'g22' | 'g23' | 'g24' | 'g2j' | 'g2k'
+  | 'd21' | 'd22' | 'd23' | 'd24' | 'd2d' | 'd2p';
+export type ZonaId = 'bilangan' | 'aljabar' | 'ukur' | 'geo' | 'data' | 'bilangan2' | 'aljabar2' | 'ukur2' | 'geo2' | 'data2';
 export type Nilai = number | string;
 export interface Pilihan { v: Nilai; label: string; why: string | null; gambar?: Visual }
 export interface Calon { v: Nilai; label?: string; why: string | null; gambar?: Visual }
@@ -17,7 +23,8 @@ export type Visual =
   | { type: 'digits'; n: number }
   | { type: 'line'; lo: number; hi: number; mark?: number; ask?: number }
   | { type: 'jumps'; seq: number[]; step: number }
-  | VisualZona;
+  | VisualZona
+  | VisualP2;
 export interface Soal {
   node: NodeId; kind: string; prompt: string; say?: string; visual: Visual | null;
   answer: Nilai; choices: Pilihan[]; hints: string[]; hintVisual: Visual;
@@ -35,16 +42,10 @@ export type Harga = Record<string, number>;
  Tanpa DOM, supaya bisa diuji dengan Node dan nanti dipindah ke Next.js.
  Setiap soal: { node, kind, prompt, say, visual, choices:[{v,label,why}], answer, hints:[5], hintVisual } */
 
-const ri = (a: number, b: number): number => a + Math.floor(Math.random() * (b - a + 1));
-const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
-const shuffle = <T,>(arr: T[]): T[] => {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
+import { pick, ri, shuffle, susun, susunP } from './acak.ts';
+import { NODES2 } from './pulau2.ts';
+import type { VisualP2 } from './pulau2.ts';
+export { susun, susunP } from './acak.ts';
 
 const SATUAN = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'];
 export function kata(n: number): string {
@@ -61,6 +62,10 @@ export function kata(n: number): string {
 // Ubah teks soal menjadi kalimat yang enak dibacakan.
 export function lisan(t: string): string {
   return t
+    .replace(/(^|[\s,(])−(\d)/g, '$1minus $2')
+    .replace(/(\d+)\/(\d+)/g, '$1 per $2')
+    .replace(/(\d)\s*:\s*(\d)/g, '$1 dibagi $2')
+    .replace(/%/g, ' persen')
     .replace(/(\d+)\s*\+\s*(\d+)/g, '$1 tambah $2')
     .replace(/(\d+)\s*[−-]\s*(\d+)/g, '$1 kurang $2')
     .replace(/(\d+)\s*×\s*(\d+)/g, '$1 kali $2')
@@ -69,45 +74,6 @@ export function lisan(t: string): string {
     .replace(/_{2,}|…/g, ' titik-titik ')
     .replace(/</g, ' lebih kecil dari ')
     .replace(/>/g, ' lebih besar dari ');
-}
-
-// Susun pilihan: jawaban + pengecoh unik (bilangan cacah, bukan jawaban).
-export function susun(answer: Nilai, cands: (Calon | null)[], n = 4, opts: { max?: number } = {}): Pilihan[] {
-  const seen = new Set<Nilai>([answer]);
-  const out: Calon[] = [{ v: answer, why: null }];
-  for (const c of cands) {
-    if (out.length >= n) break;
-    if (c == null || c.v == null) continue;
-    if (typeof c.v === 'number' && (c.v < 0 || c.v !== Math.floor(c.v) || (opts.max != null && c.v > opts.max))) continue;
-    if (seen.has(c.v)) continue;
-    seen.add(c.v);
-    out.push(c);
-  }
-  // Isi bila kurang, dengan tetangga jawaban.
-  let d = 1;
-  while (out.length < n && typeof answer === 'number' && d < 50) {
-    for (const v of [answer + d, answer - d]) {
-      if (out.length < n && v >= 0 && (opts.max == null || v <= opts.max) && !seen.has(v)) {
-        seen.add(v);
-        out.push({ v, why: 'Belum tepat. Coba hitung sekali lagi pelan-pelan.' });
-      }
-    }
-    d++;
-  }
-  return shuffle(out).map(jadiPilihan);
-}
-const jadiPilihan = (c: Calon): Pilihan => (c.gambar ? { v: c.v, label: c.label || String(c.v), why: c.why, gambar: c.gambar } : { v: c.v, label: c.label || String(c.v), why: c.why });
-/** Seperti susun, tetapi jawabannya juga membawa label dan gambar (untuk jawaban berupa kata atau gambar). */
-export function susunP(jawab: Calon, cands: (Calon | null)[], n = 4): Pilihan[] {
-  const seen = new Set<Nilai>([jawab.v]);
-  const out: Calon[] = [{ ...jawab, why: null }];
-  for (const c of cands) {
-    if (out.length >= n) break;
-    if (c == null || seen.has(c.v)) continue;
-    seen.add(c.v);
-    out.push(c);
-  }
-  return shuffle(out).map(jadiPilihan);
 }
 
 // ---------- Generator per node ----------
@@ -512,7 +478,7 @@ function genBonus(): Soal {
   };
 }
 
-export const NODES: InfoNode[] = [
+const NODES1: InfoNode[] = [
   { id: 'n1', zona: 'bilangan', title: 'Bilangan sampai 20', short: 'Sampai 20', gen: genN1,
     cp: 'CP fase A Bilangan: membilang dan membaca bilangan cacah', cam: 'Cambridge Stage 1 Number: count, read and write numbers to 20',
     rumah: 'Hitung barang di rumah bersama, misalnya sendok atau sandal, lalu kelompokkan per 10.' },
@@ -596,32 +562,50 @@ export const NODES: InfoNode[] = [
     cp: 'Peluang (fase C, dikenalkan lebih awal)', cam: 'Cambridge Stage 2 2Sp.01, 2Sp.02: regular and random patterns; chance experiments with two outcomes',
     rumah: 'Lempar koin 10 kali bersama, catat dengan turus, lalu bandingkan gambar dan angka.' },
 ];
+export const NODES: InfoNode[] = [...NODES1, ...NODES2];
 export const NODE = Object.fromEntries(NODES.map((n) => [n.id, n])) as Record<NodeId, InfoNode>;
 
-export interface InfoZona { id: ZonaId; nama: string; main: NodeId[]; bonus: NodeId[]; seq: NodeId[]; syarat: Partial<Record<NodeId, NodeId>>; lencana: string }
+export interface InfoZona { id: ZonaId; pulau: number; elemen: ZonaId; nama: string; main: NodeId[]; bonus: NodeId[]; seq: NodeId[]; syarat: Partial<Record<NodeId, NodeId>>; lencana: string }
 export const ZONA: InfoZona[] = [
-  { id: 'bilangan', nama: 'Bilangan', main: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'], bonus: ['bonus'], seq: ['n1', 'n2', 'bonus', 'n3', 'n4', 'n5', 'n6'], syarat: { bonus: 'n2' }, lencana: 'bilangan' },
-  { id: 'aljabar', nama: 'Aljabar', main: ['a1', 'a2', 'a3'], bonus: ['ab'], seq: ['a1', 'a2', 'a3', 'ab'], syarat: { ab: 'a3' }, lencana: 'aljabar' },
-  { id: 'ukur', nama: 'Pengukuran', main: ['u1', 'u2', 'u3', 'u4'], bonus: ['uu', 'uj'], seq: ['u1', 'u2', 'u3', 'uu', 'u4', 'uj'], syarat: { uu: 'u3', uj: 'u4' }, lencana: 'ukur' },
-  { id: 'geo', nama: 'Geometri', main: ['g1', 'g2', 'g3', 'g4'], bonus: ['gs'], seq: ['g1', 'g2', 'g3', 'gs', 'g4'], syarat: { gs: 'g3' }, lencana: 'geo' },
-  { id: 'data', nama: 'Data dan Peluang', main: ['d1', 'd2', 'd3'], bonus: ['dp'], seq: ['d1', 'd2', 'd3', 'dp'], syarat: { dp: 'd2' }, lencana: 'data' },
+  { id: 'bilangan', pulau: 1, elemen: 'bilangan', nama: 'Bilangan', main: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'], bonus: ['bonus'], seq: ['n1', 'n2', 'bonus', 'n3', 'n4', 'n5', 'n6'], syarat: { bonus: 'n2' }, lencana: 'bilangan' },
+  { id: 'aljabar', pulau: 1, elemen: 'aljabar', nama: 'Aljabar', main: ['a1', 'a2', 'a3'], bonus: ['ab'], seq: ['a1', 'a2', 'a3', 'ab'], syarat: { ab: 'a3' }, lencana: 'aljabar' },
+  { id: 'ukur', pulau: 1, elemen: 'ukur', nama: 'Pengukuran', main: ['u1', 'u2', 'u3', 'u4'], bonus: ['uu', 'uj'], seq: ['u1', 'u2', 'u3', 'uu', 'u4', 'uj'], syarat: { uu: 'u3', uj: 'u4' }, lencana: 'ukur' },
+  { id: 'geo', pulau: 1, elemen: 'geo', nama: 'Geometri', main: ['g1', 'g2', 'g3', 'g4'], bonus: ['gs'], seq: ['g1', 'g2', 'g3', 'gs', 'g4'], syarat: { gs: 'g3' }, lencana: 'geo' },
+  { id: 'data', pulau: 1, elemen: 'data', nama: 'Data dan Peluang', main: ['d1', 'd2', 'd3'], bonus: ['dp'], seq: ['d1', 'd2', 'd3', 'dp'], syarat: { dp: 'd2' }, lencana: 'data' },
+  // Pulau 2, Kepulauan Kali-Bagi
+  { id: 'bilangan2', pulau: 2, elemen: 'bilangan', nama: 'Bilangan', main: ['b21', 'b22', 'b23', 'b24', 'b25', 'b26', 'b27', 'b28'], bonus: ['b2n'], seq: ['b21', 'b22', 'b2n', 'b23', 'b24', 'b25', 'b26', 'b27', 'b28'], syarat: { b2n: 'b22' }, lencana: 'bilangan2' },
+  { id: 'aljabar2', pulau: 2, elemen: 'aljabar', nama: 'Aljabar', main: ['a21', 'a22', 'a23', 'a24'], bonus: ['a2k'], seq: ['a21', 'a22', 'a23', 'a24', 'a2k'], syarat: { a2k: 'a24' }, lencana: 'aljabar2' },
+  { id: 'ukur2', pulau: 2, elemen: 'ukur', nama: 'Pengukuran', main: ['u21', 'u22', 'u23', 'u24', 'u25'], bonus: ['u2j'], seq: ['u21', 'u22', 'u2j', 'u23', 'u24', 'u25'], syarat: { u2j: 'u22' }, lencana: 'ukur2' },
+  { id: 'geo2', pulau: 2, elemen: 'geo', nama: 'Geometri', main: ['g21', 'g22', 'g23', 'g24'], bonus: ['g2j', 'g2k'], seq: ['g21', 'g22', 'g2j', 'g23', 'g2k', 'g24'], syarat: { g2j: 'g22', g2k: 'g23' }, lencana: 'geo2' },
+  { id: 'data2', pulau: 2, elemen: 'data', nama: 'Data dan Peluang', main: ['d21', 'd22', 'd23', 'd24'], bonus: ['d2p', 'd2d'], seq: ['d21', 'd2p', 'd22', 'd23', 'd2d', 'd24'], syarat: { d2p: 'd21', d2d: 'd23' }, lencana: 'data2' },
 ];
+/** Pulau yang sudah dibangun. */
+export const PULAU_ISI = [
+  { no: 1, nama: 'Pulau Hitung', kelas: 'Kelas 1–2', fase: 'Fase A', cam: 'Cambridge Stage 1–2', misi: 'Misi Warung Mini' },
+  { no: 2, nama: 'Kepulauan Kali-Bagi', kelas: 'Kelas 3–4', fase: 'Fase B', cam: 'Cambridge Stage 3–4', misi: 'Misi Pesta Kelas' },
+];
+export const zonaPulau = (p: number): InfoZona[] => ZONA.filter((z) => z.pulau === p);
+/** Elemen CP (zona di Pulau 1) dipakai sebagai nama bidang di tes penempatan. */
+export const ELEMEN = zonaPulau(1);
 export const ZONA_BY = Object.fromEntries(ZONA.map((z) => [z.id, z])) as Record<ZonaId, InfoZona>;
 
 export function soal(nodeId: NodeId): Soal { return NODE[nodeId].gen(); }
 
-// Tes penempatan adaptif: dua benar berturut naik satu node, satu salah turun satu node.
-// Tes penempatan adaptif per zona.
-// Bilangan (6 level): dua benar berturut naik satu level, satu salah turun satu level, paling banyak 12 soal.
-// Zona lain (3 sampai 4 level): satu benar naik, satu salah turun; berhenti di belokan pertama. Paling banyak jumlah level + 1 soal.
+// Tes penempatan adaptif per bidang (elemen CP), memakai tangga level lintas pulau: level utama Pulau 1 lalu Pulau 2.
+// Bilangan: dua benar berturut naik satu level, satu salah turun satu level, paling banyak 10 soal.
+// Bidang lain: satu benar naik, satu salah turun; berhenti di belokan pertama, paling banyak 6 soal.
+// Titik awal menurut kelas: kelas 1 di level pertama, kelas 2 di tengah Pulau 1, kelas 3 di awal Pulau 2, kelas 4 di tengah Pulau 2.
+export const tangga = (elemen: ZonaId): NodeId[] => ZONA.filter((z) => z.elemen === elemen).sort((a, b) => a.pulau - b.pulau).flatMap((z) => z.main);
 export function tesBaru(kelas: number, zona: ZonaId = 'bilangan'): Tes {
-  const L = ZONA_BY[zona].main.length;
+  const T = tangga(zona), L = T.length, L1 = ZONA_BY[zona].main.length, bil = zona === 'bilangan';
+  const geser = bil ? 2 : 1;
+  const level = kelas <= 1 ? 1 : kelas === 2 ? 1 + geser : kelas === 3 ? L1 + 1 : Math.min(L, L1 + 1 + geser);
   const dasar = { zona, L, runtun: 0, arah: 0, belokan: 0, n: 0, lulus: {}, riwayat: [] };
-  if (zona === 'bilangan') return { ...dasar, perlu: 2, maks: 12, maxBelok: 3, maxSalahDasar: 3, level: kelas >= 2 ? 3 : 1 };
-  return { ...dasar, perlu: 1, maks: L + 1, maxBelok: 1, maxSalahDasar: 1, level: kelas >= 2 ? 2 : 1 };
+  if (bil) return { ...dasar, perlu: 2, maks: 10, maxBelok: 3, maxSalahDasar: 3, level };
+  return { ...dasar, perlu: 1, maks: 6, maxBelok: 1, maxSalahDasar: 1, level };
 }
 /** Soal untuk level yang sedang dites. */
-export const tesSoal = (t: Tes): Soal => soal(ZONA_BY[t.zona].main[t.level - 1]);
+export const tesSoal = (t: Tes): Soal => soal(tangga(t.zona)[t.level - 1]);
 export function tesJawab(t: Tes, benar: boolean): Tes {
   t.n++;
   t.riwayat.push({ level: t.level, benar });
@@ -654,6 +638,16 @@ export function tesHasil(t: Tes): { mulai: number; lulusSampai: number } {
   const tertinggi = Math.max(0, ...Object.keys(t.lulus).map(Number));
   if (tertinggi >= mulai) mulai = Math.min(t.L + 1, tertinggi + 1);
   return { mulai, lulusSampai: mulai - 1 };
+}
+
+// Gerbang pulau: tantangan campuran sebelum pindah ke pulau berikutnya. Dua soal dari setiap zona pulau sebelumnya,
+// diambil dari dua level utama terakhir zona itu. Lulus jika minimal 8 dari 10 benar di percobaan pertama tanpa petunjuk tingkat 4 ke atas.
+export const GERBANG_SOAL = 10, GERBANG_LULUS = 8, GERBANG_PETUNJUK = 3;
+export function soalGerbang(keP: number): Soal[] {
+  return shuffle(zonaPulau(keP - 1).flatMap((z) => z.main.slice(-2).map((id) => soal(id))));
+}
+export function lulusGerbang(hasil: HasilSoal[]): boolean {
+  return hasil.filter((h) => h.pertamaBenar && h.petunjuk < 4).length >= GERBANG_LULUS;
 }
 
 // Bintang satu level: 1 selesai, 2 jika 80 persen benar, 3 jika 80 persen benar tanpa petunjuk tingkat 4 ke atas.

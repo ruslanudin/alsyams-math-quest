@@ -68,7 +68,7 @@ export function Level() {
       return;
     }
     const b = E.bintang(semua), xp = semua.reduce((s, h) => s + (h.xp || 0), 0);
-    const hitungBuka = (S2: typeof S) => E.NODES.filter((n) => terbuka(S2, n.id)).length + (misiTerbuka(S2) ? 1 : 0);
+    const hitungBuka = (S2: typeof S) => E.NODES.filter((n) => terbuka(S2, n.id)).length + (misiTerbuka(S2, 1) ? 1 : 0) + (misiTerbuka(S2, 2) ? 1 : 0);
     const sebelum = hitungBuka(S);
     let lenc: string[] = [], sesudah = sebelum;
     ubah((S2) => {

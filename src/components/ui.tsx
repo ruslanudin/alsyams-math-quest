@@ -6,7 +6,7 @@ import { rangkaian, type State } from '@/lib/store.ts';
 
 export type Layar =
   | 'sambut' | 'kenalan' | 'minat' | 'tesIntro' | 'tes' | 'tesHasil'
-  | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu';
+  | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu' | 'gerbang' | 'pesta';
 
 export interface Ctx {
   S: State;
@@ -45,7 +45,7 @@ export function TopBar() {
   );
 }
 
-export const Kaki = () => <footer className="foot">© 2026 alsyamsDev Production · Prototipe Pulau 1</footer>;
+export const Kaki = () => <footer className="foot">© 2026 alsyamsDev Production · Prototipe Pulau 1–2</footer>;
 
 export function Kembali({ ke, judul, kanan }: { ke: () => void; judul: string; kanan?: ReactNode }) {
   return (
@@ -80,17 +80,17 @@ export function Sapa({ children, mood }: { children: ReactNode; mood?: string })
   );
 }
 
-const EQ = /^[\d\s+−×=?_,]+$/;
+const EQ = /^[\d\s+−×=?_,.:/%]+$/;
 export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis = false, onJawab }: {
   q: Soal; salah?: number[]; benar?: number | null; kunci?: boolean; hintVis?: boolean; onJawab: (i: number) => void;
 }) {
   const { bacakan } = useGame();
   const parts = q.prompt.split('__');
-  const kata = q.choices.some((c) => !/^[\d<>=]+$/.test(c.label));
+  const kata = q.choices.some((c) => !/^[\d<>=.,%/−]+$/.test(c.label));
   return (
     <div className="card q">
       <div className="qtext">
-        <p className={EQ.test(q.prompt) ? 'eq' : ''}>
+        <p className={EQ.test(q.prompt) ? (q.prompt.length > 16 ? 'eq panjang' : 'eq') : ''}>
           {parts.map((p, i) => (<span key={i}>{p}{i < parts.length - 1 ? <span style={{ color: 'var(--sea)' }}>…</span> : null}</span>))}
         </p>
         <button className="say" onClick={() => bacakan(q.say || q.prompt, true)} aria-label="Bacakan soal"><Svg html={G.icon('speak')} /></button>

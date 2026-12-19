@@ -57,7 +57,7 @@ for (const node of E.NODES.filter((n) => n.zona === 'bilangan')) {
 
 test('tes penempatan adaptif', () => {
   const sim = (kelas: number, fn: (l: number) => boolean) => { const t = E.tesBaru(kelas); while (!t.selesai) E.tesJawab(t, fn(t.level)); return { t, h: E.tesHasil(t) }; };
-  assert.equal(sim(1, () => true).h.mulai, 7);
+  assert.equal(sim(1, () => true).h.mulai, 6); // paling banyak 10 soal: lima level lulus
   const salah = sim(1, () => false);
   assert.equal(salah.h.mulai, 1); assert.equal(salah.t.n, 3);
   assert.equal(sim(2, (l) => l <= 3).h.mulai, 4);

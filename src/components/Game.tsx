@@ -8,12 +8,14 @@ import { Dunia, Pulau } from './screens/Peta.tsx';
 import { Level, LevelAkhir } from './screens/Level.tsx';
 import { Misi } from './screens/Misi.tsx';
 import { GerbangOrtu, Ortu } from './screens/Ortu.tsx';
+import { Gerbang } from './screens/Gerbang.tsx';
+import { Pesta } from './screens/Pesta.tsx';
 
 const LAYAR: Record<Layar, () => React.ReactNode> = {
   sambut: Sambut, kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
-  dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu,
+  dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu, gerbang: Gerbang, pesta: Pesta,
 };
-const AKTIF: Layar[] = ['level', 'misi', 'tes'];
+const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta'];
 
 export default function Game() {
   const [S, setS] = useState<State>(baru);

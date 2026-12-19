@@ -144,7 +144,7 @@ function hitungUlang(q: Soal): number | string {
 }
 
 const YA_TIDAK = new Set(['ya', 'tidak', 'benar', 'salah']);
-const ZONA_BARU = E.NODES.filter((n) => n.zona !== 'bilangan');
+const ZONA_BARU = E.NODES.filter((n) => n.zona !== 'bilangan' && E.ZONA_BY[n.zona].pulau === 1);
 
 for (const node of ZONA_BARU) {
   test('kunci, pilihan, dan petunjuk: ' + node.title, () => {
@@ -191,17 +191,17 @@ test('data simetri cocok dengan perhitungan', () => {
   }
 });
 
-test('tes penempatan per zona', () => {
+test('tes penempatan per zona (bagian Pulau 1 dari tangga lintas pulau)', () => {
   const sim = (kelas: number, zona: E.ZonaId, fn: (l: number) => boolean) => { const t = E.tesBaru(kelas, zona); while (!t.selesai) { E.tesSoal(t); E.tesJawab(t, fn(t.level)); } return { t, h: E.tesHasil(t) }; };
-  for (const z of E.ZONA.filter((x) => x.id !== 'bilangan')) {
-    const L = z.main.length;
-    assert.equal(sim(1, z.id, () => true).h.mulai, L + 1, z.id + ' semua benar');
-    assert.equal(sim(1, z.id, () => true).t.n, L, z.id + ' banyak soal');
+  for (const z of E.zonaPulau(1).filter((x) => x.id !== 'bilangan')) {
+    const T = E.tangga(z.id).length, M = Math.min(T, 6);
+    assert.equal(sim(1, z.id, () => true).h.mulai, M + 1, z.id + ' semua benar');
+    assert.equal(sim(1, z.id, () => true).t.n, M, z.id + ' banyak soal');
     assert.equal(sim(1, z.id, () => false).h.mulai, 1, z.id + ' semua salah');
     assert.equal(sim(2, z.id, () => false).h.mulai, 1, z.id + ' kelas 2 salah');
     assert.equal(sim(2, z.id, (l) => l <= 2).h.mulai, 3, z.id + ' kelas 2 sampai level 2');
     assert.equal(sim(1, z.id, (l) => l <= 1).h.mulai, 2, z.id + ' kelas 1 sampai level 1');
-    for (let i = 0; i < 300; i++) { const r = sim(1 + (i % 2), z.id, () => Math.random() < 0.5); assert.ok(r.t.n <= L + 1 && r.h.mulai >= 1 && r.h.mulai <= L + 1); }
+    for (let i = 0; i < 300; i++) { const r = sim(1 + (i % 2), z.id, () => Math.random() < 0.5); assert.ok(r.t.n <= 6 && r.h.mulai >= 1 && r.h.mulai <= T + 1); }
   }
 });
 
@@ -220,7 +220,7 @@ test('aturan buka level dan lencana per zona', async () => {
   const St = await import('../src/lib/store.ts');
   const S = St.baru();
   S.profil = { nama: 'Uji', kelas: 1, mode: 'nasional', minat: 'game' };
-  for (const z of E.ZONA) {
+  for (const z of E.zonaPulau(1)) {
     assert.ok(St.terbuka(S, z.main[0]), 'level pertama ' + z.id + ' terbuka');
     for (const id of z.main.slice(1)) assert.ok(!St.terbuka(S, id), id + ' masih terkunci');
     for (const b of z.bonus) assert.ok(!St.terbuka(S, b), b + ' masih terkunci');
@@ -236,7 +236,7 @@ test('aturan buka level dan lencana per zona', async () => {
   assert.equal(St.posisiZona(S2, alj), 'ab');
   S2.nodes.ab = { bintang: 2, tes: false, main: 1 };
   assert.ok(St.cekLencana(S2).includes('aljabar'));
-  for (const z of E.ZONA) for (const id of z.seq) S2.nodes[id] = { bintang: 3, tes: false, main: 1 };
+  for (const z of E.zonaPulau(1)) for (const id of z.seq) S2.nodes[id] = { bintang: 3, tes: false, main: 1 };
   S2.misi.selesai = true;
   const l = St.cekLencana(S2);
   for (const k of ['bilangan', 'ukur', 'geo', 'data', 'warung', 'pulau']) assert.ok(S2.lencana.includes(k), k);

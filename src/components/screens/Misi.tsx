@@ -105,7 +105,7 @@ export function Misi() {
     const t = tier + 1; setTier(t); katakan(soal.hints[t - 1]);
   };
 
-  const kembali = <Kembali ke={() => go('pulau')} judul="Misi Warung Mini" kanan={tahap === 'jual' ? <span className="muted" style={{ marginLeft: 'auto' }}>Pembeli {p + 1} dari 3</span> : undefined} />;
+  const kembali = <Kembali ke={() => go('pulau', { pulau: 1 })} judul="Misi Warung Mini" kanan={tahap === 'jual' ? <span className="muted" style={{ marginLeft: 'auto' }}>Pembeli {p + 1} dari 3</span> : undefined} />;
   const tombolPetunjuk = soal.hints ? (tier < 5 ? <button className="btn alt" onClick={petunjuk}>Petunjuk {tier + 1} dari 5</button> : <button className="btn alt" disabled>Petunjuk habis</button>) : null;
   const mentor = (extra?: React.ReactNode) => <Mentor pesan={pesan} label={tier ? TINGKAT[tier - 1] : undefined}>{extra}{tombolPetunjuk}</Mentor>;
   const pad = (
@@ -162,7 +162,7 @@ export function Misi() {
         <HasilMisi k={karya} />
         <div className="row">
           <SalinStruk k={karya} />
-          <button className="btn" onClick={() => go('pulau')} autoFocus>Ke peta pulau</button>
+          <button className="btn" onClick={() => go('pulau', { pulau: 1 })} autoFocus>Ke peta pulau</button>
         </div>
       </div>
       <Kaki />

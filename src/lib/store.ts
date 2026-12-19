@@ -1,9 +1,9 @@
 /* Keadaan pemain dan aturan kemajuan. Saat ini disimpan di localStorage perangkat;
    lihat src/lib/supabase.ts untuk sinkronisasi ke Supabase setelah login keluarga dibuat. */
-import { NODE, ZONA, ZONA_BY, type Harga, type InfoZona, type NodeId, type Pembeli, type ZonaId } from './engine.ts';
+import { NODE, PULAU_ISI, ZONA, ZONA_BY, zonaPulau, type Harga, type InfoZona, type NodeId, type Pembeli, type ZonaId } from './engine.ts';
+import type { Belanja } from './pulau2.ts';
 
 export const KEY = 'alsyams-math-quest-v1';
-export const MAIN: NodeId[] = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'];
 export const SOAL_PER_LEVEL = 5;
 export const TARGET_DETIK = 600;
 
@@ -11,12 +11,22 @@ export type Mode = 'nasional' | 'cambridge' | 'gabungan';
 export interface Profil { nama: string; kelas: number; mode: Mode; minat: string }
 export interface NodeState { bintang: number; tes: boolean; main: number }
 export interface Karya { tanggal: string; harga: Harga; daftar: Pembeli[]; terlaris: string }
+/** Hasil misi Pesta Kelas (Pulau 2). */
+export interface KaryaPesta { tanggal: string; suara: Record<string, number>; favorit: string; belanja: Belanja[]; total: number; kas: number; sisa: number }
+export interface HasilGerbang { lulus: boolean; skor: number; tanggal: string }
 export interface State {
   v: 1;
   profil: Profil | null;
   tes: { mulai: number; tanggal?: string; lewat?: boolean; zona?: Partial<Record<ZonaId, number>> } | null;
   /** Zona yang terakhir dibuka di peta pulau. */
   zona?: ZonaId;
+  /** Pulau yang terakhir dibuka. */
+  pulau?: number;
+  /** Hasil tantangan gerbang, per nomor pulau tujuan. */
+  gerbang?: Partial<Record<string, HasilGerbang>>;
+  /** Misi Pesta Kelas (Pulau 2) dan galerinya. */
+  misi2?: { selesai: boolean };
+  galeri2?: KaryaPesta[];
   nodes: Partial<Record<NodeId, NodeState>>;
   xp: number;
   lencana: string[];
@@ -56,18 +66,31 @@ export const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 // ---------- aturan kemajuan ----------
 export const kuasai = (S: State, id: NodeId) => { const n = S.nodes[id]; return !!n && (n.bintang >= 2 || n.tes); };
+export const gerbangLulus = (S: State, p: number) => !!S.gerbang?.[p]?.lulus;
+/** Zona Pulau 1 selalu terbuka. Zona pulau berikutnya terbuka setelah gerbang pulau itu dilewati,
+    atau bila tes penempatan menaruh anak di pulau itu untuk bidang yang sama. */
+export function zonaTerbuka(S: State, z: InfoZona): boolean {
+  if (z.pulau === 1 || S.set.ujiBuka || gerbangLulus(S, z.pulau)) return true;
+  const mulai = S.tes?.zona?.[z.elemen] ?? 0;
+  return mulai > ZONA.filter((x) => x.elemen === z.elemen && x.pulau < z.pulau).reduce((n, x) => n + x.main.length, 0);
+}
+export const pulauTerbuka = (S: State, p: number) => p === 1 || zonaPulau(p).some((z) => zonaTerbuka(S, z));
 /** Setiap zona terbuka sendiri-sendiri: level pertama selalu terbuka, level berikutnya setelah level sebelumnya dikuasai,
     level bonus setelah level syaratnya dikuasai. */
 export function terbuka(S: State, id: NodeId) {
   if (S.set.ujiBuka) return true;
   const z = ZONA_BY[NODE[id].zona];
+  if (!zonaTerbuka(S, z)) return kuasai(S, id);
   if (id === z.main[0]) return true;
   const syarat = z.syarat[id];
   if (syarat) return kuasai(S, syarat) || kuasai(S, id);
   const i = z.main.indexOf(id);
   return kuasai(S, z.main[i - 1]) || kuasai(S, id);
 }
-export const misiTerbuka = (S: State) => S.set.ujiBuka || (kuasai(S, 'n5') && kuasai(S, 'n6'));
+/** Syarat misi proyek: Warung Mini setelah tambah dan kurang sampai 20; Pesta Kelas setelah pembagian, cm dan m, serta diagram batang. */
+export const SYARAT_MISI: Record<number, NodeId[]> = { 1: ['n5', 'n6'], 2: ['b25', 'u22', 'd23'] };
+export const misiTerbuka = (S: State, p = 1) => S.set.ujiBuka || SYARAT_MISI[p].every((id) => kuasai(S, id));
+export const misiSelesai = (S: State, p: number) => (p === 1 ? S.misi.selesai : !!S.misi2?.selesai);
 export const bonusWajib = (S: State) => !!S.profil && S.profil.mode !== 'nasional';
 /** Level berikutnya yang perlu dikerjakan di satu zona, atau null kalau zona itu sudah selesai. */
 export function posisiZona(S: State, z: InfoZona): NodeId | null {
@@ -76,32 +99,59 @@ export function posisiZona(S: State, z: InfoZona): NodeId | null {
   return null;
 }
 export const zonaSelesai = (S: State, z: InfoZona) => posisiZona(S, z) === null;
+export const pulauSelesai = (S: State, p: number) => zonaPulau(p).every((z) => zonaSelesai(S, z)) && misiSelesai(S, p);
 /** Persentase level utama zona yang sudah dikuasai. */
 export const persenZona = (S: State, z: InfoZona) => Math.round((z.main.filter((id) => kuasai(S, id)).length / z.main.length) * 100);
-export function posisi(S: State): { id: string; nama: string } {
-  for (const z of ZONA) { const id = posisiZona(S, z); if (id) return { id, nama: z.nama + ': ' + NODE[id].title }; }
-  if (!S.misi.selesai) return { id: 'misi', nama: 'Misi Warung Mini' };
-  return { id: 'gerbang', nama: 'Gerbang ke Kepulauan Kali-Bagi' };
+export function posisi(S: State): { id: string; nama: string; pulau: number } {
+  for (const P of PULAU_ISI) {
+    const zs = zonaPulau(P.no), gerbang = { id: 'gerbang', nama: 'Gerbang ke ' + P.nama, pulau: P.no - 1 };
+    if (!zs.some((z) => zonaTerbuka(S, z))) return gerbang;
+    for (const z of zs) {
+      if (!zonaTerbuka(S, z)) continue;
+      const id = posisiZona(S, z);
+      if (id) return { id, nama: P.nama + ' · ' + z.nama + ': ' + NODE[id].title, pulau: P.no };
+    }
+    if (zs.some((z) => !zonaTerbuka(S, z))) return gerbang;
+    if (!misiSelesai(S, P.no)) return { id: 'misi', nama: P.misi, pulau: P.no };
+  }
+  return { id: 'gerbang3', nama: 'Gerbang ke Benteng Pecahan (segera)', pulau: PULAU_ISI.length };
+}
+/** Mencatat hasil gerbang. Bila lulus, semua level utama pulau sebelumnya ditandai dikuasai (lompat maju). */
+export function catatGerbang(S: State, p: number, skor: number, lulus: boolean) {
+  const lama = S.gerbang?.[p];
+  S.gerbang = { ...(S.gerbang ?? {}), [p]: { lulus: lulus || !!lama?.lulus, skor: Math.max(skor, lama?.skor ?? 0), tanggal: today() } };
+  if (lulus) for (const z of zonaPulau(p - 1)) for (const id of z.main) if (!kuasai(S, id)) S.nodes[id] = { ...(S.nodes[id] ?? { bintang: 0, main: 0 }), tes: true };
 }
 
-export const LENCANA: Record<string, { nama: string; cara: string }> = {
-  langkah: { nama: 'Langkah Pertama', cara: 'Selesaikan satu level' },
-  bilangan: { nama: 'Ahli Bilangan Pulau Hitung', cara: 'Kuasai semua level zona Bilangan' },
-  aljabar: { nama: 'Ahli Pola Pulau Hitung', cara: 'Kuasai semua level zona Aljabar' },
-  ukur: { nama: 'Ahli Ukur Pulau Hitung', cara: 'Kuasai semua level zona Pengukuran' },
-  geo: { nama: 'Ahli Bangun Pulau Hitung', cara: 'Kuasai semua level zona Geometri' },
-  data: { nama: 'Ahli Data Pulau Hitung', cara: 'Kuasai semua level zona Data dan Peluang' },
-  warung: { nama: 'Pemilik Warung', cara: 'Selesaikan misi Warung Mini' },
-  pulau: { nama: 'Penjelajah Pulau Hitung', cara: 'Selesaikan kelima zona dan misi Warung Mini' },
+export const LENCANA: Record<string, { nama: string; cara: string; pulau: number }> = {
+  langkah: { nama: 'Langkah Pertama', cara: 'Selesaikan satu level', pulau: 1 },
+  bilangan: { nama: 'Ahli Bilangan Pulau Hitung', cara: 'Kuasai semua level zona Bilangan', pulau: 1 },
+  aljabar: { nama: 'Ahli Pola Pulau Hitung', cara: 'Kuasai semua level zona Aljabar', pulau: 1 },
+  ukur: { nama: 'Ahli Ukur Pulau Hitung', cara: 'Kuasai semua level zona Pengukuran', pulau: 1 },
+  geo: { nama: 'Ahli Bangun Pulau Hitung', cara: 'Kuasai semua level zona Geometri', pulau: 1 },
+  data: { nama: 'Ahli Data Pulau Hitung', cara: 'Kuasai semua level zona Data dan Peluang', pulau: 1 },
+  warung: { nama: 'Pemilik Warung', cara: 'Selesaikan misi Warung Mini', pulau: 1 },
+  pulau: { nama: 'Penjelajah Pulau Hitung', cara: 'Selesaikan kelima zona dan misi Warung Mini', pulau: 1 },
+  gerbang2: { nama: 'Penembus Gerbang', cara: 'Lulus Gerbang ke Kepulauan Kali-Bagi', pulau: 2 },
+  bilangan2: { nama: 'Ahli Bilangan Kali-Bagi', cara: 'Kuasai semua level zona Bilangan di Kepulauan Kali-Bagi', pulau: 2 },
+  aljabar2: { nama: 'Ahli Pola Kali-Bagi', cara: 'Kuasai semua level zona Aljabar di Kepulauan Kali-Bagi', pulau: 2 },
+  ukur2: { nama: 'Ahli Ukur Kali-Bagi', cara: 'Kuasai semua level zona Pengukuran di Kepulauan Kali-Bagi', pulau: 2 },
+  geo2: { nama: 'Ahli Bangun Kali-Bagi', cara: 'Kuasai semua level zona Geometri di Kepulauan Kali-Bagi', pulau: 2 },
+  data2: { nama: 'Ahli Data Kali-Bagi', cara: 'Kuasai semua level zona Data dan Peluang di Kepulauan Kali-Bagi', pulau: 2 },
+  pesta: { nama: 'Panitia Pesta', cara: 'Selesaikan misi Pesta Kelas', pulau: 2 },
+  pulau2: { nama: 'Penjelajah Kali-Bagi', cara: 'Selesaikan kelima zona dan misi Pesta Kelas', pulau: 2 },
 };
 /** Memberi lencana yang syaratnya terpenuhi. Mengubah S dan mengembalikan lencana yang baru didapat. */
 export function cekLencana(S: State): string[] {
   const dapat: string[] = [];
   const beri = (k: string) => { if (!S.lencana.includes(k)) { S.lencana.push(k); dapat.push(k); } };
   if (Object.values(S.nodes).some((n) => n && n.main > 0)) beri('langkah');
-  for (const z of ZONA) if (zonaSelesai(S, z)) beri(z.lencana);
+  for (const z of ZONA) if (zonaTerbuka(S, z) && zonaSelesai(S, z)) beri(z.lencana);
   if (S.misi.selesai) beri('warung');
-  if (S.misi.selesai && ZONA.every((z) => zonaSelesai(S, z))) beri('pulau');
+  if (pulauSelesai(S, 1)) beri('pulau');
+  if (gerbangLulus(S, 2)) beri('gerbang2');
+  if (misiSelesai(S, 2)) beri('pesta');
+  if (pulauSelesai(S, 2) && zonaPulau(2).every((z) => zonaTerbuka(S, z))) beri('pulau2');
   return dapat;
 }
 

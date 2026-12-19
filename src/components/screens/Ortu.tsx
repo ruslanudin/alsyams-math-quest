@@ -2,10 +2,11 @@
 import { useState } from 'react';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
-import { HARI, TARGET_DETIK, addDays, baru, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, rangkaian, today, type Mode } from '@/lib/store.ts';
+import { HARI, TARGET_DETIK, addDays, baru, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, pulauTerbuka, rangkaian, today, type Mode } from '@/lib/store.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { labelMinat } from './Awal.tsx';
 import { HasilMisi, SalinStruk } from './Misi.tsx';
+import { HasilPesta, SalinPesta } from './Pesta.tsx';
 
 export function GerbangOrtu() {
   const { S, go } = useGame();
@@ -40,26 +41,37 @@ export function Ortu() {
   const sulit = (Object.entries(S.stat) as [NodeId, { soal: number; pertama: number; bantu: number }][])
     .filter(([, s]) => s.soal >= 3).map(([id, s]) => ({ id, acc: s.pertama / s.soal, s }))
     .filter((x) => x.acc < 0.8).sort((x, y) => x.acc - y.acc).slice(0, 3);
-  const totalMain = E.ZONA.reduce((x, z) => x + z.main.length, 0);
-  const kuasaiN = E.ZONA.reduce((x, z) => x + z.main.filter((id) => kuasai(S, id)).length, 0);
+  const pulauIni = E.PULAU_ISI[pos.pulau - 1] ?? E.PULAU_ISI[0];
+  const persenPulau = (p: number) => {
+    const zs = E.zonaPulau(p);
+    const t = zs.reduce((x, z) => x + z.main.length, 0), k = zs.reduce((x, z) => x + z.main.filter((id) => kuasai(S, id)).length, 0);
+    return Math.round((k / t) * 100);
+  };
+  const g2 = S.gerbang?.[2];
   return (
     <>
       <TopBar />
       <div className="wrap">
         <h2>Laporan {S.profil.nama || 'anak'}</h2>
         <div className="grid2">
-          <div className="card"><p className="muted small">Posisi di peta</p><p className="num" style={{ fontSize: 26 }}>Pulau Hitung · {pos.nama}</p></div>
-          <div className="card"><p className="muted small">Pulau Hitung dikuasai</p><p className="num" style={{ fontSize: 40 }}>{Math.round((kuasaiN / totalMain) * 100)}%</p>
-            <div className="bar"><i style={{ width: (kuasaiN / totalMain) * 100 + '%', background: 'var(--leaf)' }} /></div></div>
+          <div className="card"><p className="muted small">Posisi di peta</p><p className="num" style={{ fontSize: 26 }}>{pulauIni.nama} · {pos.nama}</p></div>
+          <div className="card"><p className="muted small">Level utama dikuasai</p>
+            {E.PULAU_ISI.map((p) => (
+              <div key={p.no} style={{ marginTop: 6 }}>
+                <span className="small" style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}><span>{p.nama}</span><span>{persenPulau(p.no)}%</span></span>
+                <div className="bar"><i style={{ width: persenPulau(p.no) + '%', background: 'var(--leaf)' }} /></div>
+              </div>
+            ))}
+            <p className="small muted" style={{ marginTop: 6 }}>Gerbang Pulau 2: {g2 ? (g2.lulus ? 'lulus' : 'belum lulus') + ', skor terbaik ' + g2.skor + '/' + E.GERBANG_SOAL : 'belum dicoba'}</p></div>
         </div>
         <div className="card">
           <h3>Kemajuan per zona</h3>
           <div className="list" style={{ marginTop: 10 }}>
-            {E.ZONA.map((z) => {
+            {E.ZONA.filter((z) => pulauTerbuka(S, z.pulau)).map((z) => {
               const id = posisiZona(S, z);
               return (
                 <div key={z.id} style={{ flexDirection: 'column', alignItems: 'stretch', gap: 4 }}>
-                  <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>{z.nama}</span><span>{persenZona(S, z)}%</span></span>
+                  <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>{z.nama}{z.pulau > 1 ? ' · Pulau ' + z.pulau : ''}</span><span>{persenZona(S, z)}%</span></span>
                   <div className="bar" style={{ height: 10 }}><i style={{ width: persenZona(S, z) + '%', background: 'var(--leaf)' }} /></div>
                   <span className="small muted" style={{ fontWeight: 600 }}>{id ? 'Sekarang: ' + E.NODE[id].title : 'Selesai'}</span>
                 </div>
@@ -89,15 +101,19 @@ export function Ortu() {
         <div className="card">
           <h3>Galeri hasil misi</h3>
           {S.galeri.length ? <><HasilMisi k={S.galeri[0]} /><div className="row" style={{ marginTop: 10 }}><SalinStruk k={S.galeri[0]} /></div></>
-            : <p className="muted">Menu dan struk Warung Mini muncul di sini setelah misi selesai.</p>}
+            : <p className="muted">Menu dan struk Warung Mini muncul di sini setelah misi Pulau 1 selesai.</p>}
+          <div style={{ marginTop: 14 }}>
+            {S.galeri2?.length ? <><HasilPesta k={S.galeri2[0]} /><div className="row" style={{ marginTop: 10 }}><SalinPesta k={S.galeri2[0]} /></div></>
+              : <p className="muted">Diagram survei dan daftar belanja Pesta Kelas muncul di sini setelah misi Pulau 2 selesai.</p>}
+          </div>
         </div>
         <div className="card">
-          <h3>Peta kurikulum Pulau Hitung</h3>
+          <h3>Peta kurikulum</h3>
           <div className="scroll">
             <table className="stack">
               <thead><tr><th>Level</th><th>Kurikulum Merdeka</th><th>Cambridge</th></tr></thead>
               <tbody>{E.ZONA.map((z) => [
-                <tr key={z.id}><th colSpan={3} className="zrow">{z.nama}</th></tr>,
+                <tr key={z.id}><th colSpan={3} className="zrow">{E.PULAU_ISI[z.pulau - 1].nama} · {z.nama}</th></tr>,
                 ...z.seq.map((id) => { const n = E.NODE[id]; return <tr key={n.id}><td data-l="Level">{n.title}{n.bonus ? ' (bonus)' : ''}</td><td data-l="Kurikulum Merdeka">{n.cp}</td><td data-l="Cambridge">{n.cam}</td></tr>; }),
               ])}</tbody>
             </table>
@@ -125,7 +141,7 @@ export function Ortu() {
           ) : <button className="link" style={{ paddingLeft: 0 }} onClick={() => setHapus(true)}>Hapus kemajuan dan mulai dari awal</button>}
           <p className="small muted" style={{ marginTop: 6 }}>Kemajuan tersimpan di browser perangkat ini saja.</p>
         </div>
-        <button className="btn wide" onClick={() => go('pulau')}>Kembali ke Pulau Hitung</button>
+        <button className="btn wide" onClick={() => go('pulau', { pulau: pos.pulau })}>Kembali ke {pulauIni.nama}</button>
       </div>
       <Kaki />
     </>
