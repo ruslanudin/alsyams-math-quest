@@ -6,7 +6,7 @@ import { rangkaian, type State } from '@/lib/store.ts';
 
 export type Layar =
   | 'sambut' | 'kenalan' | 'minat' | 'tesIntro' | 'tes' | 'tesHasil'
-  | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu' | 'gerbang' | 'pesta' | 'taman' | 'harta';
+  | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu' | 'gerbang' | 'pesta' | 'taman' | 'harta' | 'paket';
 
 export interface Ctx {
   S: State;
@@ -45,7 +45,7 @@ export function TopBar() {
   );
 }
 
-export const Kaki = () => <footer className="foot">© 2026 alsyamsDev Production · Prototipe Pulau 1–4</footer>;
+export const Kaki = () => <footer className="foot">© 2026 alsyamsDev Production · Prototipe Pulau 1–5</footer>;
 
 export function Kembali({ ke, judul, kanan }: { ke: () => void; judul: string; kanan?: ReactNode }) {
   return (

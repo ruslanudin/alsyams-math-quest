@@ -23,8 +23,14 @@ export type NodeId = 'n1' | 'n2' | 'n3' | 'n4' | 'n5' | 'n6' | 'bonus'
   | 'a41' | 'a42' | 'a43' | 'a44' | 'a45' | 'a4n' | 'a4f'
   | 'u41' | 'u42' | 'u43' | 'u44' | 'u45' | 'u4v' | 'u4s'
   | 'g41' | 'g42' | 'g43' | 'g44' | 'g4r' | 'g4d'
-  | 'd41' | 'd42' | 'd43' | 'd44' | 'd45' | 'd4p' | 'd4e';
-export type ZonaId = 'bilangan' | 'aljabar' | 'ukur' | 'geo' | 'data' | 'bilangan2' | 'aljabar2' | 'ukur2' | 'geo2' | 'data2' | 'bilangan3' | 'aljabar3' | 'ukur3' | 'geo3' | 'data3' | 'bilangan4' | 'aljabar4' | 'ukur4' | 'geo4' | 'data4';
+  | 'd41' | 'd42' | 'd43' | 'd44' | 'd45' | 'd4p' | 'd4e'
+  // Pulau 5, Gunung Fungsi
+  | 'b51' | 'b52' | 'b53' | 'b54' | 'b55' | 'b56' | 'b5s' | 'b5d'
+  | 'a51' | 'a52' | 'a53' | 'a54' | 'a55' | 'a5f' | 'a5m'
+  | 'u51' | 'u52' | 'u53' | 'u54' | 'u55' | 'u5m' | 'u5e'
+  | 'g51' | 'g52' | 'g53' | 'g54' | 'g5b' | 'g5v'
+  | 'd51' | 'd52' | 'd53' | 'd54' | 'd55' | 'd5b' | 'd5k';
+export type ZonaId = 'bilangan' | 'aljabar' | 'ukur' | 'geo' | 'data' | 'bilangan2' | 'aljabar2' | 'ukur2' | 'geo2' | 'data2' | 'bilangan3' | 'aljabar3' | 'ukur3' | 'geo3' | 'data3' | 'bilangan4' | 'aljabar4' | 'ukur4' | 'geo4' | 'data4' | 'bilangan5' | 'aljabar5' | 'ukur5' | 'geo5' | 'data5';
 export type Nilai = number | string;
 export interface Pilihan { v: Nilai; label: string; why: string | null; gambar?: Visual }
 export interface Calon { v: Nilai; label?: string; why: string | null; gambar?: Visual }
@@ -38,7 +44,8 @@ export type Visual =
   | VisualZona
   | VisualP2
   | VisualP3
-  | VisualP4;
+  | VisualP4
+  | VisualP5;
 export interface Soal {
   node: NodeId; kind: string; prompt: string; say?: string; visual: Visual | null;
   answer: Nilai; choices: Pilihan[]; hints: string[]; hintVisual: Visual;
@@ -63,6 +70,8 @@ import { NODES3 } from './pulau3.ts';
 import type { VisualP3 } from './pulau3.ts';
 import { NODES4 } from './pulau4.ts';
 import type { VisualP4 } from './pulau4.ts';
+import { NODES5 } from './pulau5.ts';
+import type { VisualP5 } from './pulau5.ts';
 export { susun, susunP } from './acak.ts';
 
 const SATUAN = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'];
@@ -580,7 +589,7 @@ const NODES1: InfoNode[] = [
     cp: 'Peluang (fase C, dikenalkan lebih awal)', cam: 'Cambridge Stage 2 2Sp.01, 2Sp.02: regular and random patterns; chance experiments with two outcomes',
     rumah: 'Lempar koin 10 kali bersama, catat dengan turus, lalu bandingkan gambar dan angka.' },
 ];
-export const NODES: InfoNode[] = [...NODES1, ...NODES2, ...NODES3, ...NODES4];
+export const NODES: InfoNode[] = [...NODES1, ...NODES2, ...NODES3, ...NODES4, ...NODES5];
 export const NODE = Object.fromEntries(NODES.map((n) => [n.id, n])) as Record<NodeId, InfoNode>;
 
 export interface InfoZona { id: ZonaId; pulau: number; elemen: ZonaId; nama: string; main: NodeId[]; bonus: NodeId[]; seq: NodeId[]; syarat: Partial<Record<NodeId, NodeId>>; lencana: string }
@@ -608,6 +617,12 @@ export const ZONA: InfoZona[] = [
   { id: 'ukur4', pulau: 4, elemen: 'ukur', nama: 'Pengukuran', main: ['u41', 'u42', 'u43', 'u44', 'u45'], bonus: ['u4v', 'u4s'], seq: ['u41', 'u42', 'u43', 'u44', 'u45', 'u4v', 'u4s'], syarat: { u4v: 'u45', u4s: 'u45' }, lencana: 'ukur4' },
   { id: 'geo4', pulau: 4, elemen: 'geo', nama: 'Geometri', main: ['g41', 'g42', 'g43', 'g44'], bonus: ['g4r', 'g4d'], seq: ['g41', 'g42', 'g43', 'g4r', 'g4d', 'g44'], syarat: { g4r: 'g43', g4d: 'g43' }, lencana: 'geo4' },
   { id: 'data4', pulau: 4, elemen: 'data', nama: 'Data dan Peluang', main: ['d41', 'd42', 'd43', 'd44', 'd45'], bonus: ['d4p', 'd4e'], seq: ['d41', 'd42', 'd43', 'd4p', 'd44', 'd45', 'd4e'], syarat: { d4p: 'd43', d4e: 'd45' }, lencana: 'data4' },
+  // Pulau 5, Gunung Fungsi
+  { id: 'bilangan5', pulau: 5, elemen: 'bilangan', nama: 'Bilangan', main: ['b51', 'b52', 'b53', 'b54', 'b55', 'b56'], bonus: ['b5s', 'b5d'], seq: ['b51', 'b5s', 'b52', 'b53', 'b54', 'b55', 'b56', 'b5d'], syarat: { b5s: 'b51', b5d: 'b56' }, lencana: 'bilangan5' },
+  { id: 'aljabar5', pulau: 5, elemen: 'aljabar', nama: 'Aljabar', main: ['a51', 'a52', 'a53', 'a54', 'a55'], bonus: ['a5f', 'a5m'], seq: ['a51', 'a52', 'a5f', 'a53', 'a5m', 'a54', 'a55'], syarat: { a5f: 'a52', a5m: 'a53' }, lencana: 'aljabar5' },
+  { id: 'ukur5', pulau: 5, elemen: 'ukur', nama: 'Pengukuran', main: ['u51', 'u52', 'u53', 'u54', 'u55'], bonus: ['u5m', 'u5e'], seq: ['u51', 'u52', 'u5e', 'u53', 'u54', 'u55', 'u5m'], syarat: { u5e: 'u52', u5m: 'u55' }, lencana: 'ukur5' },
+  { id: 'geo5', pulau: 5, elemen: 'geo', nama: 'Geometri', main: ['g51', 'g52', 'g53', 'g54'], bonus: ['g5b', 'g5v'], seq: ['g51', 'g52', 'g53', 'g5v', 'g54', 'g5b'], syarat: { g5v: 'g53', g5b: 'g54' }, lencana: 'geo5' },
+  { id: 'data5', pulau: 5, elemen: 'data', nama: 'Data dan Peluang', main: ['d51', 'd52', 'd53', 'd54', 'd55'], bonus: ['d5b', 'd5k'], seq: ['d51', 'd52', 'd5b', 'd53', 'd54', 'd55', 'd5k'], syarat: { d5b: 'd52', d5k: 'd55' }, lencana: 'data5' },
 ];
 /** Pulau yang sudah dibangun. */
 export const PULAU_ISI = [
@@ -615,6 +630,7 @@ export const PULAU_ISI = [
   { no: 2, nama: 'Kepulauan Kali-Bagi', kelas: 'Kelas 3–4', fase: 'Fase B', cam: 'Cambridge Stage 3–4', misi: 'Misi Pesta Kelas' },
   { no: 3, nama: 'Benteng Pecahan', kelas: 'Kelas 5–6', fase: 'Fase C', cam: 'Cambridge Stage 5–6', misi: 'Misi Taman Sekolah' },
   { no: 4, nama: 'Lembah Bilangan Bulat', kelas: 'Kelas 7', fase: 'Fase D awal', cam: 'Cambridge Lower Secondary Stage 7', misi: 'Misi Peta Harta Karun' },
+  { no: 5, nama: 'Gunung Fungsi', kelas: 'Kelas 8', fase: 'Fase D tengah', cam: 'Cambridge Lower Secondary Stage 8', misi: 'Misi Paket Data Termurah' },
 ];
 /** Pulau yang cocok untuk satu kelas: SD dua kelas per pulau, SMP satu kelas per pulau (kelas 7 Pulau 4, kelas 8 Pulau 5, kelas 9 Pulau 6). */
 export const pulauKelas = (kelas: number) => (kelas <= 6 ? Math.max(1, Math.ceil(kelas / 2)) : kelas - 3);
@@ -631,7 +647,7 @@ export function soal(nodeId: NodeId): Soal { return NODE[nodeId].gen(); }
 // Bilangan: dua benar berturut naik satu level, satu salah turun satu level, paling banyak 10 soal.
 // Bidang lain: satu benar naik, satu salah turun; berhenti di belokan pertama, paling banyak 6 soal.
 // Titik awal menurut kelas: kelas ganjil di awal pulaunya (kelas 1 Pulau 1, kelas 3 Pulau 2, kelas 5 Pulau 3), kelas genap SD sedikit lebih tinggi.
-// Kelas 7 mulai di awal Pulau 4. Kelas yang pulaunya belum dibangun mulai di awal pulau terakhir yang sudah ada.
+// Kelas 7 mulai di awal Pulau 4, kelas 8 di awal Pulau 5. Kelas yang pulaunya belum dibangun mulai di awal pulau terakhir yang sudah ada.
 export const tangga = (elemen: ZonaId): NodeId[] => ZONA.filter((z) => z.elemen === elemen).sort((a, b) => a.pulau - b.pulau).flatMap((z) => z.main);
 export function tesBaru(kelas: number, zona: ZonaId = 'bilangan'): Tes {
   const T = tangga(zona), L = T.length, bil = zona === 'bilangan';

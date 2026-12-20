@@ -12,12 +12,13 @@ import { Gerbang } from './screens/Gerbang.tsx';
 import { Pesta } from './screens/Pesta.tsx';
 import { Taman } from './screens/Taman.tsx';
 import { Harta } from './screens/Harta.tsx';
+import { Paket } from './screens/Paket.tsx';
 
 const LAYAR: Record<Layar, () => React.ReactNode> = {
   sambut: Sambut, kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
-  dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu, gerbang: Gerbang, pesta: Pesta, taman: Taman, harta: Harta,
+  dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu, gerbang: Gerbang, pesta: Pesta, taman: Taman, harta: Harta, paket: Paket,
 };
-const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta'];
+const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket'];
 
 export default function Game() {
   const [S, setS] = useState<State>(baru);

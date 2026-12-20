@@ -9,6 +9,7 @@ import { HasilMisi, SalinStruk } from './Misi.tsx';
 import { HasilPesta, SalinPesta } from './Pesta.tsx';
 import { HasilTaman, SalinTaman } from './Taman.tsx';
 import { HasilHarta, SalinHarta } from './Harta.tsx';
+import { HasilPaket, SalinPaket } from './Paket.tsx';
 
 export function GerbangOrtu() {
   const { S, go } = useGame();
@@ -115,6 +116,10 @@ export function Ortu() {
           <div style={{ marginTop: 14 }}>
             {S.galeri4?.length ? <><HasilHarta k={S.galeri4[0]} /><div className="row" style={{ marginTop: 10 }}><SalinHarta k={S.galeri4[0]} /></div></>
               : <p className="muted">Peta berskala dan rencana perjalanan Peta Harta Karun muncul di sini setelah misi Pulau 4 selesai.</p>}
+          </div>
+          <div style={{ marginTop: 14 }}>
+            {S.galeri5?.length ? <><HasilPaket k={S.galeri5[0]} /><div className="row" style={{ marginTop: 10 }}><SalinPaket k={S.galeri5[0]} /></div></>
+              : <p className="muted">Grafik perbandingan dan surat rekomendasi Paket Data Termurah muncul di sini setelah misi Pulau 5 selesai.</p>}
           </div>
         </div>
         <div className="card">

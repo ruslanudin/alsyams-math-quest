@@ -4,6 +4,7 @@ import { NAMA_PULAU, NODE, PULAU_ISI, ZONA, ZONA_BY, zonaPulau, type Harga, type
 import type { Belanja } from './pulau2.ts';
 import type { RincianTaman, Sel } from './pulau3.ts';
 import type { RuteHarta } from './pulau4.ts';
+import type { PaketData } from './pulau5.ts';
 import type { Titik } from './pulau2.ts';
 
 export const KEY = 'alsyams-math-quest-v1';
@@ -20,6 +21,8 @@ export interface KaryaPesta { tanggal: string; suara: Record<string, number>; fa
 export interface KaryaTaman { tanggal: string; W: number; H: number; w: number; h: number; sel: Sel[]; bunga: Sel[]; keliling: number; luas: number; rincian: RincianTaman[]; total: number; dana: number; sisa: number }
 /** Hasil misi Peta Harta Karun (Pulau 4). */
 export interface KaryaHarta { tanggal: string; maks: number; tempat: { n: string; x: number; y: number }[]; harta: Titik; skala: number; rute: RuteHarta[]; total: number; laju: number; waktu: number }
+/** Hasil misi Paket Data Termurah (Pulau 5). */
+export interface KaryaPaket extends PaketData { tanggal: string; pilih: 'A' | 'B'; biayaA: number; biayaB: number; hemat: number; surat: string }
 export interface HasilGerbang { lulus: boolean; skor: number; tanggal: string }
 export interface State {
   v: 1;
@@ -40,6 +43,9 @@ export interface State {
   /** Misi Peta Harta Karun (Pulau 4) dan galerinya. */
   misi4?: { selesai: boolean };
   galeri4?: KaryaHarta[];
+  /** Misi Paket Data Termurah (Pulau 5) dan galerinya. */
+  misi5?: { selesai: boolean };
+  galeri5?: KaryaPaket[];
   nodes: Partial<Record<NodeId, NodeState>>;
   xp: number;
   lencana: string[];
@@ -101,10 +107,11 @@ export function terbuka(S: State, id: NodeId) {
   return kuasai(S, z.main[i - 1]) || kuasai(S, id);
 }
 /** Syarat misi proyek: Warung Mini setelah tambah dan kurang sampai 20; Pesta Kelas setelah pembagian, cm dan m, serta diagram batang;
-    Taman Sekolah setelah uang, bangun gabungan, dan peta berpetak; Peta Harta Karun setelah skala, laju, dan bidang Kartesius. */
-export const SYARAT_MISI: Record<number, NodeId[]> = { 1: ['n5', 'n6'], 2: ['b25', 'u22', 'd23'], 3: ['b33', 'u33', 'g33'], 4: ['b47', 'b48', 'g43'] };
+    Taman Sekolah setelah uang, bangun gabungan, dan peta berpetak; Peta Harta Karun setelah skala, laju, dan bidang Kartesius;
+    Paket Data Termurah setelah nilai fungsi, grafik garis lurus, dan membandingkan data. */
+export const SYARAT_MISI: Record<number, NodeId[]> = { 1: ['n5', 'n6'], 2: ['b25', 'u22', 'd23'], 3: ['b33', 'u33', 'g33'], 4: ['b47', 'b48', 'g43'], 5: ['a52', 'a53', 'd53'] };
 export const misiTerbuka = (S: State, p = 1) => S.set.ujiBuka || SYARAT_MISI[p].every((id) => kuasai(S, id));
-export const misiSelesai = (S: State, p: number) => (p === 1 ? S.misi.selesai : p === 2 ? !!S.misi2?.selesai : p === 3 ? !!S.misi3?.selesai : !!S.misi4?.selesai);
+export const misiSelesai = (S: State, p: number) => (p === 1 ? S.misi.selesai : !!({ 2: S.misi2, 3: S.misi3, 4: S.misi4, 5: S.misi5 } as Record<number, { selesai: boolean } | undefined>)[p]?.selesai);
 export const bonusWajib = (S: State) => !!S.profil && S.profil.mode !== 'nasional';
 /** Level berikutnya yang perlu dikerjakan di satu zona, atau null kalau zona itu sudah selesai. */
 export function posisiZona(S: State, z: InfoZona): NodeId | null {
@@ -171,6 +178,14 @@ export const LENCANA: Record<string, { nama: string; cara: string; pulau: number
   data4: { nama: 'Ahli Data Lembah', cara: 'Kuasai semua level zona Data dan Peluang di Lembah Bilangan Bulat', pulau: 4 },
   harta: { nama: 'Pemburu Harta', cara: 'Selesaikan misi Peta Harta Karun', pulau: 4 },
   pulau4: { nama: 'Penjelajah Lembah Bilangan Bulat', cara: 'Selesaikan kelima zona dan misi Peta Harta Karun', pulau: 4 },
+  gerbang5: { nama: 'Pendaki Gunung', cara: 'Lulus Gerbang ke Gunung Fungsi', pulau: 5 },
+  bilangan5: { nama: 'Ahli Bilangan Gunung', cara: 'Kuasai semua level zona Bilangan di Gunung Fungsi', pulau: 5 },
+  aljabar5: { nama: 'Ahli Fungsi Gunung', cara: 'Kuasai semua level zona Aljabar di Gunung Fungsi', pulau: 5 },
+  ukur5: { nama: 'Ahli Ukur Gunung', cara: 'Kuasai semua level zona Pengukuran di Gunung Fungsi', pulau: 5 },
+  geo5: { nama: 'Ahli Bangun Gunung', cara: 'Kuasai semua level zona Geometri di Gunung Fungsi', pulau: 5 },
+  data5: { nama: 'Ahli Data Gunung', cara: 'Kuasai semua level zona Data dan Peluang di Gunung Fungsi', pulau: 5 },
+  paket: { nama: 'Penasihat Hemat', cara: 'Selesaikan misi Paket Data Termurah', pulau: 5 },
+  pulau5: { nama: 'Penjelajah Gunung Fungsi', cara: 'Selesaikan kelima zona dan misi Paket Data Termurah', pulau: 5 },
 };
 /** Memberi lencana yang syaratnya terpenuhi. Mengubah S dan mengembalikan lencana yang baru didapat. */
 export function cekLencana(S: State): string[] {
@@ -189,6 +204,9 @@ export function cekLencana(S: State): string[] {
   if (gerbangLulus(S, 4)) beri('gerbang4');
   if (misiSelesai(S, 4)) beri('harta');
   if (pulauSelesai(S, 4) && zonaPulau(4).every((z) => zonaTerbuka(S, z))) beri('pulau4');
+  if (gerbangLulus(S, 5)) beri('gerbang5');
+  if (misiSelesai(S, 5)) beri('paket');
+  if (pulauSelesai(S, 5) && zonaPulau(5).every((z) => zonaTerbuka(S, z))) beri('pulau5');
   return dapat;
 }
 
