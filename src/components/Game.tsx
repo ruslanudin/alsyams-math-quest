@@ -55,7 +55,7 @@ export default function Game({ keluar, mulai }: PropsGame) {
   const go = useCallback((layar: Layar, data: Record<string, unknown> = {}) => {
     if (layar === 'sambut') { keluar(); return; }
     setNav((n) => ({ layar, data, k: n.k + 1 }));
-    try { window.scrollTo(0, 0); } catch { /* abaikan */ }
+    try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { /* abaikan */ }
   }, [keluar]);
   /** Mengganti seluruh keadaan dengan pemain lain. Kemajuan pemain sekarang disimpan dulu. */
   const pakai = useCallback((ganti: () => boolean) => {

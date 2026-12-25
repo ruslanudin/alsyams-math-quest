@@ -157,10 +157,10 @@ const SENI: (() => string)[] = [
     palem(38, 138, 0.8, true) + pohon(214, 138, 0.7),
   // 6. Kota Pythagoras: menara dan atap segitiga siku-siku
   () => daratan() +
-    '<rect x="44" y="84" width="34" height="53" fill="#e7c9a0"/><rect x="62" y="84" width="16" height="53" fill="#f7e2c0"/><path d="M42 84 V52 L80 84z" fill="#1c8ba6"/>' +
+    '<rect x="44" y="84" width="34" height="53" fill="#e7c9a0"/><rect x="62" y="84" width="16" height="53" fill="#f7e2c0"/><path d="M42 84 V52 L80 84z" fill="#7b52c9"/>' +
     '<rect x="84" y="56" width="42" height="81" fill="#d98a5c"/><rect x="107" y="56" width="19" height="81" fill="#f0a878"/><path d="M82 56 V18 L130 56z" fill="#e8481f"/>' +
     '<rect x="132" y="74" width="34" height="63" fill="#e7c9a0"/><rect x="150" y="74" width="16" height="63" fill="#f7e2c0"/><path d="M130 74 h38 V44z" fill="#ffbe1f"/>' +
-    '<rect x="172" y="96" width="30" height="41" fill="#c97a50"/><rect x="188" y="96" width="14" height="41" fill="#eba277"/><path d="M170 96 V72 L204 96z" fill="#1c8ba6"/>' +
+    '<rect x="172" y="96" width="30" height="41" fill="#c97a50"/><rect x="188" y="96" width="14" height="41" fill="#eba277"/><path d="M170 96 V72 L204 96z" fill="#7b52c9"/>' +
     [[52, 94], [52, 112], [92, 68], [92, 88], [92, 108], [112, 68], [112, 88], [112, 108], [140, 86], [140, 106], [154, 86], [154, 106], [179, 106], [192, 106]].map(([x, y]) => '<rect x="' + x + '" y="' + y + '" width="7" height="11" rx="1" fill="#0b4a63" opacity=".75"/>').join('') +
     '<path d="M82 50 h6 v6" stroke="#fff" stroke-width="1.800" fill="none"/>' + pohon(32, 139, 0.75) + pohon(212, 139, 0.75),
   // 7. Samudra Eksponen: mercusuar dan batu yang berlipat dua
