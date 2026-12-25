@@ -125,7 +125,7 @@ export const warung = (w: number): string => '<svg viewBox="0 0 220 140" width="
   '<rect x="16" y="20" width="188" height="12" rx="4" fill="#e04e2b"/><text x="110" y="100" text-anchor="middle" font-size="17" font-weight="800" fill="#7a3d0f" font-family="Baloo 2,sans-serif">WARUNG MINI</text>' +
   '<g transform="translate(52 78) scale(.45)">' + ITEM.permen + '</g><g transform="translate(140 78) scale(.45)">' + ITEM.jus + '</g></svg>';
 
-/** Syamsi dengan kaca pembesar, penjaga Kantor Detektif. */
+/** Kapten Syams dengan kaca pembesar, penjaga Kantor Detektif. */
 export const detektif = (size: number, mood?: string): string => '<svg width="' + size + '" height="' + size + '" viewBox="0 0 140 130" aria-hidden="true"><g transform="translate(0 4)">' + isiSyamsi(mood as Mood) + '</g>' +
   '<path d="M113 104 l16 17" stroke="#6b3a14" stroke-width="10" stroke-linecap="round"/><path d="M113 104 l7 7.500" stroke="#c98a00" stroke-width="10"/>' +
   '<circle cx="98" cy="88" r="21" fill="#dff6fb" opacity=".72"/><circle cx="98" cy="88" r="21" fill="none" stroke="#07303f" stroke-width="7"/><circle cx="98" cy="88" r="21" fill="none" stroke="#ffd257" stroke-width="2"/><path d="M87 82 a13 13 0 0 1 9 -7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';

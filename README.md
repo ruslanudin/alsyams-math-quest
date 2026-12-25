@@ -67,7 +67,7 @@ Setiap zona terbuka sendiri-sendiri, jadi anak bisa lebih maju di satu bidang. F
 - **Beberapa pemain di satu perangkat:** setiap pemain punya kemajuan sendiri. Menambah, mengganti, atau menghapus satu pemain tidak menyentuh pemain lain.
 - **Perayaan:** percikan untuk setiap jawaban benar, kembang api untuk tiga benar beruntun, level, gerbang, misi, dan uji awal yang selesai. Tanpa suara, tidak menahan soal berikutnya, dan mati bila perangkat meminta gerak dikurangi.
 - **Peta dunia 9 pulau** (Pulau 1 terbuka, Pulau 2 sampai 6 terbuka lewat gerbang atau tes penempatan) dan peta pulau dengan tab pulau, dengan tab lima zona, persentase penguasaan, dan jalur level per zona.
-- **Level:** 5 soal acak per level, pengecoh dari kesalahan umum, maskot Syamsi dengan tangga petunjuk 5 tingkat (baca ulang, pancingan, ganti cara melihat, langkah pertama, contoh kembar) yang tidak memberikan jawaban.
+- **Level:** 5 soal acak per level, pengecoh dari kesalahan umum, maskot Kapten Syams dengan tangga petunjuk 5 tingkat (baca ulang, pancingan, ganti cara melihat, langkah pertama, contoh kembar) yang tidak memberikan jawaban.
 - **Soal bergambar:** pola, timbangan, pita, gelas, klip, jam, uang, bangun datar dan ruang, rak, simetri, turus, piktogram, dan koin digambar sebagai SVG; pilihan jawaban boleh berupa gambar.
 - **Hadiah:** XP, 1 sampai 3 bintang, 8 lencana (satu per zona, Langkah Pertama, Pemilik Warung, Penjelajah Pulau Hitung), target 10 menit per hari dengan satu pelindung rangkaian per minggu.
 - **Misi Warung Mini (Pulau 1):** menyusun harga, melayani 3 pembeli, menghitung total dan kembalian, mencatat turus, membaca piktogram, lalu menyimpan menu dan 3 struk.
@@ -108,7 +108,7 @@ npm run build
 | `src/lib/gfx2.ts` | Gambar SVG Pulau 2: blok ribuan, susun bersusun, larik, pecahan, termometer, penggaris, timbangan, petak, kubus, segi banyak, jam 24 jam, jaring-jaring, koordinat, tabel, diagram batang dan titik |
 | `src/lib/store.ts` | Keadaan pemain dan aturan kemajuan, disimpan di `localStorage` |
 | `src/lib/supabase.ts` | Klien Supabase dan fungsi simpan kemajuan (belum dipakai antarmuka) |
-| `src/lib/seni.ts` | Gambar asli yang dipakai halaman awal dan peta: Syamsi, sembilan pulau, kapal pinisi, poster misi, ikon |
+| `src/lib/seni.ts` | Gambar asli yang dipakai halaman awal dan peta: Kapten Syams, sembilan pulau, kapal pinisi, poster misi, ikon |
 | `src/lib/kunci.ts` | Penyimpanan beberapa pemain di perangkat, dipisah supaya halaman awal tidak memuat mesin soal |
 | `src/lib/ujiawal.ts` | Uji awal: jeda dan lanjut, batas jumlah soal, ringkasan hasil, dan penerapannya ke kemajuan pemain |
 | `src/lib/pola.ts` | Detektif Kesalahan: daftar jebakan dan aturan pengenalnya, catatan per pemain, syarat sebuah pola disebut kasus, dan latihan terarah |

@@ -12,6 +12,7 @@ import { gambarBagian } from '@/lib/seniKampung.ts';
 import { Bintang, KartuSoal, Kaki, Mentor, Svg, useGame } from '../ui.tsx';
 
 const PUJI = ['Hebat!', 'Tepat sekali!', 'Keren!', 'Mantap!', 'Pintar!', 'Betul!'];
+const AWAL = 'Coba dulu dengan caramu. Kalau buntu, ada lima petunjuk untukmu.';
 export const TINGKAT = ['Baca ulang', 'Pertanyaan pancingan', 'Ganti cara melihat', 'Langkah pertama bersama', 'Contoh kembar'];
 
 export function Level() {
@@ -34,7 +35,7 @@ export function Level() {
   const [salah, setSalah] = useState<number[]>([]);
   const [benar, setBenar] = useState<number | null>(null);
   const [tier, setTier] = useState(0);
-  const [pesan, setPesan] = useState('Ayo coba! Kalau bingung, minta petunjuk.');
+  const [pesan, setPesan] = useState(AWAL);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { bacakan(q.say || q.prompt); }, [q]);
 
@@ -75,7 +76,7 @@ export function Level() {
     if (i + 1 < SOAL_PER_LEVEL) {
       setHasil(semua); setI(i + 1); setQ(buat());
       setCur({ pertamaBenar: null, petunjuk: 0, selesai: false }); setSalah([]); setBenar(null); setTier(0);
-      setPesan('Ayo coba! Kalau bingung, minta petunjuk.');
+      setPesan(AWAL);
       return;
     }
     const b = E.bintang(semua), xp = semua.reduce((s, h) => s + (h.xp || 0), 0);
@@ -145,7 +146,7 @@ export function LevelAkhir() {
           <div className="badge temuan"><Svg className="gbrtumbuh" html={gambarBagian(tumbuh.id, tahapKampung(S)[tumbuh.id], warnaLayar(S))} /><div>Kampungmu tumbuh: {tumbuh.tahap[tahapKampung(S)[tumbuh.id]]}<span className="small">Dari level {tumbuh.bidang} yang kamu kuasai.</span></div><button className="kecil" onClick={() => go('kampung', { bagian: tumbuh.id })}>Lihat</button></div>
         ) : null}
         {jebak ? (
-          <div className="badge temuan"><Svg html={G.detektif(64)} /><div>Syamsi menemukan {jebak.nama}<span className="small">Jebakan ini sudah beberapa kali menipumu.</span></div><button className="kecil" onClick={() => go('latihan', { pola: jebak.id })}>Selidiki</button></div>
+          <div className="badge temuan"><Svg html={G.detektif(64)} /><div>Kapten Syams menemukan {jebak.nama}<span className="small">Jebakan ini sudah beberapa kali menipumu.</span></div><button className="kecil" onClick={() => go('latihan', { pola: jebak.id })}>Selidiki</button></div>
         ) : null}
         <div className="row" style={{ justifyContent: 'center' }}>
           <button className="btn alt" onClick={() => go('level', { node })}>Main lagi</button>

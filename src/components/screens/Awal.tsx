@@ -32,8 +32,8 @@ export function Kenalan() {
   const kur: [Mode, string, string][] = [['nasional', 'Nasional', 'Kurikulum Merdeka'], ['cambridge', 'Cambridge', 'Stage 1–9'], ['gabungan', 'Gabungan', 'Keduanya']];
   return (
     <Bingkai langkah={1}>
-      <h1 className="sr">Kenalan dengan Syamsi</h1>
-      <Sapa>Halo, aku Syamsi! Aku akan menemanimu berlayar. Kenalan dulu, yuk.</Sapa>
+      <h1 className="sr">Kenalan dengan Kapten Syams</h1>
+      <Sapa>Selamat datang di kapal. Aku Kapten Syams, teman berlayarmu. Siapa namamu?</Sapa>
       <div className="card form">
         <div className="bagian">
           <label htmlFor="nama"><h2 className="h3">Nama panggilanmu</h2></label>

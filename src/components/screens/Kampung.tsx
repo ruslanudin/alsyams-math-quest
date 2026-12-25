@@ -96,7 +96,7 @@ export function Kampung() {
               ) : (
                 <>
                   <h2 className="h3">{total ? 'Selamat datang di kampungmu' : 'Pulau kecil tanpa nama'}</h2>
-                  <p>{total ? 'Dulu pulau ini kosong. Lima warga membangunnya bersamamu, sedikit demi sedikit.' : 'Syamsi menemukan pulau kecil yang masih kosong. Lima warga ingin membangun kampung di sini, dan mereka butuh teman yang suka matematika.'}</p>
+                  <p>{total ? 'Dulu pulau ini kosong. Lima warga membangunnya bersamamu, sedikit demi sedikit.' : 'Kapten Syams menemukan pulau kecil yang masih kosong. Lima warga ingin membangun kampung di sini, dan mereka butuh teman yang suka matematika.'}</p>
                   <p>Setiap level yang kamu kuasai (minimal 2 bintang) menumbuhkan satu bagian. Yang sudah tumbuh tidak pernah hilang. Ketuk satu bagian untuk bertemu warganya.</p>
                 </>
               )}
