@@ -10,6 +10,7 @@ import type { Titik } from './pulau2.ts';
 
 import type { HasilUji, UjiAwal } from './ujiawal.ts';
 import type { CatatanPola } from './pola.ts';
+import type { HariRapor } from './rapor.ts';
 import { ID_LAMA, KEY, simpanPemain } from './kunci.ts';
 export { KEY };
 export const SOAL_PER_LEVEL = 5;
@@ -72,6 +73,8 @@ export interface State {
   stat: Partial<Record<NodeId, { soal: number; pertama: number; bantu: number }>>;
   /** Detektif Kesalahan: catatan jebakan yang pernah menipu, per jenis (lihat pola.ts). */
   pola?: Partial<Record<string, CatatanPola>>;
+  /** Catatan harian untuk rapor mingguan, paling lama 10 minggu (lihat rapor.ts). */
+  harian?: Record<string, HariRapor>;
   /** Kampung Nusantara: pilihan anak dan tahap yang sudah pernah dilihat. Besarnya dihitung dari level (lihat kampung.ts). */
   kampung?: { kapal?: string; layar?: number; lihat?: Partial<Record<string, number>> };
 }

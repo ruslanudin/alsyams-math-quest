@@ -8,6 +8,7 @@ import { daftarKasus, tertangkap } from '@/lib/pola.ts';
 import { pulau } from '@/lib/seni.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { labelMinat } from './Awal.tsx';
+import { KartuRapor } from './Rapor.tsx';
 import { DuaRel } from './Kurikulum.tsx';
 import { HasilMisi, SalinStruk } from './Misi.tsx';
 import { HasilPesta, SalinPesta } from './Pesta.tsx';
@@ -64,6 +65,7 @@ export function Ortu() {
       <TopBar />
       <div className="wrap">
         <h1>Laporan {S.profil.nama || 'anak'}</h1>
+        <KartuRapor />
         <dl className="angka">
           <div><dt>Level utama dikuasai</dt><dd>{dikuasai}<small> dari {semuaLevel}</small></dd></div>
           <div><dt>Belajar 7 hari terakhir</dt><dd>{Math.round(minggu / 60)}<small> menit</small></dd></div>

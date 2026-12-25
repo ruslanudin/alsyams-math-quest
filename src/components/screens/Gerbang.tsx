@@ -4,7 +4,7 @@ import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { HasilSoal, Soal } from '@/lib/engine.ts';
 import { LENCANA, catatGerbang, cekLencana, gerbangLulus } from '@/lib/store.ts';
-import { catatPola } from '@/lib/pola.ts';
+import { catatJawaban } from '@/lib/rapor.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { Kaki, KartuSoal, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
@@ -35,7 +35,7 @@ export function Gerbang() {
   const jawab = (idx: number, el: Element) => {
     if (cur.selesai || salah.includes(idx)) return;
     const c = q.choices[idx];
-    if (cur.pertamaBenar === null) ubah((S2) => { catatPola(S2, q, idx); });
+    if (cur.pertamaBenar === null) ubah((S2) => { catatJawaban(S2, q, idx); });
     if (c.v === q.answer) {
       const h: HasilSoal = { ...cur, pertamaBenar: cur.pertamaBenar ?? true, selesai: true };
       h.xp = E.xpSoal(h);
