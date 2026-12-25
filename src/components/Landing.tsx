@@ -1,5 +1,7 @@
 'use client';
 import { useState } from 'react';
+import type { Pemain } from '@/lib/kunci.ts';
+import { rayakanBenar } from '@/lib/perayaan.ts';
 import * as A from '@/lib/seni.ts';
 import { Svg } from './Gambar.tsx';
 import { PetaPulau } from './PetaPulau.tsx';
@@ -43,9 +45,9 @@ function CobaSoal() {
   const [pesan, setPesan] = useState('');
   const C = CONTOH[k];
   const ganti = (i: number) => { setK(i); setSalah([]); setSelesai(false); setTier(0); setPesan(''); };
-  const jawab = (i: number) => {
+  const jawab = (i: number, el: Element) => {
     if (selesai || salah.includes(i)) return;
-    if (i === C.benar) { setSelesai(true); setPesan(salah.length ? 'Betul! Kamu tidak menyerah, itu yang penting.' : 'Betul! Jawaban pertama langsung tepat.'); }
+    if (i === C.benar) { rayakanBenar(0, el); setSelesai(true); setPesan(salah.length ? 'Betul! Kamu tidak menyerah, itu yang penting.' : 'Betul! Jawaban pertama langsung tepat.'); }
     else { setSalah([...salah, i]); setPesan(C.pilihan[i][1] ?? 'Belum tepat. Coba lagi, ya.'); }
   };
   return (
@@ -60,7 +62,7 @@ function CobaSoal() {
         <div className="choices">
           {C.pilihan.map(([t], i) => {
             const no = salah.includes(i), ya = selesai && i === C.benar;
-            return <button key={t} className={'ch' + (t.length > 3 ? ' txt' : '') + (no ? ' no' : '') + (ya ? ' yes' : '')} disabled={no || (selesai && !ya)} onClick={() => jawab(i)}>{t}</button>;
+            return <button key={t} className={'ch' + (t.length > 3 ? ' txt' : '') + (no ? ' no' : '') + (ya ? ' yes' : '')} disabled={no || (selesai && !ya)} onClick={(e) => jawab(i, e.currentTarget)}>{t}</button>;
           })}
         </div>
         <div className="bantu">
@@ -74,8 +76,10 @@ function CobaSoal() {
   );
 }
 
-export function Landing({ onMulai, pemain }: { onMulai: () => void; pemain: string | null }) {
-  const ajakan = pemain === null ? 'Mulai petualangan' : 'Lanjutkan petualangan';
+export function Landing({ onMulai, pemain }: { onMulai: (m: 'lanjut' | 'pemain' | 'baru') => void; pemain: Pemain[] }) {
+  const aktif = pemain.find((p) => p.aktif), ada = pemain.length > 0;
+  const ajakan = aktif ? (aktif.nama ? 'Lanjut sebagai ' + aktif.nama : 'Lanjutkan petualangan') : ada ? 'Pilih pemain' : 'Mulai petualangan';
+  const mulai = () => onMulai(aktif ? 'lanjut' : ada ? 'pemain' : 'baru');
   return (
     <div className="landing">
       <main>
@@ -104,10 +108,12 @@ export function Landing({ onMulai, pemain }: { onMulai: () => void; pemain: stri
         </header>
         <div className="kata">
           <h1>Belajar matematika <span>sambil berlayar</span></h1>
-          <p>{pemain ? 'Selamat datang lagi, ' + pemain + '! ' : ''}Dari berhitung di kelas 1 sampai kalkulus di SMA. Kelas 1–8 sudah bisa dimainkan, tanpa akun.</p>
+          <p>Dari berhitung di kelas 1 sampai kalkulus di SMA. Kelas 1–8 sudah bisa dimainkan, tanpa akun.</p>
           <div className="aksi">
-            <button className="btn besar" onClick={onMulai}>{ajakan} <Svg html={A.icon('next', 22)} /></button>
-            <a className="btn alt besar" href="#coba">Coba satu soal</a>
+            <button className="btn besar" onClick={mulai}><span className="potong">{ajakan}</span> <Svg html={A.icon('next', 22)} /></button>
+            {ada
+              ? <button className="btn alt besar ganti" onClick={() => onMulai(aktif ? 'pemain' : 'baru')}>{aktif ? 'Ganti pemain' : 'Pemain baru'}</button>
+              : <a className="btn alt besar" href="#coba">Coba satu soal</a>}
           </div>
         </div>
       </div>
@@ -171,7 +177,7 @@ export function Landing({ onMulai, pemain }: { onMulai: () => void; pemain: stri
         <section className="pita tutup">
           <div className="isi">
             <h2>Kapalnya sudah siap</h2>
-            <button className="btn besar" onClick={onMulai}>{ajakan} <Svg html={A.icon('next', 22)} /></button>
+            <button className="btn besar" onClick={mulai}><span className="potong">{ajakan}</span> <Svg html={A.icon('next', 22)} /></button>
           </div>
           <Svg className="pulang" html={A.pinisi()} />
           <Svg className="ob" html={A.ombak()} />

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Gabarito, Plus_Jakarta_Sans } from 'next/font/google';
-import { SKRIP_AWAL } from '@/lib/kunci.ts';
 import './globals.css';
 
 const judul = Gabarito({ subsets: ['latin'], variable: '--font-judul', display: 'swap' });
@@ -20,8 +19,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={judul.variable + ' ' + isi.variable} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: SKRIP_AWAL }} /></head>
+    <html lang="id" className={judul.variable + ' ' + isi.variable}>
       <body>{children}</body>
     </html>
   );

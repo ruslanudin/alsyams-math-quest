@@ -2,11 +2,11 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import * as G from '@/lib/gfx.ts';
 import type { Soal } from '@/lib/engine.ts';
-import { rangkaian, type State } from '@/lib/store.ts';
+import { rangkaian, type Profil, type State } from '@/lib/store.ts';
 import { Svg } from './Gambar.tsx';
 
 export type Layar =
-  | 'sambut' | 'kenalan' | 'minat' | 'tesIntro' | 'tes' | 'tesHasil'
+  | 'sambut' | 'pemain' | 'kenalan' | 'minat' | 'tesIntro' | 'tes' | 'tesHasil'
   | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu' | 'gerbang' | 'pesta' | 'taman' | 'harta' | 'paket';
 
 export interface Ctx {
@@ -16,6 +16,11 @@ export interface Ctx {
   data: Record<string, unknown>;
   toast: (m: string) => void;
   bacakan: (teks: string, paksa?: boolean) => void;
+  /** Membuat pemain baru dan menjadikannya aktif. Pemain sebelumnya tetap tersimpan. Salah bila penyimpanan penuh. */
+  kenalkan: (profil: Profil) => boolean;
+  gantiPemain: (id: string) => boolean;
+  /** Menghapus kemajuan pemain aktif, lalu kembali ke halaman awal. */
+  hapusPemain: () => void;
 }
 export const GameCtx = createContext<Ctx | null>(null);
 export const useGame = () => {
@@ -81,7 +86,7 @@ export function Sapa({ children, mood }: { children: ReactNode; mood?: string })
 
 const EQ = /^[\d\s+−×=?_,.:/%]+$/;
 export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis = false, onJawab }: {
-  q: Soal; salah?: number[]; benar?: number | null; kunci?: boolean; hintVis?: boolean; onJawab: (i: number) => void;
+  q: Soal; salah?: number[]; benar?: number | null; kunci?: boolean; hintVis?: boolean; onJawab: (i: number, el: Element) => void;
 }) {
   const { bacakan } = useGame();
   const parts = q.prompt.split('__');
@@ -101,7 +106,7 @@ export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis 
           const no = salah.includes(i);
           const jenis = c.gambar ? ' img' : kata ? ' txt' : '';
           return (
-            <button key={i} className={'ch' + jenis + (no ? ' no' : '') + (benar === i ? ' yes' : '')} disabled={kunci || no} onClick={() => onJawab(i)} aria-label={c.gambar ? c.label : undefined}>
+            <button key={i} className={'ch' + jenis + (no ? ' no' : '') + (benar === i ? ' yes' : '')} disabled={kunci || no} onClick={(e) => onJawab(i, e.currentTarget)} aria-label={c.gambar ? c.label : undefined}>
               {c.gambar ? <Svg html={G.visual(c.gambar)} /> : c.label}
             </button>
           );

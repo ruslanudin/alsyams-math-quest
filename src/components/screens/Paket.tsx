@@ -4,6 +4,7 @@ import * as G from '@/lib/gfx.ts';
 import * as P from '@/lib/pulau5.ts';
 import { fmtN } from '@/lib/pulau2.ts';
 import { cekLencana, today, type KaryaPaket } from '@/lib/store.ts';
+import { kembangApi, percik } from '@/lib/perayaan.ts';
 import { posterMisi } from '@/lib/seni.ts';
 import { Kaki, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
@@ -40,7 +41,7 @@ export function Paket() {
   };
   const L = langkah[li];
   const lanjut = (benar: string) => {
-    if (li + 1 < langkah.length) { setLi(li + 1); setKetik(''); setTier(0); toast('Betul! ' + benar + '.'); katakan(langkah[li + 1].tanya); return; }
+    if (li + 1 < langkah.length) { setLi(li + 1); setKetik(''); setTier(0); percik(); toast('Betul! ' + benar + '.'); katakan(langkah[li + 1].tanya); return; }
     selesai();
   };
   const cekAngka = () => {
@@ -71,7 +72,7 @@ export function Paket() {
       lenc = cekLencana(S2);
     });
     setKarya(k); setTahap('hasil');
-    toast(pertama ? 'Rekomendasi selesai! +50 XP' + (lenc.includes('paket') ? ' dan lencana Penasihat Hemat' : '') : 'Rekomendasi baru tersimpan di galeri.');
+    kembangApi(); toast(pertama ? 'Rekomendasi selesai! +50 XP' + (lenc.includes('paket') ? ' dan lencana Penasihat Hemat' : '') : 'Rekomendasi baru tersimpan di galeri.');
   };
 
   const kembali = <Kembali ke={() => go('pulau', { pulau: 5 })} judul="Misi Paket Data Termurah" kanan={tahap === 'hitung' ? <span className="muted" style={{ marginLeft: 'auto' }}>Langkah {li + 1} dari {langkah.length}</span> : undefined} />;

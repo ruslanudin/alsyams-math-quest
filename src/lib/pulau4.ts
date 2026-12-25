@@ -600,10 +600,10 @@ const KALIMAT: { k: string; benar: string; salah: [string, string][] }[] = [
 function genA43(): Soal {
   const r = Math.random();
   if (r < 0.4) {
-    const K = pick(KALIMAT), v = pick(['n', 'x', 'y', 'p']), g = (s: string) => s.replace(/n/g, v);
+    const K = pick(KALIMAT), v = pick(['n', 'x', 'y', 'p']), g = (s: string) => s.replace(/(?<![a-z])n(?![a-z])/gi, v);
     return {
       node: 'a43', kind: 'kalimatAljabar', prompt: 'Tulis dalam bentuk aljabar: ' + g(K.k) + '.', visual: null, answer: g(K.benar),
-      choices: susunP({ v: g(K.benar), why: null }, K.salah.map(([s, w]) => ({ v: g(s), why: w }))),
+      choices: susunP({ v: g(K.benar), why: null }, K.salah.map(([s, w]) => ({ v: g(s), why: g(w) }))),
       hints: ['Ubah setiap bagian kalimat menjadi lambang: "kali" ×, "jumlah" +, "kurangnya" −, "dibagi" :.', 'Perhatikan urutannya: bagian mana yang dikerjakan lebih dulu?', 'Bayangkan mesin: ' + v + ' masuk, lalu diproses langkah demi langkah.', 'Kalau sesuatu dikerjakan pada hasil penjumlahan, pakai kurung.', contohLain('Contoh: "empat lebihnya dari tiga kali n" ditulis 3n + 4.')],
       hintVisual: { type: 'mesin', langkah: ['?', '?'], masuk: v, keluar: '?' },
     };

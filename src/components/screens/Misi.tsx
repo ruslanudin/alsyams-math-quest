@@ -4,6 +4,7 @@ import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { Calon, Harga, Hari, Visual } from '@/lib/engine.ts';
 import { cekLencana, today, type Karya } from '@/lib/store.ts';
+import { kembangApi, percik } from '@/lib/perayaan.ts';
 import { posterMisi } from '@/lib/seni.ts';
 import { Kaki, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
@@ -60,7 +61,7 @@ export function Misi() {
     const v = Number(ketik);
     if (v === soal.answer) {
       if (fase === 'jumlah') return selesai();
-      if (fase === 'total') { toast('Betul! Totalnya ' + v + ' koin.'); return tanya('kembali', M, p); }
+      if (fase === 'total') { percik(); toast('Betul! Totalnya ' + v + ' koin.'); return tanya('kembali', M, p); }
       if (fase === 'kembali') return tanya('turus', M, p);
     }
     const m = soal.mist.find((x) => x.v === v);
@@ -77,7 +78,7 @@ export function Misi() {
       setPesan(kurang ? 'Lihat lagi daftar belanja ' + M.daftar[p].nama + '. Apakah semua barangnya sudah diberi turus?' : 'Sepertinya ada turus yang berlebih. Satu barang, satu turus.');
       return;
     }
-    if (p < 2) { toast('Tercatat! Pembeli berikutnya datang.'); setP(p + 1); return tanya('total', M, p + 1); }
+    if (p < 2) { percik(); toast('Tercatat! Pembeli berikutnya datang.'); setP(p + 1); return tanya('total', M, p + 1); }
     setTahap('ringkas'); setTerlarisOK(false); setSalahLaris([]); setTier(0);
     setSoal({ answer: 0, hints: null, mist: [], hv: null });
     katakan('Warung tutup! Lihat piktogramnya. Barang apa yang paling laris?');
@@ -99,7 +100,7 @@ export function Misi() {
       lenc = cekLencana(S2);
     });
     setKarya(k); setTahap('hasil');
-    toast(pertama ? 'Misi selesai! +50 XP' + (lenc.includes('warung') ? ' dan lencana Pemilik Warung' : '') : 'Misi selesai lagi! Karyamu tersimpan di galeri.');
+    kembangApi(); toast(pertama ? 'Misi selesai! +50 XP' + (lenc.includes('warung') ? ' dan lencana Pemilik Warung' : '') : 'Misi selesai lagi! Karyamu tersimpan di galeri.');
   };
   const petunjuk = () => {
     if (!soal.hints || tier >= 5) return;

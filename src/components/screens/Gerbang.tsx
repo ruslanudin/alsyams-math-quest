@@ -4,6 +4,7 @@ import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { HasilSoal, Soal } from '@/lib/engine.ts';
 import { LENCANA, catatGerbang, cekLencana, gerbangLulus } from '@/lib/store.ts';
+import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { Kaki, KartuSoal, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
 
@@ -30,14 +31,18 @@ export function Gerbang() {
     setSoal(E.soalGerbang(ke)); setI(0); setHasil([]); setCur({ pertamaBenar: null, petunjuk: 0, selesai: false });
     setSalah([]); setBenar(null); setTier(0); setPesan('Soal campuran dari lima zona. Petunjuk boleh dipakai sampai tingkat 3.'); setTahap('main');
   };
-  const jawab = (idx: number) => {
+  const jawab = (idx: number, el: Element) => {
     if (cur.selesai || salah.includes(idx)) return;
     const c = q.choices[idx];
     if (c.v === q.answer) {
       const h: HasilSoal = { ...cur, pertamaBenar: cur.pertamaBenar ?? true, selesai: true };
       h.xp = E.xpSoal(h);
       setCur(h); setBenar(idx);
-      setPesan(h.pertamaBenar ? 'Tepat! +' + h.xp + ' XP' : 'Betul, walau bukan di percobaan pertama. +' + h.xp + ' XP');
+      let runtun = 0;
+      if (h.pertamaBenar) for (const x of [...hasil, h].reverse()) { if (!x.pertamaBenar) break; runtun++; }
+      rayakanBenar(runtun, el);
+      const beruntun = runtun >= 3 ? ' ' + runtun + ' benar beruntun!' : '';
+      setPesan(h.pertamaBenar ? 'Tepat!' + beruntun + ' +' + h.xp + ' XP' : 'Betul, walau bukan di percobaan pertama. +' + h.xp + ' XP');
     } else {
       setCur({ ...cur, pertamaBenar: false });
       setSalah([...salah, idx]);
@@ -65,6 +70,7 @@ export function Gerbang() {
       if (lulus) S2.pulau = ke;
       baru = cekLencana(S2);
     });
+    if (lulus) kembangApi();
     setHasil(semua); setLenc(baru); setTahap('akhir');
   };
 
@@ -92,7 +98,6 @@ export function Gerbang() {
       <>
         <TopBar />
         <div className="wrap center rayakan" data-b={lulus ? 3 : 1}>
-          <span className="konfeti" aria-hidden="true">{Array.from({ length: 16 }, (_, k) => <i key={k} />)}</span>
           <Svg html={lulus ? G.lencana('gerbang' + ke, 150) : G.syamsi(140)} />
           <h2>{lulus ? 'Gerbang terbuka!' : 'Hampir!'}</h2>
           <div className="skor" aria-label={skor + ' dari ' + E.GERBANG_SOAL + ' benar'}>{semua.map((h, k) => <i key={k} className={h.pertamaBenar && h.petunjuk < 4 ? 'ok' : 'no'} />)}</div>

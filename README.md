@@ -62,6 +62,10 @@ Setiap zona terbuka sendiri-sendiri, jadi anak bisa lebih maju di satu bidang. F
 
 - **Perkenalan:** nama panggilan, kelas 1 sampai 8, mode kurikulum (Nasional, Cambridge, Gabungan), dan minat.
 - **Tes penempatan adaptif per bidang, lintas pulau:** setiap bidang punya satu tangga level (level wajib Pulau 1 sampai Pulau 5). Kelas ganjil sampai kelas 5 mulai di awal pulaunya (kelas 1 Pulau 1, kelas 3 Pulau 2, kelas 5 Pulau 3), kelas genap sedikit lebih tinggi, kelas 7 mulai di awal Pulau 4, dan kelas 8 mulai di awal Pulau 5. Bilangan memakai dua benar berturut untuk naik dan berhenti setelah 10 soal atau 3 kali berbalik arah; bidang lain naik setelah satu benar dan berhenti di belokan pertama. Paling banyak 34 soal, hasilnya titik mulai di setiap bidang, bisa di pulau yang berbeda.
+- **Hasil uji awal yang rinci:** selama uji anak melihat jumlah soal yang sudah dikerjakan dan paling banyak berapa lagi. Jawaban disimpan setiap soal, jadi uji yang terputus bisa dilanjutkan. Hasilnya memuat skor per bidang, perkiraan tingkat kelas (bukan penilaian resmi), saran titik mulai, dan pembahasan setiap soal, serta bisa dibuka lagi dari peta dan laporan orang tua.
+- **Titik mulai yang sesuai kelas:** anak dibawa ke pulau menurut nilai tengah kelima bidangnya. Bonus dan misi di pulau sebelumnya jadi latihan tambahan yang tidak wajib. Bidang yang masih lemah mulai lebih awal, paling jauh di pulau tempat ujinya berhenti, dengan penjelasan.
+- **Beberapa pemain di satu perangkat:** setiap pemain punya kemajuan sendiri. Menambah, mengganti, atau menghapus satu pemain tidak menyentuh pemain lain.
+- **Perayaan:** percikan untuk setiap jawaban benar, kembang api untuk tiga benar beruntun, level, gerbang, misi, dan uji awal yang selesai. Tanpa suara, tidak menahan soal berikutnya, dan mati bila perangkat meminta gerak dikurangi.
 - **Peta dunia 9 pulau** (Pulau 1 terbuka, Pulau 2 sampai 5 terbuka lewat gerbang atau tes penempatan) dan peta pulau dengan tab pulau, dengan tab lima zona, persentase penguasaan, dan jalur level per zona.
 - **Level:** 5 soal acak per level, pengecoh dari kesalahan umum, maskot Syamsi dengan tangga petunjuk 5 tingkat (baca ulang, pancingan, ganti cara melihat, langkah pertama, contoh kembar) yang tidak memberikan jawaban.
 - **Soal bergambar:** pola, timbangan, pita, gelas, klip, jam, uang, bangun datar dan ruang, rak, simetri, turus, piktogram, dan koin digambar sebagai SVG; pilihan jawaban boleh berupa gambar.
@@ -96,7 +100,9 @@ npm run build
 | `src/lib/store.ts` | Keadaan pemain dan aturan kemajuan, disimpan di `localStorage` |
 | `src/lib/supabase.ts` | Klien Supabase dan fungsi simpan kemajuan (belum dipakai antarmuka) |
 | `src/lib/seni.ts` | Gambar asli yang dipakai halaman awal dan peta: Syamsi, sembilan pulau, kapal pinisi, poster misi, ikon |
-| `src/lib/kunci.ts` | Kunci penyimpanan dan pengenal pemain lama, dipisah supaya halaman awal tidak memuat mesin soal |
+| `src/lib/kunci.ts` | Penyimpanan beberapa pemain di perangkat, dipisah supaya halaman awal tidak memuat mesin soal |
+| `src/lib/ujiawal.ts` | Uji awal: jeda dan lanjut, batas jumlah soal, ringkasan hasil, dan penerapannya ke kemajuan pemain |
+| `src/lib/perayaan.ts` | Percikan dan kembang api di satu kanvas ringan |
 | `src/components/App.tsx` | Halaman awal dirender di server; permainan (`Game.tsx`) baru diunduh saat anak mulai |
 | `src/components/Landing.tsx`, `PetaPulau.tsx` | Halaman awal dengan soal contoh, dan peta rute sembilan pulau yang juga dipakai di peta dunia |
 | `src/components/` | Layar React: awal dan tes, peta, level, misi Warung Mini, gerbang, misi Pesta Kelas, misi Taman Sekolah, misi Peta Harta Karun, orang tua |
@@ -107,6 +113,8 @@ npm run build
 | `tests/pulau4.test.ts` | Uji Pulau 4 (1.500 soal acak per level): kunci dihitung ulang secara mandiri (bilangan bulat dan rasional, persamaan diperiksa dengan substitusi, bentuk aljabar dibandingkan sebagai fungsi, sudut dari gambar, tabel jenis data, simetri, dan peluang), pilihan tidak ada yang bernilai sama, petunjuk tidak menyebut jawaban, gambar tidak terlalu lebar, misi Peta Harta Karun 3.000 kali, gerbang, tes penempatan kelas 7, aturan buka zona dan lencana |
 | `tests/pulau5.test.ts` | Uji Pulau 5 (1.500 soal acak per level): kunci dihitung ulang secara mandiri (notasi ilmiah dan pangkat sebagai bilangan, persen dengan bilangan bulat, fungsi dan pertidaksamaan diperiksa dengan substitusi, luas dan volume dari ukuran, sudut dan bearing dari gambar, peluang dari ruang sampel), pilihan tidak ada yang bernilai sama, petunjuk tidak menyebut jawaban, gambar tidak terlalu lebar, misi Paket Data Termurah 3.000 kali, gerbang, tes penempatan kelas 8, aturan buka zona dan lencana |
 | `tests/seni.test.ts` | Uji gambar halaman awal: jumlah pulau dan level di teks sama dengan isi mesin soal |
+| `tests/ujiawal.test.ts` | Uji titik mulai kelas 1 sampai 9 di ketiga kurikulum, hitungan soal, hasil dan pembahasan, uji ulang, dan pemain dari versi lama |
+| `tests/pemain.test.ts` | Uji beberapa pemain: ganti, tambah, hapus, dua tab, dan penyimpanan penuh |
 | `tests/zona.test.ts` | Uji empat zona lain Pulau 1 (2.500 soal acak per level): kunci dihitung ulang dari soal dan gambarnya, pilihan unik, petunjuk 1 sampai 4 tidak menyebut jawaban, semua gambar bisa digambar, tes penempatan, aturan buka level dan lencana |
 
 ### Pulau 5, Gunung Fungsi (kelas 8, fase D tengah, Cambridge Lower Secondary Stage 8)

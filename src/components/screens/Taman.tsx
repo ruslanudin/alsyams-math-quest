@@ -4,6 +4,7 @@ import * as G from '@/lib/gfx.ts';
 import * as P from '@/lib/pulau3.ts';
 import { fmtN } from '@/lib/pulau2.ts';
 import { cekLencana, today, type KaryaTaman } from '@/lib/store.ts';
+import { kembangApi, percik } from '@/lib/perayaan.ts';
 import { posterMisi } from '@/lib/seni.ts';
 import { Kaki, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
@@ -48,7 +49,7 @@ export function Taman() {
     if (!T || !L || ketik === '') return;
     const v = Number(ketik);
     if (v === L.jawab) {
-      if (li + 1 < langkah.length) { setLi(li + 1); setKetik(''); setTier(0); toast('Betul! ' + fmtN(v) + ' ' + L.satuan + '.'); katakan(langkah[li + 1].tanya); return; }
+      if (li + 1 < langkah.length) { setLi(li + 1); setKetik(''); setTier(0); percik(); toast('Betul! ' + fmtN(v) + ' ' + L.satuan + '.'); katakan(langkah[li + 1].tanya); return; }
       return selesai();
     }
     const m = L.salah.find((x) => x.v === v);
@@ -69,7 +70,7 @@ export function Taman() {
       lenc = cekLencana(S2);
     });
     setKarya(k); setTahap('hasil');
-    toast(pertama ? 'Misi selesai! +50 XP' + (lenc.includes('taman') ? ' dan lencana Arsitek Taman' : '') : 'Misi selesai lagi! Denahnya tersimpan di galeri.');
+    kembangApi(); toast(pertama ? 'Misi selesai! +50 XP' + (lenc.includes('taman') ? ' dan lencana Arsitek Taman' : '') : 'Misi selesai lagi! Denahnya tersimpan di galeri.');
   };
 
   const kembali = <Kembali ke={() => go('pulau', { pulau: 3 })} judul="Misi Taman Sekolah" kanan={tahap === 'hitung' ? <span className="muted" style={{ marginLeft: 'auto' }}>Langkah {li + 1} dari {langkah.length}</span> : undefined} />;

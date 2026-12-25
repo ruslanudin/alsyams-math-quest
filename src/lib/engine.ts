@@ -49,6 +49,8 @@ export type Visual =
 export interface Soal {
   node: NodeId; kind: string; prompt: string; say?: string; visual: Visual | null;
   answer: Nilai; choices: Pilihan[]; hints: string[]; hintVisual: Visual;
+  /** Pembahasan singkat dengan jawaban, ditampilkan setelah soal selesai. */
+  bahas?: string;
 }
 export interface InfoNode { id: NodeId; zona: ZonaId; title: string; short: string; ikon?: string; gen: () => Soal; bonus?: boolean; cp: string; cam: string; rumah: string }
 export interface Tes { zona: ZonaId; L: number; perlu: number; maks: number; maxBelok: number; maxSalahDasar: number; level: number; runtun: number; arah: number; belokan: number; n: number; lulus: Record<number, boolean>; riwayat: { level: number; benar: boolean }[]; selesai?: boolean; salahDasar?: number }
@@ -634,6 +636,10 @@ export const PULAU_ISI = [
 ];
 /** Pulau yang cocok untuk satu kelas: SD dua kelas per pulau, SMP satu kelas per pulau (kelas 7 Pulau 4, kelas 8 Pulau 5, kelas 9 Pulau 6). */
 export const pulauKelas = (kelas: number) => (kelas <= 6 ? Math.max(1, Math.ceil(kelas / 2)) : kelas - 3);
+/** Fase Kurikulum Merdeka menurut kelas: A (1-2), B (3-4), C (5-6), D (7-9), E (10), F (11-12). */
+export const faseKelas = (kelas: number) => 'Fase ' + (kelas <= 6 ? 'ABC'[Math.ceil(kelas / 2) - 1] ?? 'A' : kelas <= 9 ? 'D' : kelas === 10 ? 'E' : 'F');
+/** Pulau untuk satu kelas yang sudah bisa dimainkan. Kelas yang pulaunya belum dibangun memakai pulau terakhir. */
+export const pulauMain = (kelas: number) => Math.min(PULAU_ISI.length, pulauKelas(kelas));
 /** Nama kesembilan pulau di peta dunia, termasuk yang belum dibangun. */
 export const NAMA_PULAU = ['Pulau Hitung', 'Kepulauan Kali-Bagi', 'Benteng Pecahan', 'Lembah Bilangan Bulat', 'Gunung Fungsi', 'Kota Pythagoras', 'Samudra Eksponen', 'Pelabuhan Model', 'Puncak Kalkulus'];
 export const zonaPulau = (p: number): InfoZona[] => ZONA.filter((z) => z.pulau === p);
@@ -685,8 +691,14 @@ export function tesJawab(t: Tes, benar: boolean): Tes {
   if (t.n >= t.maks || t.belokan >= t.maxBelok) t.selesai = true;
   return t;
 }
+/** Nomor level pertama satu bidang di pulau tertentu, dihitung dari 1 di tangga bidang itu. */
+export const awalBidang = (elemen: ZonaId, pulau: number) => 1 + ZONA.filter((z) => z.elemen === elemen && z.pulau < pulau).reduce((n, z) => n + z.main.length, 0);
+/** Pulau tempat level ke-`level` di tangga satu bidang. Di atas level terakhir: satu lebih dari pulau terakhir. */
+export const pulauLevel = (elemen: ZonaId, level: number) => { const id = tangga(elemen)[level - 1]; return id ? ZONA_BY[NODE[id].zona].pulau : PULAU_ISI.length + 1; };
 // Level mulai = level pertama yang belum lulus, dengan semua level di bawahnya lulus.
 export function tesHasil(t: Tes): { mulai: number; lulusSampai: number } {
+  // Tidak ada yang lulus: mulai di awal pulau tempat tes berhenti. Pulau di bawahnya belum diuji, jadi tidak ditandai dikuasai, tapi juga bukan titik mulai.
+  if (!Object.keys(t.lulus).length) return { mulai: awalBidang(t.zona, pulauLevel(t.zona, t.level)), lulusSampai: 0 };
   let mulai = 1;
   while (mulai <= t.L && t.lulus[mulai]) mulai++;
   // Level di bawah level tertinggi yang lulus dianggap dikuasai juga (prasyarat).

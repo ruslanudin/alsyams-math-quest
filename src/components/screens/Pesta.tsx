@@ -3,6 +3,7 @@ import { useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as P from '@/lib/pulau2.ts';
 import { cekLencana, today, type KaryaPesta } from '@/lib/store.ts';
+import { kembangApi, percik } from '@/lib/perayaan.ts';
 import { posterMisi } from '@/lib/seni.ts';
 import { Kaki, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
@@ -38,7 +39,7 @@ export function Pesta() {
   const pilihFav = (id: string) => {
     if (!M) return;
     if (id !== M.favorit) { setSalahFav([...salahFav, id]); setPesan('Belum tepat. Camilan yang paling banyak dipilih punya batang paling tinggi.'); return; }
-    toast('Betul! ' + P.namaCamilan(id) + ' jadi camilan pesta.');
+    percik(); toast('Betul! ' + P.namaCamilan(id) + ' jadi camilan pesta.');
     setLi(0); setKetik(''); setTier(0); setTahap('hitung'); katakan(M.langkah[0].tanya);
   };
   const L = M?.langkah[li];
@@ -46,7 +47,7 @@ export function Pesta() {
     if (!M || !L || ketik === '') return;
     const v = Number(ketik);
     if (v === L.jawab) {
-      if (li + 1 < M.langkah.length) { setLi(li + 1); setKetik(''); setTier(0); toast('Betul! ' + v + ' ' + L.satuan + '.'); katakan(M.langkah[li + 1].tanya); return; }
+      if (li + 1 < M.langkah.length) { setLi(li + 1); setKetik(''); setTier(0); percik(); toast('Betul! ' + v + ' ' + L.satuan + '.'); katakan(M.langkah[li + 1].tanya); return; }
       return selesai();
     }
     const m = L.salah.find((x) => x.v === v);
@@ -67,7 +68,7 @@ export function Pesta() {
       lenc = cekLencana(S2);
     });
     setKarya(k); setTahap('hasil');
-    toast(pertama ? 'Misi selesai! +50 XP' + (lenc.includes('pesta') ? ' dan lencana Panitia Pesta' : '') : 'Misi selesai lagi! Hasilnya tersimpan di galeri.');
+    kembangApi(); toast(pertama ? 'Misi selesai! +50 XP' + (lenc.includes('pesta') ? ' dan lencana Panitia Pesta' : '') : 'Misi selesai lagi! Hasilnya tersimpan di galeri.');
   };
 
   const kembali = <Kembali ke={() => go('pulau', { pulau: 2 })} judul="Misi Pesta Kelas" kanan={tahap === 'hitung' && M ? <span className="muted" style={{ marginLeft: 'auto' }}>Langkah {li + 1} dari {M.langkah.length}</span> : undefined} />;

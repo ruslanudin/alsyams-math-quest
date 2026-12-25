@@ -127,7 +127,7 @@ function hitungUlang(q: Soal): number | string | null {
     case 'garisPtd': return 'x ' + v.tanda + ' ' + fmt(v.v);
     case 'bulatTerkecil': case 'bulatTerbesar': { const { f, t, c } = ptd(p.match(/memenuhi (.+) adalah/)![1]); const ok = Array.from({ length: 201 }, (_, i) => i - 100).filter((x) => cocokPtd(f(x), t, c)); return q.kind === 'bulatTerkecil' ? Math.min(...ok) : Math.max(...ok); }
     case 'ceritaPtd': { const [B, k, U] = angka(p); return Math.floor((U - B) / k); }
-    case 'ujiPtd': { const { f, t, c } = ptd(p.match(/penyelesaian (.+)\?/)![1]); const ok = q.choices.filter((x) => cocokPtd(f(Number(x.v)), t, c)); assert.equal(ok.length, 1); return ok[0].v; }
+    case 'ujiPtd': { const { f, t, c } = ptd(p.match(/memenuhi (.+)\?/)![1]); const ok = q.choices.filter((x) => cocokPtd(f(Number(x.v)), t, c)); assert.equal(ok.length, 1); return ok[0].v; }
     case 'faktorkan': case 'faktorkanX': {
       const soal = p.split(': ')[1], kf = (s: string) => s.match(/^(\d*)(x|a|y)?\(/);
       const vv = (soal.match(/[a-z]/) || ['x'])[0], koef = soal.split(/ [+−] /).map((t) => parseInt(t.replace('−', '')) || 1);

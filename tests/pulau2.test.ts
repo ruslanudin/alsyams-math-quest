@@ -401,8 +401,7 @@ test('aturan buka Pulau 2: gerbang, tes penempatan, misi, dan lencana', async ()
   assert.equal(S.gerbang?.[2]?.skor, 9);
   St.catatGerbang(S, 2, 5, false);
   assert.ok(St.gerbangLulus(S, 2), 'lulus tetap tercatat');
-  assert.equal(St.posisi(S).id, 'misi', 'Pulau 1: level utama dikuasai, misi Warung Mini belum');
-  S.misi.selesai = true;
+  assert.ok(!S.misi.selesai, 'misi Pulau 1 belum, tapi tidak menahan anak yang sudah lulus gerbang');
   assert.equal(St.posisi(S).id, 'b21');
   assert.ok(!St.misiTerbuka(S, 2));
   for (const id of St.SYARAT_MISI[2]) S.nodes[id] = { bintang: 2, tes: false, main: 1 };
