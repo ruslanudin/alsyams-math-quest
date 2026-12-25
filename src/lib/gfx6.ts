@@ -302,8 +302,8 @@ function juringWarna(v: V<'juringWarna'>): string {
 
 // ---------- misi Tangga Pemadam ----------
 function pemadam6(v: V<'pemadam6'>): string {
-  const W = 330, tanah = 268, k = Math.min(196 / (Math.max(v.hA, v.hB) + 3), 170 / v.d), gx = 238, X = gx - v.d * k, Y = (h: number) => tanah - h * k, atap = Y(Math.max(v.hA, v.hB) + 3), py = Y(v.bak);
-  let s = buka(W, 300, 'sketsa truk pemadam, tangga, dan gedung');
+  const W = 330, tinggi = Math.max(v.hA, v.hB) + 3, k = Math.min(196 / tinggi, 170 / v.d), tanah = 20 + tinggi * k, gx = 238, X = gx - v.d * k, Y = (h: number) => tanah - h * k, atap = Y(tinggi), py = Y(v.bak);
+  let s = buka(W, tanah + 32, 'sketsa truk pemadam, tangga, dan gedung');
   s += kotak(gx, atap, 78, tanah - atap, '#ffd9a0', '#8a5528', 2) + kotak(gx - 3, atap - 6, 84, 7, '#b86a30', '#8a5528', 1);
   const jend = (h: number, n: string, api: boolean) => { const y = Y(h); return kotak(gx + 5, y - 17, 20, 17, '#07303f', '#fff', 1.5, 2) + (api ? '<path d="M' + (gx + 15) + ' ' + r1(y - 28) + ' q9 9 4 16 q-5 4 -9 -1 q-3 -7 5 -15z" fill="#ff6b3d"/>' : '') + teks(gx + 32, y - 3, n + ': ' + Z(h) + ' m', { size: 11, anchor: 'start', fill: '#5a2f10' }) + garis(gx - 5, y, gx + 27, y, '#8a5528', 2.2); };
   s += jend(v.hA, 'A', true) + jend(v.hB, 'B', true) + garis(8, tanah, W - 8, tanah, 'var(--ink)', 2.5);

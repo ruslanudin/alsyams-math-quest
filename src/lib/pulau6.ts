@@ -1513,7 +1513,7 @@ export const NODES6: InfoNode[] = [
   { id: 'g66', zona: 'geo6', title: 'Jaring-jaring limas, kerucut, tabung', short: 'Jaring', gen: genG66,
     cp: 'CP fase D Geometri: membuat jaring-jaring prisma, tabung, limas, dan kerucut', cam: 'Cambridge 9Gg.05: surface area from nets; jaring-jaring kerucut mengikuti CP',
     rumah: 'Buka bungkus topi ulang tahun atau kaleng kertas menjadi jaring-jaring, lalu rakit lagi.' },
-  { id: 'g6t', zona: 'geo6', title: 'Gabungan transformasi', short: 'Gab. trans.', gen: genG6T, bonus: true,
+  { id: 'g6t', zona: 'geo6', title: 'Gabungan transformasi', short: 'Gabung', gen: genG6T, bonus: true,
     cp: 'Transformasi pada bidang Kartesius', cam: 'Cambridge 9Gp.03, 9Gp.04, dan 9Gp.05: combinations of transformations and congruence',
     rumah: 'Amati motif batik atau ubin. Transformasi apa yang membuat motifnya berulang?' },
   { id: 'g6l', zona: 'geo6', title: 'Sudut luar segi banyak', short: 'Luar 360°', gen: genG6L, bonus: true,
