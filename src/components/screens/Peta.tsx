@@ -40,6 +40,9 @@ export function Dunia() {
   );
 }
 
+/** Menggeser tab yang sedang dipilih ke dalam layar HP. */
+const tampakkan = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'instant' });
+
 export function Pulau() {
   const { S, ubah, go, toast, data } = useGame();
   const det = S.waktu[today()] || 0;
@@ -123,14 +126,14 @@ export function Pulau() {
       <div className="wrap lebar">
         {pulauIni.length > 1 ? (
           <div className="pulau-tab" role="group" aria-label="Pilih pulau">
-            {pulauIni.map((p) => <button key={p.no} aria-pressed={p.no === no} onClick={() => pilihPulau(p.no)}>{p.no}. {p.nama}</button>)}
+            {pulauIni.map((p) => <button key={p.no} ref={p.no === no ? tampakkan : undefined} aria-pressed={p.no === no} onClick={() => pilihPulau(p.no)}>{p.no}. {p.nama}</button>)}
           </div>
         ) : null}
         <div className="zones" role="tablist" aria-label={'Zona ' + P.nama}>
           {zs.map((z) => {
             const on = z.id === zona.id, selesai = zonaTerbuka(S, z) && zonaSelesai(S, z), tutup = !zonaTerbuka(S, z);
             return (
-              <button key={z.id} role="tab" aria-selected={on} className={'zone z-' + z.elemen + (on ? ' on' : tutup ? ' off' : '')} onClick={() => pilihZona(z.id)}>
+              <button key={z.id} ref={on ? tampakkan : undefined} role="tab" aria-selected={on} className={'zone z-' + z.elemen + (on ? ' on' : tutup ? ' off' : '')} onClick={() => pilihZona(z.id)}>
                 <Svg html={G.lencana(z.elemen, 34)} />
                 <span>{z.nama}<span className="zpct">{selesai ? 'Selesai' : tutup ? 'Terkunci' : persenZona(S, z) + '%'}</span></span>
               </button>

@@ -78,12 +78,13 @@ export function Landing({ onMulai, pemain }: { onMulai: () => void; pemain: stri
   const ajakan = pemain === null ? 'Mulai petualangan' : 'Lanjutkan petualangan';
   return (
     <div className="landing">
+      <main>
       <div className="hero2">
         <div className="langit" aria-hidden="true">
           <i className="sinar" />
-          <Svg className="aw a1" html={'<svg viewBox="-34 -20 66 32">' + A.awanSvg(0, 0) + '</svg>'} />
-          <Svg className="aw a2" html={'<svg viewBox="-34 -20 66 32">' + A.awanSvg(0, 0) + '</svg>'} />
-          <Svg className="aw a3" html={'<svg viewBox="-34 -20 66 32">' + A.awanSvg(0, 0) + '</svg>'} />
+          <Svg className="aw a1" html={'<svg viewBox="-40 -30 80 44">' + A.awanSvg(0, 0) + '</svg>'} />
+          <Svg className="aw a2" html={'<svg viewBox="-40 -30 80 44">' + A.awanSvg(0, 0) + '</svg>'} />
+          <Svg className="aw a3" html={'<svg viewBox="-40 -30 80 44">' + A.awanSvg(0, 0) + '</svg>'} />
           <svg className="burung" viewBox="0 0 120 40"><path d="M4 20 q8 -10 14 0 q6 -10 14 0 M60 10 q6 -8 11 0 q5 -8 11 0 M88 32 q5 -7 9 0 q4 -7 9 0" stroke="#07303f" strokeWidth="2.6" fill="none" strokeLinecap="round" /></svg>
           <Svg className="surya" html={A.syamsi(420)} />
           <Svg className="jauh j1" html={A.pulau(9)} />
@@ -102,23 +103,22 @@ export function Landing({ onMulai, pemain }: { onMulai: () => void; pemain: stri
           <nav aria-label="Bagian halaman"><a href="#rute">Rute</a><a href="#coba">Coba soal</a><a href="#misi">Misi</a><a href="#orangtua">Orang tua</a></nav>
         </header>
         <div className="kata">
-          <h1>Ayo berlayar ke pulau-pulau matematika</h1>
-          <p>Dari berhitung di kelas 1 sampai kalkulus di SMA. Lima pulau untuk kelas 1–8 sudah bisa dijelajahi sekarang.</p>
+          <h1>Belajar matematika <span>sambil berlayar</span></h1>
+          <p>{pemain ? 'Selamat datang lagi, ' + pemain + '! ' : ''}Dari berhitung di kelas 1 sampai kalkulus di SMA. Kelas 1–8 sudah bisa dimainkan, tanpa akun.</p>
           <div className="aksi">
             <button className="btn besar" onClick={onMulai}>{ajakan} <Svg html={A.icon('next', 22)} /></button>
             <a className="btn alt besar" href="#coba">Coba satu soal</a>
           </div>
-          <p className="kecil-hero">{pemain ? 'Selamat datang lagi, ' + pemain + '!' : 'Langsung main, tanpa membuat akun.'}</p>
         </div>
       </div>
 
-      <main>
         <section id="rute" className="pita samudra">
           <div className="isi">
             <div className="jdl"><h2>Satu rute, dari kelas 1 sampai SMA</h2>
               <p>Tes singkat di awal menentukan pulau pertamamu. Kuasai lima zonanya, lewati gerbang, lalu berlayar ke pulau berikutnya. Sekarang ada {A.JUMLAH_LEVEL} level di {A.JUMLAH_JADI} pulau.</p></div>
             <PetaPulau rincian status={(no) => (no <= A.JUMLAH_JADI ? 'buka' : 'segera')} />
           </div>
+          <Svg className="ob tepi" html={A.ombak()} />
         </section>
 
         <section id="coba" className="pita pasir">
@@ -158,7 +158,7 @@ export function Landing({ onMulai, pemain }: { onMulai: () => void; pemain: stri
             <figure className="lapor">
               <div className="card">
                 <h3>Laporan Dina</h3>
-                {[['Bilangan', 84, '#2f9e57'], ['Aljabar', 67, '#7b52c9'], ['Pengukuran', 40, '#f08a00'], ['Geometri', 75, '#0b7d99'], ['Data dan Peluang', 50, '#d13d7f']].map(([z, p, w]) => (
+                {[['Bilangan', 83, '#2f9e57'], ['Aljabar', 67, '#7b52c9'], ['Pengukuran', 40, '#f08a00'], ['Geometri', 75, '#0b7d99'], ['Data dan Peluang', 50, '#d13d7f']].map(([z, p, w]) => (
                   <div key={z as string} className="brs"><span>{z}</span><b>{p}%</b><i><i style={{ width: p + '%', background: w as string }} /></i></div>
                 ))}
                 <div className="saran"><Svg html={A.syamsi(48)} /><p><b>Masih sulit: Luas dengan petak.</b> Di rumah, coba hitung ubin lantai kamar bersama-sama.</p></div>
@@ -170,10 +170,10 @@ export function Landing({ onMulai, pemain }: { onMulai: () => void; pemain: stri
 
         <section className="pita tutup">
           <div className="isi">
-            <Svg className="s" html={A.syamsi(150, 'riang')} />
             <h2>Kapalnya sudah siap</h2>
             <button className="btn besar" onClick={onMulai}>{ajakan} <Svg html={A.icon('next', 22)} /></button>
           </div>
+          <Svg className="pulang" html={A.pinisi()} />
           <Svg className="ob" html={A.ombak()} />
         </section>
       </main>

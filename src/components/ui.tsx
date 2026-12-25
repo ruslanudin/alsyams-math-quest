@@ -89,10 +89,10 @@ export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis 
   return (
     <div className="card q">
       <div className="qtext">
-        <p className={EQ.test(q.prompt) ? (q.prompt.length > 16 ? 'eq panjang' : 'eq') : ''}>
+        <button className="say" onClick={() => bacakan(q.say || q.prompt, true)} aria-label="Bacakan soal"><Svg html={G.icon('speak')} /></button>
+        <p className={EQ.test(q.prompt) ? (q.prompt.length > 16 ? 'eq panjang' : 'eq') : q.prompt.length > 90 ? 'cerita' : ''}>
           {parts.map((p, i) => (<span key={i}>{p}{i < parts.length - 1 ? <span style={{ color: 'var(--sea)' }}>…</span> : null}</span>))}
         </p>
-        <button className="say" onClick={() => bacakan(q.say || q.prompt, true)} aria-label="Bacakan soal"><Svg html={G.icon('speak')} /></button>
       </div>
       {q.visual ? <div className="vis"><Svg html={G.visual(q.visual)} /></div> : null}
       {hintVis && q.hintVisual ? <div className="vis hintvis"><Svg html={G.visual(q.hintVisual)} /></div> : null}

@@ -118,9 +118,10 @@ export function LevelAkhir() {
         <Svg html={G.syamsi(150, b >= 2 ? 'riang' : 'senyum')} />
         <h2>{E.NODE[node].title}</h2>
         <div className="big-stars"><Bintang n={b} size={64} /></div>
-        <p style={{ fontSize: 20, fontWeight: 800 }}>{String(data.benar)} dari {SOAL_PER_LEVEL} benar di percobaan pertama · +{String(data.xp)} XP</p>
+        <p style={{ fontSize: 20, fontWeight: 800 }}>{String(data.benar)} dari {SOAL_PER_LEVEL} benar di percobaan pertama</p>
+        <p className="chip"><Svg html={G.koin(18)} />+{String(data.xp)} XP</p>
         <p>{pesan}</p>
-        {data.buka ? <p className="chip" style={{ background: 'var(--leaf)', color: '#fff' }}>Tempat baru terbuka di peta!</p> : null}
+        {data.buka ? <p className="chip" style={{ background: 'var(--ok)', color: 'light-dark(#fff,#04202b)' }}>Tempat baru terbuka di peta!</p> : null}
         {lenc.map((k) => (
           <div key={k} className="badge"><Svg html={G.lencana(k, 48)} /><div>Lencana baru:<br />{LENCANA[k].nama}</div></div>
         ))}

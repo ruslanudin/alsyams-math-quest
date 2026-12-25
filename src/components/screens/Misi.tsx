@@ -4,6 +4,7 @@ import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { Calon, Harga, Hari, Visual } from '@/lib/engine.ts';
 import { cekLencana, today, type Karya } from '@/lib/store.ts';
+import { posterMisi } from '@/lib/seni.ts';
 import { Kaki, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
 
@@ -125,7 +126,7 @@ export function Misi() {
       <TopBar />
       <div className="wrap">{kembali}
         <div className="card center" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <Svg html={G.warung(240)} />
+          <div className="babak m1"><Svg html={posterMisi(0)} /></div>
           <h2>Buka warung di desa pulau!</h2>
           <p>Kamu jadi pemilik warung. Uangnya koin bintang. Tugasmu: menyusun menu, melayani 3 pembeli, menghitung kembalian, dan mencatat penjualan.</p>
           <p className="muted small">Hasil akhirnya: menu bergambar dan 3 struk belanja.</p>

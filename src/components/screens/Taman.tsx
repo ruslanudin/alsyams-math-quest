@@ -4,6 +4,7 @@ import * as G from '@/lib/gfx.ts';
 import * as P from '@/lib/pulau3.ts';
 import { fmtN } from '@/lib/pulau2.ts';
 import { cekLencana, today, type KaryaTaman } from '@/lib/store.ts';
+import { posterMisi } from '@/lib/seni.ts';
 import { Kaki, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
 
@@ -78,7 +79,7 @@ export function Taman() {
       <TopBar />
       <div className="wrap">{kembali}
         <div className="card center" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <Svg html={G.lencana('taman', 110)} />
+          <div className="babak m3"><Svg html={posterMisi(2)} /></div>
           <h2>Rancang taman sekolah!</h2>
           <p>Sekolah punya lahan kosong berbentuk L. Kamu jadi arsiteknya: buat petak bunga di denah berpetak, lalu hitung panjang pagar, luas rumput, banyak bibit, dan biayanya dengan dana dari sekolah.</p>
           <p className="muted small">Hasil akhirnya: denah taman dan rincian biaya. Di denah, 1 petak = 1 meter.</p>

@@ -51,7 +51,7 @@ function susun5(a: number, b: number, op: string): string {
 }
 const WARNA_UANG: Record<number, string> = { 100000: '#e04e2b', 50000: '#1ca3cc', 20000: '#35a457', 10000: '#8a5cd6', 5000: '#b8742f', 2000: '#6c8790', 1000: '#2f9e8f' };
 function lembar(uang: number[], judul?: string): string {
-  const per = 3, bw = 94, bh = 46, gap = 8, rows = Math.ceil(uang.length / per), top = judul ? 22 : 6, W = per * (bw + gap) + 6, H = top + rows * (bh + gap) + 4;
+  const per = 3, bw = 94, bh = 46, gap = 8, rows = Math.ceil(uang.length / per), top = judul ? 22 : 6, W = (judul ? per : Math.min(per, uang.length)) * (bw + gap) + 6, H = top + rows * (bh + gap) + 4;
   let s = buka(W, H, 'uang: ' + uang.map((u) => 'Rp' + fmtN(u)).join(', '));
   if (judul) s += teks(W / 2, 15, judul, { size: 12, w: 800, fill: 'var(--muted)' });
   uang.forEach((u, i) => {

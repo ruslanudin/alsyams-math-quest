@@ -7,7 +7,7 @@ const LABEL: Record<StatusPulau, string> = { kini: 'Kamu di sini', buka: 'Terbuk
 
 // Letak pulau: peta HP berkelok ke bawah, peta laptop tiga lajur seperti rute berlayar bolak-balik.
 const HP = { w: 360, h: 1290, x: (i: number) => (i % 2 ? 262 : 98), y: (i: number) => 74 + i * 137 };
-const LP = { w: 1120, h: 960, x: (i: number) => { const b = Math.floor(i / 3), k = i % 3; return 186 + (b % 2 ? 2 - k : k) * 374; }, y: (i: number) => 128 + Math.floor(i / 3) * 316 + (i % 3 === 1 ? 26 : 0) };
+const LP = { w: 1120, h: 1060, x: (i: number) => { const b = Math.floor(i / 3), k = i % 3; return 186 + (b % 2 ? 2 - k : k) * 374; }, y: (i: number) => 132 + Math.floor(i / 3) * 360 + (i % 3 === 1 ? 26 : 0) };
 const no9 = A.PULAU.map((_, i) => i);
 const ruteHp = no9.slice(1).reduce((s, i) => {
   const x0 = HP.x(i - 1), y0 = HP.y(i - 1) + 14, x = HP.x(i), y = HP.y(i) + 14;

@@ -31,14 +31,15 @@ export function Kenalan() {
   const kur: [Mode, string, string][] = [['nasional', 'Nasional', 'Kurikulum Merdeka'], ['cambridge', 'Cambridge', 'Stage 1–8'], ['gabungan', 'Gabungan', 'Keduanya']];
   return (
     <Bingkai langkah={1}>
+      <h1 className="sr">Kenalan dengan Syamsi</h1>
       <Sapa>Halo, aku Syamsi! Aku akan menemanimu berlayar. Kenalan dulu, yuk.</Sapa>
       <div className="card form">
         <div className="bagian">
-          <label htmlFor="nama"><h3>Nama panggilanmu</h3></label>
+          <label htmlFor="nama"><h2 className="h3">Nama panggilanmu</h2></label>
           <input id="nama" className="field" maxLength={20} autoComplete="off" placeholder="Misalnya Dina" value={nama} onChange={(e) => setNama(e.target.value)} />
         </div>
         <div className="bagian">
-          <h3>Kelas berapa?</h3>
+          <h2 className="h3">Kelas berapa?</h2>
           <div className="kelas">
             {jenjang.map(({ j, k }) => (
               <div key={j} className={'jenjang ' + j} role="group" aria-label={'Jenjang ' + j}><span>{j}</span>
@@ -49,7 +50,7 @@ export function Kenalan() {
           <p className="muted small" aria-live="polite">{kelas ? 'Pulau untuk kelasmu: ' + E.PULAU_ISI[E.pulauKelas(kelas) - 1].nama + '. Tes singkat nanti bisa menggeser titik mulaimu.' : 'Pulau untuk kelas 9 sampai SMA segera hadir.'}</p>
         </div>
         <div className="bagian">
-          <h3>Kurikulum</h3>
+          <h2 className="h3">Kurikulum</h2>
           <div className="opts tiga">
             {kur.map(([v, t, d]) => <button key={v} className="opt" aria-pressed={mode === v} onClick={() => setMode(v)}>{t}<small>{d}</small></button>)}
           </div>
@@ -81,6 +82,7 @@ export function Minat() {
   };
   return (
     <Bingkai langkah={2}>
+      <h1 className="sr">Pilih kesukaanmu</h1>
       <Sapa>Salam kenal{data.nama ? ', ' + String(data.nama) : ''}! Kamu paling suka yang mana?</Sapa>
       <div className="minat">
         {MINAT.map((m, i) => (
