@@ -1,21 +1,27 @@
 import type { Metadata, Viewport } from 'next';
-import { Baloo_2, Nunito } from 'next/font/google';
+import { Gabarito, Plus_Jakarta_Sans } from 'next/font/google';
+import { SKRIP_AWAL } from '@/lib/kunci.ts';
 import './globals.css';
 
-const baloo = Baloo_2({ subsets: ['latin'], weight: ['700', '800'], variable: '--font-baloo' });
-const nunito = Nunito({ subsets: ['latin'], weight: ['400', '600', '700', '800'], variable: '--font-nunito' });
+const judul = Gabarito({ subsets: ['latin'], variable: '--font-judul', display: 'swap' });
+const isi = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-isi', display: 'swap' });
 
+const deskripsi = 'Petualangan belajar matematika dari pulau ke pulau. Lima pulau untuk kelas 1 sampai 8 sudah bisa dimainkan, disusun dengan acuan Kurikulum Merdeka dan Cambridge.';
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'http://localhost:3000'),
   title: 'Alsyams Math Quest',
-  description: 'Petualangan belajar matematika dari Pulau Hitung sampai Puncak Kalkulus, untuk SD, SMP, dan SMA. Kurikulum Merdeka dan Cambridge.',
+  description: deskripsi,
   applicationName: 'Alsyams Math Quest',
   authors: [{ name: 'alsyamsDev Production' }],
+  openGraph: { title: 'Alsyams Math Quest', description: deskripsi, type: 'website', locale: 'id_ID', siteName: 'Alsyams Math Quest', images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Syamsi si matahari dan perahu pinisi berlayar ke pulau-pulau matematika' }] },
+  twitter: { card: 'summary_large_image' },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#1ca3cc' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#2bbccd' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={baloo.variable + ' ' + nunito.variable}>
+    <html lang="id" className={judul.variable + ' ' + isi.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: SKRIP_AWAL }} /></head>
       <body>{children}</body>
     </html>
   );

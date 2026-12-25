@@ -5,6 +5,7 @@ import { ukuranPetaHarta } from '@/lib/gfx4.ts';
 import * as P from '@/lib/pulau4.ts';
 import { fmtN, type Titik } from '@/lib/pulau2.ts';
 import { cekLencana, today, type KaryaHarta } from '@/lib/store.ts';
+import { posterMisi } from '@/lib/seni.ts';
 import { Kaki, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
 
@@ -82,7 +83,7 @@ export function Harta() {
       <TopBar />
       <div className="wrap">{kembali}
         <div className="card center" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <Svg html={G.lencana('harta', 110)} />
+          <div className="babak m4"><Svg html={posterMisi(3)} /></div>
           <h2>Cari harta karun!</h2>
           <p>Kamu menemukan botol berisi pesan dan peta pulau bergaris koordinat. Temukan titik harta di peta, lalu buat rencana perjalanan: arah setiap bagian rute, jarak sebenarnya menurut skala peta, dan lama berjalan kaki.</p>
           <p className="muted small">Hasil akhirnya: peta berskala dengan rute, arah, dan jarak sebenarnya. Di peta, 1 petak = 1 cm.</p>

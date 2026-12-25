@@ -1,9 +1,9 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { TARGET_DETIK, baru, capaiTarget, muat, simpan, today, type State } from '@/lib/store.ts';
+import { TARGET_DETIK, capaiTarget, muat, simpan, today, type State } from '@/lib/store.ts';
 import { ucap } from '@/lib/suara.ts';
 import { GameCtx, type Layar } from './ui.tsx';
-import { Kenalan, Minat, Sambut, TesHasil, TesIntro, TesPenempatan } from './screens/Awal.tsx';
+import { Kenalan, Minat, TesHasil, TesIntro, TesPenempatan } from './screens/Awal.tsx';
 import { Dunia, Pulau } from './screens/Peta.tsx';
 import { Level, LevelAkhir } from './screens/Level.tsx';
 import { Misi } from './screens/Misi.tsx';
@@ -14,29 +14,23 @@ import { Taman } from './screens/Taman.tsx';
 import { Harta } from './screens/Harta.tsx';
 import { Paket } from './screens/Paket.tsx';
 
-const LAYAR: Record<Layar, () => React.ReactNode> = {
-  sambut: Sambut, kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
+const LAYAR: Record<Exclude<Layar, 'sambut'>, () => React.ReactNode> = {
+  kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
   dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu, gerbang: Gerbang, pesta: Pesta, taman: Taman, harta: Harta, paket: Paket,
 };
 const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket'];
 
-export default function Game() {
-  const [S, setS] = useState<State>(baru);
+export interface PropsGame { /** Kembali ke halaman awal. */ keluar: () => void }
+
+export default function Game({ keluar }: PropsGame) {
+  // Komponen ini hanya dimuat di browser (lihat App.tsx), jadi kemajuan bisa langsung dibaca dari localStorage.
+  const [S, setS] = useState<State>(muat);
   const ref = useRef<State>(S);
-  const [siap, setSiap] = useState(false);
-  const [nav, setNav] = useState<{ layar: Layar; data: Record<string, unknown>; k: number }>({ layar: 'sambut', data: {}, k: 0 });
+  const [nav, setNav] = useState<{ layar: Exclude<Layar, 'sambut'>; data: Record<string, unknown>; k: number }>(() => ({ layar: S.profil ? (S.tes ? 'dunia' : 'tesIntro') : 'kenalan', data: {}, k: 0 }));
   const navRef = useRef(nav);
   navRef.current = nav;
   const [pesan, setPesan] = useState<string | null>(null);
   const lastInput = useRef(Date.now());
-
-  // Kemajuan dimuat setelah halaman tampil, karena localStorage hanya ada di browser.
-  useEffect(() => {
-    const awal = muat();
-    ref.current = awal; setS(awal);
-    setNav({ layar: awal.profil ? (awal.tes ? 'dunia' : 'tesIntro') : 'sambut', data: {}, k: 1 });
-    setSiap(true);
-  }, []);
 
   /** Ubah keadaan secara langsung (sinkron), simpan, lalu tampilkan ulang. */
   const ubah = useCallback((fn: (S: State) => void) => {
@@ -47,9 +41,10 @@ export default function Game() {
     setS(next);
   }, []);
   const go = useCallback((layar: Layar, data: Record<string, unknown> = {}) => {
+    if (layar === 'sambut') { keluar(); return; }
     setNav((n) => ({ layar, data, k: n.k + 1 }));
     try { window.scrollTo(0, 0); } catch { /* abaikan */ }
-  }, []);
+  }, [keluar]);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const toast = useCallback((m: string) => {
     setPesan(m);
@@ -78,11 +73,10 @@ export default function Game() {
     return () => { clearInterval(id); document.removeEventListener('pointerdown', tandai); document.removeEventListener('keydown', tandai); };
   }, [ubah, toast]);
 
-  if (!siap) return <main id="app"><p style={{ padding: 24 }}>Memuat Alsyams Math Quest…</p></main>;
   const Layar = LAYAR[nav.layar];
   return (
     <GameCtx.Provider value={{ S, ubah, go, data: nav.data, toast, bacakan }}>
-      <main id="app" key={nav.k}><Layar /></main>
+      <main id="app" className={'ly-' + nav.layar} key={nav.k}><Layar /></main>
       {pesan ? <div className="toast" role="status">{pesan}</div> : null}
     </GameCtx.Provider>
   );

@@ -4,6 +4,7 @@ import * as G from '@/lib/gfx.ts';
 import * as P from '@/lib/pulau5.ts';
 import { fmtN } from '@/lib/pulau2.ts';
 import { cekLencana, today, type KaryaPaket } from '@/lib/store.ts';
+import { posterMisi } from '@/lib/seni.ts';
 import { Kaki, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
 
@@ -80,7 +81,7 @@ export function Paket() {
       <TopBar />
       <div className="wrap">{kembali}
         <div className="card center" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <Svg html={G.lencana('paket', 110)} />
+          <div className="babak m5"><Svg html={posterMisi(4)} /></div>
           <h2>Pilih paket internet termurah!</h2>
           <p>Keluargamu ingin berlangganan internet. Ada dua paket: Paket A dengan biaya tetap ditambah biaya per GB, dan Paket B yang hanya membayar per GB. Isi tabel, susun rumusnya, baca grafiknya, lalu beri saran paket mana yang paling hemat.</p>
           <p className="muted small">Hasil akhirnya: grafik perbandingan dua paket dan surat rekomendasi satu paragraf untuk keluargamu.</p>

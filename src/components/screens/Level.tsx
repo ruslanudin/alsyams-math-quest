@@ -83,11 +83,11 @@ export function Level() {
 
   return (
     <>
-      <div className="wrap" style={{ paddingBottom: 8 }}>
+      <div className="wrap main">
         <div className="lvtop">
-          <button className="ibtn" style={{ background: 'var(--card)' }} onClick={() => go('pulau', { zona: N.zona })} aria-label="Kembali ke pulau"><Svg html={G.icon('back')} /></button>
-          <h3>{N.title}</h3>
-          <div className="dots" aria-label={'Soal ' + (i + 1) + ' dari ' + SOAL_PER_LEVEL}>
+          <button className="ibtn" onClick={() => go('pulau', { zona: N.zona })} aria-label="Kembali ke pulau"><Svg html={G.icon('back')} /></button>
+          <h1>{N.title}</h1>
+          <div className="dots" role="img" aria-label={'Soal ' + (i + 1) + ' dari ' + SOAL_PER_LEVEL}>
             {Array.from({ length: SOAL_PER_LEVEL }, (_, k) => {
               const h = hasil[k];
               return <i key={k} className={h ? (h.pertamaBenar && h.petunjuk < 3 ? 'ok' : 'help') : k === i ? 'cur' : ''} />;
@@ -96,7 +96,7 @@ export function Level() {
         </div>
         <KartuSoal key={i} q={q} salah={salah} benar={benar} kunci={cur.selesai} hintVis={tier >= 3} onJawab={jawab} />
       </div>
-      <Mentor pesan={pesan} mood={cur.selesai ? 'wow' : undefined} label={tier && !cur.selesai ? TINGKAT[tier - 1] : undefined}>
+      <Mentor pesan={pesan} mood={cur.selesai ? 'riang' : undefined} label={tier && !cur.selesai ? TINGKAT[tier - 1] : undefined}>
         {cur.selesai
           ? <button className="btn" onClick={lanjut} autoFocus>{i + 1 >= SOAL_PER_LEVEL ? 'Lihat hasil' : 'Soal berikutnya'}</button>
           : tier < 5 ? <button className="btn alt" onClick={petunjuk}>Petunjuk {tier + 1} dari 5</button> : <button className="btn alt" disabled>Petunjuk habis</button>}
@@ -113,13 +113,15 @@ export function LevelAkhir() {
       : 'Kamu sudah menyelesaikan level ini. Butuh 4 dari 5 soal benar di percobaan pertama untuk membuka level berikutnya. Ayo coba lagi!';
   return (
     <>
-      <div className="wrap center" style={{ justifyContent: 'center' }}>
-        <Svg html={G.syamsi(100, 'wow')} />
+      <div className="wrap center rayakan" data-b={b}>
+        <span className="konfeti" aria-hidden="true">{Array.from({ length: 16 }, (_, k) => <i key={k} />)}</span>
+        <Svg html={G.syamsi(150, b >= 2 ? 'riang' : 'senyum')} />
         <h2>{E.NODE[node].title}</h2>
         <div className="big-stars"><Bintang n={b} size={64} /></div>
-        <p style={{ fontSize: 20, fontWeight: 800 }}>{String(data.benar)} dari {SOAL_PER_LEVEL} benar di percobaan pertama · +{String(data.xp)} XP</p>
+        <p style={{ fontSize: 20, fontWeight: 800 }}>{String(data.benar)} dari {SOAL_PER_LEVEL} benar di percobaan pertama</p>
+        <p className="chip"><Svg html={G.koin(18)} />+{String(data.xp)} XP</p>
         <p>{pesan}</p>
-        {data.buka ? <p className="chip" style={{ background: 'var(--leaf)', color: '#fff' }}>Tempat baru terbuka di peta!</p> : null}
+        {data.buka ? <p className="chip" style={{ background: 'var(--ok)', color: 'light-dark(#fff,#04202b)' }}>Tempat baru terbuka di peta!</p> : null}
         {lenc.map((k) => (
           <div key={k} className="badge"><Svg html={G.lencana(k, 48)} /><div>Lencana baru:<br />{LENCANA[k].nama}</div></div>
         ))}

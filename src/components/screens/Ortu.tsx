@@ -3,6 +3,7 @@ import { useState } from 'react';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { HARI, TARGET_DETIK, addDays, baru, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, pulauTerbuka, rangkaian, today, type Mode } from '@/lib/store.ts';
+import { pulau } from '@/lib/seni.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { labelMinat } from './Awal.tsx';
 import { HasilMisi, SalinStruk } from './Misi.tsx';
@@ -50,15 +51,23 @@ export function Ortu() {
     const t = zs.reduce((x, z) => x + z.main.length, 0), k = zs.reduce((x, z) => x + z.main.filter((id) => kuasai(S, id)).length, 0);
     return Math.round((k / t) * 100);
   };
+  const utama = E.ZONA.flatMap((z) => z.main), semuaLevel = utama.length, dikuasai = utama.filter((id) => kuasai(S, id)).length;
+  const bintang = Object.values(S.nodes).reduce((x, n) => x + (n?.bintang ?? 0), 0);
   const gerbang = E.PULAU_ISI.slice(1).map((p) => ({ no: p.no, g: S.gerbang?.[p.no] }));
   return (
     <>
       <TopBar />
       <div className="wrap">
-        <h2>Laporan {S.profil.nama || 'anak'}</h2>
+        <h1>Laporan {S.profil.nama || 'anak'}</h1>
+        <dl className="angka">
+          <div><dt>Level utama dikuasai</dt><dd>{dikuasai}<small> dari {semuaLevel}</small></dd></div>
+          <div><dt>Belajar 7 hari terakhir</dt><dd>{Math.round(minggu / 60)}<small> menit</small></dd></div>
+          <div><dt>Rangkaian</dt><dd>{rangkaian(S)}<small> hari</small></dd></div>
+          <div><dt>Bintang</dt><dd>{bintang}</dd></div>
+        </dl>
         <div className="grid2">
-          <div className="card"><p className="muted small">Posisi di peta</p><p className="num" style={{ fontSize: 26 }}>{pulauIni.nama} · {pos.nama}</p></div>
-          <div className="card"><p className="muted small">Level utama dikuasai</p>
+          <div className="card posisi"><Svg html={pulau(pulauIni.no)} /><div><p className="muted small">Posisi di peta</p><p className="num">{pos.nama.startsWith(pulauIni.nama + ' · ') ? <>{pulauIni.nama}<small>{pos.nama.slice(pulauIni.nama.length + 3)}</small></> : <>{pulauIni.nama}<small>{pos.nama}</small></>}</p></div></div>
+          <div className="card"><h2 className="h3">Kemajuan per pulau</h2>
             {E.PULAU_ISI.map((p) => (
               <div key={p.no} style={{ marginTop: 6 }}>
                 <span className="small" style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}><span>{p.nama}</span><span>{persenPulau(p.no)}%</span></span>
@@ -68,14 +77,14 @@ export function Ortu() {
             {gerbang.map(({ no, g }) => <p key={no} className="small muted" style={{ marginTop: 6 }}>Gerbang Pulau {no}: {g ? (g.lulus ? 'lulus' : 'belum lulus') + ', skor terbaik ' + g.skor + '/' + E.GERBANG_SOAL : 'belum dicoba'}</p>)}</div>
         </div>
         <div className="card">
-          <h3>Kemajuan per zona</h3>
-          <div className="list" style={{ marginTop: 10 }}>
-            {E.ZONA.filter((z) => pulauTerbuka(S, z.pulau)).map((z) => {
+          <h2 className="h3">Kemajuan per zona</h2>
+          <div className="list zonas" style={{ marginTop: 10 }}>
+            {E.ZONA.filter((z) => pulauTerbuka(S, z.pulau)).sort((x, y) => y.pulau - x.pulau).map((z) => {
               const id = posisiZona(S, z);
               return (
                 <div key={z.id} style={{ flexDirection: 'column', alignItems: 'stretch', gap: 4 }}>
                   <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>{z.nama}{z.pulau > 1 ? ' · Pulau ' + z.pulau : ''}</span><span>{persenZona(S, z)}%</span></span>
-                  <div className="bar" style={{ height: 10 }}><i style={{ width: persenZona(S, z) + '%', background: 'var(--leaf)' }} /></div>
+                  <div className="bar" style={{ height: 10, flex: 'none' }}><i style={{ width: persenZona(S, z) + '%', background: 'var(--leaf)' }} /></div>
                   <span className="small muted" style={{ fontWeight: 600 }}>{id ? 'Sekarang: ' + E.NODE[id].title : 'Selesai'}</span>
                 </div>
               );
@@ -83,7 +92,7 @@ export function Ortu() {
           </div>
         </div>
         <div className="card">
-          <h3>Waktu belajar 7 hari terakhir</h3>
+          <h2 className="h3">Waktu belajar 7 hari terakhir</h2>
           <p className="muted small">{Math.round(minggu / 60)} menit minggu ini · target 10 menit per hari · rangkaian {rangkaian(S)} hari · pelindung {pelindungAda(S) ? 'tersedia' : 'terpakai'}</p>
           <div className="days" style={{ marginTop: 10 }}>
             {days.map((d) => {
@@ -93,7 +102,7 @@ export function Ortu() {
           </div>
         </div>
         <div className="card">
-          <h3>Keterampilan yang sedang sulit</h3>
+          <h2 className="h3">Keterampilan yang sedang sulit</h2>
           {sulit.length ? sulit.map((x) => (
             <div key={x.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
               <b>{E.NODE[x.id].title}</b> · {Math.round(x.acc * 100)}% benar di percobaan pertama ({x.s.soal} soal)
@@ -102,7 +111,7 @@ export function Ortu() {
           )) : <p className="muted">Belum ada. Bagian ini terisi setelah anak mengerjakan minimal 3 soal di satu level dan benarnya di bawah 80 persen.</p>}
         </div>
         <div className="card">
-          <h3>Galeri hasil misi</h3>
+          <h2 className="h3">Galeri hasil misi</h2>
           {S.galeri.length ? <><HasilMisi k={S.galeri[0]} /><div className="row" style={{ marginTop: 10 }}><SalinStruk k={S.galeri[0]} /></div></>
             : <p className="muted">Menu dan struk Warung Mini muncul di sini setelah misi Pulau 1 selesai.</p>}
           <div style={{ marginTop: 14 }}>
@@ -123,8 +132,8 @@ export function Ortu() {
           </div>
         </div>
         <div className="card">
-          <h3>Peta kurikulum</h3>
-          <div className="scroll">
+          <h2 className="h3">Peta kurikulum</h2>
+          <details className="lipat"><summary>Lihat {E.ZONA.reduce((x, z) => x + z.seq.length, 0)} level beserta capaiannya</summary><div className="scroll">
             <table className="stack">
               <thead><tr><th>Level</th><th>Kurikulum Merdeka</th><th>Cambridge</th></tr></thead>
               <tbody>{E.ZONA.map((z) => [
@@ -132,11 +141,11 @@ export function Ortu() {
                 ...z.seq.map((id) => { const n = E.NODE[id]; return <tr key={n.id}><td data-l="Level">{n.title}{n.bonus ? ' (bonus)' : ''}</td><td data-l="Kurikulum Merdeka">{n.cp}</td><td data-l="Cambridge">{n.cam}</td></tr>; }),
               ])}</tbody>
             </table>
-          </div>
+          </div></details>
           <p className="small muted" style={{ marginTop: 8 }}>Minat anak: {labelMinat(S.profil.minat)}. Mode: {S.profil.mode}.</p>
         </div>
         <div className="card">
-          <h3>Pengaturan</h3>
+          <h2 className="h3">Pengaturan</h2>
           <label htmlFor="setMode" className="switch"><span>Mode kurikulum</span>
             <select id="setMode" className="field" style={{ width: 'auto', minHeight: 44 }} value={S.profil.mode}
               onChange={(e) => ubah((S2) => { if (S2.profil) S2.profil.mode = e.target.value as Mode; cekLencana(S2); })}>
@@ -151,7 +160,7 @@ export function Ortu() {
             <div className="row" style={{ marginTop: 10 }}>
               <span style={{ fontWeight: 800, color: 'var(--coral)' }}>Hapus semua kemajuan di perangkat ini?</span>
               <button className="btn alt" onClick={() => setHapus(false)}>Batal</button>
-              <button className="btn" style={{ background: 'var(--coral)', color: '#fff', boxShadow: 'none' }} onClick={() => { ubah((S2) => { Object.assign(S2, baru()); }); go('sambut'); }}>Ya, hapus</button>
+              <button className="btn" onClick={() => { ubah((S2) => { Object.assign(S2, baru()); }); go('sambut'); }}>Ya, hapus</button>
             </div>
           ) : <button className="link" style={{ paddingLeft: 0 }} onClick={() => setHapus(true)}>Hapus kemajuan dan mulai dari awal</button>}
           <p className="small muted" style={{ marginTop: 6 }}>Kemajuan tersimpan di browser perangkat ini saja.</p>

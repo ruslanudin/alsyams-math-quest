@@ -3,6 +3,7 @@ import { useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as P from '@/lib/pulau2.ts';
 import { cekLencana, today, type KaryaPesta } from '@/lib/store.ts';
+import { posterMisi } from '@/lib/seni.ts';
 import { Kaki, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
 
@@ -87,7 +88,7 @@ export function Pesta() {
       <TopBar />
       <div className="wrap">{kembali}
         <div className="card center" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <Svg html={G.lencana('pesta', 110)} />
+          <div className="babak m2"><Svg html={posterMisi(1)} /></div>
           <h2>Pesta kelas untuk 24 anak!</h2>
           <p>Kelas 3 akan mengadakan pesta akhir semester, dan kamu jadi panitianya. Tugasmu: membuat diagram batang camilan favorit, lalu menyusun daftar belanja camilan, jus, dan pita hias dengan uang kas kelas.</p>
           <p className="muted small">Hasil akhirnya: diagram batang camilan favorit dan daftar belanja untuk 24 anak. Uangnya koin bintang.</p>
