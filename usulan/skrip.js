@@ -1,6 +1,8 @@
 {
 const $ = (i) => document.getElementById(i), h = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// Pecahan bersusun. Ditulis {a/b} di teks.
+const pc = (t) => t.replace(/\{(\d+)\/(\d+)\}/g, '<span class="pc" role="img" aria-label="$1 per $2"><i>$1</i><i>$2</i></span>');
 // ---------- Pulau, gambar, dan warna dunianya ----------
 const PULAU = [
   { g: 'warung', n: 'Pulau Hitung', k: 'Kelas 1–2', w: '#bdebf0', t: 'Bilangan sampai 100, tambah, kurang, dan pola' },
@@ -19,7 +21,7 @@ const SOAL = {
   2: { p: 0, q: 'Sempoa di kanan punya 3 baris. Setiap baris berisi 5 manik. Berapa manik semuanya?', a: [['8', 'Itu 3 + 5. Coba lompat lima sebanyak tiga kali.'], ['10', 'Baru dua baris. Masih ada satu baris lagi.'], ['15']], y: 'Lompat lima tiga kali: 5, 10, 15.', alt: 'Pulau dengan warung dan sempoa tiga baris, setiap baris lima manik' },
   3: { p: 1, q: 'Ada 6 pulau kecil. Setiap pulau punya 2 pohon. Berapa pohon semuanya?', a: [['8', 'Itu 6 + 2. Di sini ada 6 kelompok yang isinya 2.'], ['12'], ['10', 'Kurang satu pulau. Coba hitung lagi kelompoknya.']], y: '6 kelompok isi 2, jadi 6 × 2 = 12.', alt: 'Enam pulau kecil yang tersambung jembatan, masing-masing dengan dua pohon' },
   4: { p: 1, q: 'Semua pohon di gambar ada 12. Empat regu merawatnya sama banyak. Berapa pohon untuk setiap regu?', a: [['3'], ['8', 'Itu 12 − 4. Kita membagi rata, bukan mengurangi.'], ['4', 'Itu banyak regunya. Kita mencari isi setiap regu.']], y: '12 dibagi 4 sama dengan 3.', alt: 'Enam pulau kecil dengan dua belas pohon' },
-  5: { p: 2, q: 'Atap benteng dipasang ½ bagian kuning dan ¼ bagian merah. Berapa bagian yang sudah terpasang?', a: [['2⁄6', 'Itu menjumlahkan atas dan bawah. Ukuran potongannya harus sama dulu.'], ['¾'], ['2⁄4', 'Hampir. ½ sama dengan 2⁄4, lalu masih ditambah ¼.']], y: '½ sama dengan 2⁄4. Ditambah ¼ jadi ¾, persis seperti atapnya.', alt: 'Benteng dengan atap bundar yang terbagi empat: dua potong kuning, satu merah, satu belum terpasang' },
+  5: { p: 2, q: 'Atap benteng dipasang {1/2} bagian kuning dan {1/4} bagian merah. Berapa bagian yang sudah terpasang?', a: [['{2/6}', 'Itu menjumlahkan atas dan bawah. Ukuran potongannya harus sama dulu.'], ['{3/4}'], ['{2/4}', 'Hampir. {1/2} sama dengan {2/4}, lalu masih ditambah {1/4}.']], y: '{1/2} sama dengan {2/4}. Ditambah {1/4} jadi {3/4}, persis seperti atapnya.', alt: 'Benteng dengan atap bundar yang terbagi empat: dua potong kuning, satu merah, satu belum terpasang' },
   6: { p: 2, q: 'Dinding depan punya 3 bagian kuning dan 1 bagian putih. Berapa rasio kuning terhadap putih?', a: [['3 : 4', 'Itu kuning terhadap seluruh dinding. Yang diminta terhadap putih.'], ['1 : 3', 'Urutannya terbalik. Kuning disebut dulu.'], ['3 : 1']], y: 'Kuning 3 bagian, putih 1 bagian, jadi 3 : 1.', alt: 'Benteng dengan dinding depan empat bagian: tiga kuning dan satu putih' },
   7: { p: 3, q: 'Kapten Syams berdiri di anak tangga −2, lalu naik 5 anak tangga. Di angka berapa ia sekarang?', a: [['7', 'Itu 2 + 5. Ia mulai dari −2, jadi melewati 0 dulu.'], ['3'], ['−7', 'Naik berarti ke arah kanan, bukan makin ke bawah.']], y: 'Dari −2 naik lima langkah: −1, 0, 1, 2, 3.', alt: 'Lembah dengan air terjun dan tangga bernomor −3 sampai 3' },
   8: { p: 4, q: 'Garis merah melewati (0, 1), (2, 2), dan (4, 3). Kalau diteruskan sampai x = 6, berapa nilai y?', a: [['5', 'Setiap x maju 2, y hanya naik 1.'], ['4'], ['3', 'Itu nilai y saat x = 4. Masih maju 2 lagi.']], y: 'Setiap x maju 2, y naik 1. Dari 3 menjadi 4.', alt: 'Gunung berapi dengan papan grafik garis lurus dan tiga titik kuning' },
@@ -35,8 +37,8 @@ function pasang(k, awal) {
   for (const b of kelas.children) b.setAttribute('aria-pressed', b.dataset.k == k);
   if (!awal && SOAL[lama].p !== S.p) { g.classList.remove('ganti'); void g.offsetWidth; g.classList.add('ganti'); }
   g.src = `img/${P.g}.webp`; g.alt = S.alt; lama = k;
-  $('tanya').textContent = S.q;
-  $('jwb').innerHTML = S.a.map(([t], i) => `<button data-i="${i}">${t}</button>`).join('');
+  $('tanya').innerHTML = pc(S.q);
+  $('jwb').innerHTML = S.a.map(([t], i) => `<button data-i="${i}">${pc(t)}</button>`).join('');
   $('kpt').src = 'img/kapten2.webp'; $('psn').textContent = 'Lihat gambarnya, lalu pilih jawabanmu.'; $('lanjut').hidden = true;
 }
 $('gbr').addEventListener('animationend', (e) => e.target.classList.remove('ganti'));
@@ -45,9 +47,9 @@ kelas.addEventListener('pointerover', (e) => { const b = e.target.closest('butto
 $('jwb').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const S = SOAL[K], [, salah] = S.a[+b.dataset.i];
-  if (salah) { b.className = 'no'; b.disabled = true; $('psn').textContent = salah; return; }
+  if (salah) { b.className = 'no'; b.disabled = true; $('psn').innerHTML = pc(salah); return; }
   b.className = 'ya'; for (const x of $('jwb').children) x.disabled = true;
-  $('kpt').src = 'img/kapten.webp'; $('psn').textContent = 'Betul! ' + S.y;
+  $('kpt').src = 'img/kapten.webp'; $('psn').innerHTML = pc('Betul! ' + S.y);
   $('lanjut').textContent = 'Lanjut main di ' + PULAU[S.p].n; $('lanjut').hidden = false;
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const r = b.getBoundingClientRect(), o = $('soal').getBoundingClientRect();
@@ -73,17 +75,17 @@ const lompat = (d) => $('geser').scrollBy({ left: d * 580, behavior: 'smooth' })
 $('kr').onclick = () => lompat(-1); $('kn').onclick = () => lompat(1);
 
 // ---------- Detektif Kesalahan ----------
-const bar = (t, n, isi, w) => `<div>${t}<span>${Array.from({ length: n }, (_, i) => `<i style="${i < isi ? 'background:' + w : ''}"></i>`).join('')}</span></div>`;
+const bar = (t, n, isi, w) => `<div><b>${pc(t)}</b><span>${Array.from({ length: n }, (_, i) => `<i style="${i < isi ? 'background:' + w : ''}"></i>`).join('')}</span></div>`;
 const dot = (n, w) => `<span>${`<i style="background:${w}"></i>`.repeat(n)}</span>`;
 const KASUS = [
-  { s: '½ + ¼ = 2⁄6', n: 'Jebakan Jumlah Penyebut', t: 'Jebakan ini menjumlahkan atas dengan atas dan bawah dengan bawah.', c: 'Samakan ukuran potongannya dulu. Setelah sama, jumlahkan hanya banyak potongannya.', v: '<div class="batang">' + bar('2⁄6', 6, 2, '#ff8a5c') + bar('½ + ¼', 4, 3, '#0f9ab3') + '</div>' },
+  { s: '{1/2} + {1/4} = {2/6}', n: 'Jebakan Jumlah Penyebut', t: 'Jebakan ini menjumlahkan atas dengan atas dan bawah dengan bawah.', c: 'Samakan ukuran potongannya dulu. Setelah sama, jumlahkan hanya banyak potongannya.', v: '<div class="batang">' + bar('{2/6}', 6, 2, '#ff8a5c') + bar('{1/2} + {1/4}', 4, 3, '#0f9ab3') + '</div>' },
   { s: '3 + 4 × 2 = 14', n: 'Jebakan Urutan Hitung', t: 'Jebakan ini menyuruhmu menghitung urut dari kiri.', c: 'Kerjakan kurung, lalu pangkat, lalu kali dan bagi, baru tambah dan kurang. Hasilnya 11.', v: '<div class="titik">' + dot(3, '#ff8a5c') + '+' + dot(4, '#0f9ab3') + dot(4, '#0f9ab3') + '= 11</div>' },
-  { s: '1⁄8 > ¼', n: 'Jebakan Penyebut Besar', t: 'Jebakan ini bilang 1⁄8 lebih besar karena 8 lebih besar dari 4.', c: 'Bayangkan satu kue. Makin banyak yang berbagi, makin kecil potongannya.', v: '<div class="batang">' + bar('1⁄8', 8, 1, '#ff8a5c') + bar('¼', 4, 1, '#0f9ab3') + '</div>' },
+  { s: '{1/8} > {1/4}', n: 'Jebakan Penyebut Besar', t: 'Jebakan ini bilang {1/8} lebih besar karena 8 lebih besar dari 4.', c: 'Bayangkan satu kue. Makin banyak yang berbagi, makin kecil potongannya.', v: '<div class="batang">' + bar('{1/8}', 8, 1, '#ff8a5c') + bar('{1/4}', 4, 1, '#0f9ab3') + '</div>' },
 ];
-$('kasus').innerHTML = KASUS.map((k, i) => `<button data-i="${i}">${h(k.s)}</button>`).join('');
+$('kasus').innerHTML = KASUS.map((k, i) => `<button data-i="${i}">${pc(h(k.s))}</button>`).join('');
 function buka(i) {
   const k = KASUS[i]; for (const b of $('kasus').children) b.setAttribute('aria-pressed', b.dataset.i == i);
-  $('berkas').innerHTML = `<small>Jawaban anak</small><p class="jw"><s>${h(k.s)}</s></p>${k.v}<h3>${k.n}</h3><p>${k.t}</p><p class="trik"><b>Cara menghindar.</b> ${k.c}</p>`;
+  $('berkas').innerHTML = `<small>Jawaban anak</small><p class="jw">${pc(h(k.s))} <em>keliru</em></p>${k.v}<h3>${k.n}</h3><p>${pc(k.t)}</p><p class="trik"><b>Cara menghindar.</b> ${k.c}</p>`;
 }
 $('kasus').onclick = (e) => { const b = e.target.closest('button'); if (b) buka(+b.dataset.i); };
 buka(0);
