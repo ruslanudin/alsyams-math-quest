@@ -85,9 +85,9 @@ export function Kurikulum() {
                     </span>
                   </button>
                   {on ? (
-                    <div className="rinci">
+                    <div className="duajalur">
                       <div className="mer"><small>Kurikulum Merdeka</small><p>{N.cp}</p></div>
-                      <div className="cbr"><small>Cambridge</small><p>{N.cam}</p></div>
+                      <div className="cbr"><small>Cambridge</small><p>{N.cam.replace(/^Cambridge /, "")}</p></div>
                       {bk ? <button className="btn" onClick={() => go('level', { node: id })}>{ok ? 'Main lagi' : 'Mainkan'}{ok ? <Bintang n={S.nodes[id]?.bintang ?? 0} size={18} /> : null}</button>
                         : <p className="small muted">Level ini masih terkunci. {zonaTerbuka(S, zona) ? 'Kuasai level sebelumnya dulu.' : 'Zonanya terbuka setelah Gerbang Pulau ' + pulau + '.'}</p>}
                     </div>

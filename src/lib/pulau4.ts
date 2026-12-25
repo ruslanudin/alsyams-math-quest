@@ -1584,7 +1584,7 @@ export const NODES4: InfoNode[] = [
     cp: 'CP fase D Pengukuran: unsur-unsur lingkaran', cam: 'Cambridge 7Gg.03: centre, radius, diameter, circumference, chord, tangent',
     rumah: 'Cari benda bundar di rumah (piring, jam dinding) dan tunjukkan pusat, jari-jari, dan diameternya.' },
   { id: 'u42', zona: 'ukur4', title: 'Keliling lingkaran', short: 'Keliling', gen: genU42,
-    cp: 'CP fase D Pengukuran: menentukan keliling lingkaran', cam: 'Cambridge 8Gg.02: circumference of a circle (Stage 8; di sini diajarkan di kelas 7 sesuai cetak biru)',
+    cp: 'CP fase D Pengukuran: menentukan keliling lingkaran', cam: 'Cambridge 8Gg.02: circumference of a circle (Stage 8; di sini diajarkan di kelas 7 mengikuti CP)',
     rumah: 'Lilitkan benang pada kaleng susu, ukur panjangnya, lalu bagi dengan diameternya. Hasilnya mendekati π.' },
   { id: 'u43', zona: 'ukur4', title: 'Sudut pada garis dan titik', short: 'Sudut', gen: genU43,
     cp: 'CP fase D Pengukuran: mengukur sudut dan menerapkan sifat garis dan sudut', cam: 'Cambridge 7Gg.12 (angles around a point) dan 7Gg.13 (intersecting lines)',
