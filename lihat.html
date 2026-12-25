@@ -19,6 +19,15 @@ kurukur:{s:P(7,MAJU),k:['Lanjut sebagai','Dua kurikulum','Kelas 7, ','Pengukuran
 pulau4:{s:P(7,MAJU),k:['Lanjut sebagai','4. Lembah Bilangan Bulat'].slice(0,1).concat(['Lembah Bilangan Bulat'])},
 ortukur:{s:P(7,MAJU),k:[...ADEGAN.ortupola.k.slice(0,4),async(d)=>{[...d.querySelectorAll('h2')].find(h=>/dua kurikulum/.test(h.textContent)).scrollIntoView()}]},
 });
+const LK=(n)=>({tes:{mulai:1,zona:{bilangan:1,aljabar:1,ukur:1,geo:1,data:1},tanggal:'2026-12-20'},nodes:M(n)});
+Object.assign(ADEGAN,{
+kosong:{s:P(1,{}),k:['Lanjut sebagai','Kunjungi']},
+kpeta:{s:P(4,MAJU),k:['Lanjut sebagai'],g:330},
+ktumbuh:{s:P(4,{...MAJU,misi:{selesai:true},kampung:{kapal:'Elang Laut',layar:1}}),k:['Lanjut sebagai','Kunjungi','Kapal']},
+kturun:{s:P(4,{...MAJU,misi:{selesai:true},kampung:{kapal:'Elang Laut',layar:1}}),k:['Lanjut sebagai','Kunjungi','Kapal'],g:560},
+kwarung:{s:P(4,MAJU),k:['Lanjut sebagai','Kunjungi','Warung'],g:560},
+kakhir:{s:P(1,{set:{bacakan:false,ujiBuka:false}}),k:['Lanjut sebagai','Lanjutkan',async(d)=>{const fb=(el)=>el[Object.keys(el).find(k=>k.startsWith('__reactFiber$'))];for(let i=0;i<5;i++){const c=[...d.querySelectorAll('.card.q .ch')];let q;for(let f=fb(c[0]);f;f=f.return)if(f.memoizedProps?.q){q=f.memoizedProps.q;break}c[q.choices.findIndex(x=>String(x.v)===String(q.answer))].click();await tidur(150);[...d.querySelectorAll('button')].find(b=>/Soal berikutnya|Lihat hasil/.test(b.textContent)).click();await tidur(150)}}]},
+});
 
 const [tema,lebar,tinggi,daftar]=decodeURIComponent(location.hash.slice(1)).split(';');
 const tidur=(ms)=>new Promise(r=>setTimeout(r,ms));
