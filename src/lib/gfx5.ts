@@ -142,7 +142,7 @@ function prisma(v: Extract<VisualP5, { type: 'prisma' }>): string {
   s += '<polygon points="' + pts([A, B, C]) + '" fill="' + BIRU + '" fill-opacity=".85" stroke="var(--ink)" stroke-width="2"/>';
   s += kotak(A[0], A[1] - 10, 10, 10, 'none', '#fff', 1.5);
   s += teks(A[0] + a / 2, A[1] + 20, v.a + ' ' + v.satuan, { size: 13, w: 800 }) + teks(A[0] - 6, A[1] - b / 2 + 4, v.b + ' ' + v.satuan, { size: 13, w: 800, anchor: 'end' });
-  s += teks((B[0] + C[0]) / 2 + 4, (B[1] + C[1]) / 2 - 2, v.c + ' ' + v.satuan, { size: 12, w: 800, fill: '#fff' });
+  s += teks((B[0] + C[0]) / 2 + 4, (B[1] + C[1]) / 2 - 2, v.c + ' ' + v.satuan, { size: 12, w: 800, fill: '#07303f' }).replace('<text ', '<text stroke="#d8f3fa" stroke-width="4" stroke-linejoin="round" paint-order="stroke" ');
   s += teks((B[0] + sh(B)[0]) / 2 + 10, (B[1] + sh(B)[1]) / 2 + 12, v.t + ' ' + v.satuan, { size: 13, w: 800, anchor: 'start', fill: '#b85f00' });
   return s + '</svg>';
 }
