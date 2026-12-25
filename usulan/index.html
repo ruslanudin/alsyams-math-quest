@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usulan halaman awal</title>
+<meta name="claude:search" content="Pratinjau dua usulan halaman awal untuk aplikasi belajar matematika anak. Pembaca berpindah antara Usulan 1 dan Usulan 2, memilih kelas 1 sampai 9, menjawab soal dari pulau 3D, dan menggulir seluruh halaman. Halaman pemasaran, landing page, dengan pulau, kapal, dan maskot matahari bergaya tanah liat 3D.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body data-u="1">
+
+<div class="tinjau">
+  <p><b>Pratinjau usulan</b><span>, belum tayang</span></p>
+  <div role="group" aria-label="Pilih usulan">
+    <button id="t1" aria-pressed="true">Usulan 1<i> disarankan</i></button>
+    <button id="t2" aria-pressed="false">Usulan 2</button>
+  </div>
+</div>
+
+<header class="kepala">
+  <a class="merek" href="#atas"><img src="img/kapten-kecil.webp" alt="" width="44" height="44">Alsyams Math Quest</a>
+  <nav aria-label="Bagian halaman"><a href="#rute">Rute</a><a href="#detektif">Detektif</a><a href="#misi">Misi</a><a href="#orangtua">Orang tua</a></nav>
+  <a class="tbl kecil" href="https://alsyams-math-quest.vercel.app">Mulai main</a>
+</header>
+
+<main id="atas">
+
+<!-- ================= USULAN 1 ================= -->
+<section class="hero h1a" id="u1">
+  <div class="isi">
+    <div class="kiri">
+      <h1>Matematika kelas <span id="kls">5</span>, langsung dimainkan</h1>
+      <p class="sub">Pilih kelas anak, lalu jawab satu soal yang ada di pulaunya. Tanpa akun, tanpa menunggu jadwal.</p>
+      <div class="pilih">
+        <p id="lbl">Anak kelas berapa?</p>
+        <div class="kelas" role="group" aria-labelledby="lbl" id="kelas"></div>
+      </div>
+    </div>
+    <figure class="pulau">
+      <img id="gbr" src="img/benteng.webp" width="1000" height="1000" alt="">
+      <figcaption><b id="nmp"></b><span id="rtp"></span></figcaption>
+    </figure>
+    <div class="soal" id="soal">
+      <p class="tanya" id="tanya"></p>
+      <div class="jwb" id="jwb"></div>
+      <div class="kata"><img id="kpt" src="img/kapten2.webp" alt="Kapten Syams" width="72" height="72"><p id="psn" aria-live="polite"></p></div>
+      <a class="tbl" id="lanjut" href="https://alsyams-math-quest.vercel.app" hidden></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= USULAN 2 ================= -->
+<section class="hero h2a" id="u2">
+  <div class="isi">
+    <div class="kiri">
+      <h1>Petualangan matematika untuk anak kelas 1 sampai 9</h1>
+      <ul>
+        <li>Mulai dari pulau yang pas, lewat uji awal yang singkat</li>
+        <li>Salah menjawab dijelaskan sebabnya, bukan hanya dicoret</li>
+        <li>Mengikuti Kurikulum Merdeka dan Cambridge sekaligus</li>
+      </ul>
+      <a class="tbl besar" href="https://alsyams-math-quest.vercel.app">Mulai petualangan</a>
+      <p class="ket">Langsung main di browser, tanpa akun.</p>
+    </div>
+    <img class="kapal" src="img/kapal.webp" width="1500" height="1500" alt="Kapten Syams si matahari berlayar dengan kapal pinisi">
+  </div>
+</section>
+
+<!-- ================= SAMA UNTUK KEDUANYA ================= -->
+<section class="angka">
+  <div class="isi">
+    <p><b>200</b>level permainan</p>
+    <p><b>6</b>pulau untuk kelas 1–9</p>
+    <p><b>6</b>misi proyek</p>
+    <p><b>2</b>kurikulum berdampingan</p>
+  </div>
+</section>
+
+<section class="rute" id="rute">
+  <div class="isi jdl">
+    <div><h2>Satu rute, dua kurikulum</h2>
+    <p>Setiap pulau ditaruh di tempatnya pada Kurikulum Merdeka dan Cambridge, jadi Anda tahu persis anak sedang belajar apa.</p></div>
+    <div class="panah"><button id="kr" aria-label="Pulau sebelumnya">←</button><button id="kn" aria-label="Pulau berikutnya">→</button></div>
+  </div>
+  <div class="geser" id="geser" tabindex="0" aria-label="Rute sembilan pulau"><div class="rel" id="rel"></div></div>
+  <p class="isi ket">Penjajaran ini disusun sendiri untuk aplikasi, bukan peta resmi. Pulau untuk SMA masih dibangun.</p>
+</section>
+
+<section class="detektif" id="detektif">
+  <div class="isi">
+    <div class="jdl">
+      <h2>Bukan cuma tahu salah, tapi tahu sebabnya</h2>
+      <p>Detektif Kesalahan mengenali 73 jenis jebakan. Kalau satu jebakan berulang, ia menyiapkan latihan khusus untuk itu. Coba buka satu kasus.</p>
+      <div class="kasus" role="group" aria-label="Pilih kasus" id="kasus"></div>
+    </div>
+    <div class="berkas" id="berkas" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="misi" id="misi">
+  <div class="isi">
+    <div class="jdl"><h2>Setiap pulau berakhir dengan misi nyata</h2>
+    <p>Yang dipelajari dipakai untuk membuat sesuatu, dan hasilnya tersimpan di galeri anak.</p></div>
+    <ul id="dafmisi"></ul>
+  </div>
+</section>
+
+<section class="ortu" id="orangtua">
+  <div class="isi">
+    <div class="jdl">
+      <h2>Satu lembar setiap minggu untuk orang tua</h2>
+      <p>Anda melihat apa yang sudah kuat, jebakan mana yang berulang, dan satu kegiatan 10 menit untuk dicoba di rumah. Bisa dicetak atau disimpan sebagai PDF.</p>
+      <dl>
+        <div><dt>Kampung Nusantara</dt><dd>Desa kecil yang tumbuh dari level yang benar-benar dikuasai anak.</dd></div>
+        <div><dt>Simulasi TKA</dt><dd>Latihan buatan sendiri untuk SD dan SMP, lengkap dengan pembahasan.</dd></div>
+        <div><dt>Beberapa pemain</dt><dd>Kakak dan adik punya peta masing-masing di satu perangkat.</dd></div>
+      </dl>
+    </div>
+    <figure>
+      <div class="lembar">
+        <header><h3>Rapor minggu ini</h3><span>Dina, kelas 5</span></header>
+        <div class="mnt" id="mnt"></div>
+        <p class="tot"><b>56 menit</b> belajar dalam 5 hari</p>
+        <div class="brs k"><b>Sudah kuat</b><p>Pecahan senilai, 9 dari 10 soal benar di percobaan pertama</p></div>
+        <div class="brs u"><b>Berulang</b><p>Jebakan Jumlah Penyebut, 3 kali</p></div>
+        <div class="keg"><img src="img/kapten-kecil.webp" alt="" width="52" height="52"><p><b>10 menit di rumah.</b> Lipat kertas jadi 2 dan jadi 4. Tunjukkan bahwa ½ + ¼ bukan 2⁄6, dengan menempelkan potongannya.</p></div>
+      </div>
+      <figcaption>Contoh tampilan, bukan data anak sungguhan.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="tanyajwb">
+  <div class="isi">
+    <h2>Yang sering ditanyakan orang tua</h2>
+    <div>
+      <details open><summary>Apakah anak perlu akun?</summary><p>Tidak. Anak langsung bermain, dan kemajuannya disimpan di browser perangkat itu. Karena itu, kemajuan belum ikut berpindah ke perangkat lain.</p></details>
+      <details><summary>Mulai dari pulau mana?</summary><p>Uji awal singkat menentukan titik mulai anak di setiap bidang. Hasilnya bisa dibuka lagi, lengkap dengan pembahasannya.</p></details>
+      <details><summary>Bagaimana untuk kelas 10 sampai 12?</summary><p>Belum bisa dimainkan. Tiga pulau SMA sudah ada di peta dan masih dibangun.</p></details>
+      <details><summary>Apakah ini produk resmi Kurikulum Merdeka atau Cambridge?</summary><p>Bukan. Materinya disusun mandiri dengan acuan Capaian Pembelajaran Kurikulum Merdeka dan kerangka Cambridge.</p></details>
+      <details><summary>Perangkat apa yang dipakai?</summary><p>HP, tablet, atau laptop dengan browser. Tidak ada yang perlu dipasang.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="tutup">
+  <div class="isi">
+    <div><h2>Kapalnya sudah siap berangkat</h2><a class="tbl besar gelap" href="https://alsyams-math-quest.vercel.app">Mulai petualangan</a></div>
+    <img src="img/kapal.webp" width="1500" height="1500" alt="" loading="lazy">
+  </div>
+</section>
+</main>
+
+<footer><div class="isi"><b>Alsyams Math Quest</b><p>Materi disusun dengan acuan Capaian Pembelajaran Kurikulum Merdeka dan kerangka Cambridge. Aplikasi ini dibuat mandiri dan bukan produk resmi keduanya.</p><p>© 2026 alsyamsDev Production</p></div></footer>
+<script src="skrip.js"></script>
+</body>
+</html>
