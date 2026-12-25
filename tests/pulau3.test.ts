@@ -43,6 +43,7 @@ const SAT: Record<string, number> = { satu: 1, dua: 2, tiga: 3, empat: 4, lima: 
 function bacaKata(t: string): number {
   let total = 0, n = 0;
   for (const w of t.split(' ')) {
+    if (w === 'nol' && t === 'nol') return 0;
     if (w in SAT) n = SAT[w];
     else if (w === 'sepuluh') total += 10; else if (w === 'sebelas') total += 11;
     else if (w === 'belas') { total += n + 10; n = 0; } else if (w === 'puluh') { total += n * 10; n = 0; }
@@ -283,7 +284,7 @@ for (const node of NODES3) {
 }
 
 test('Pulau 3: bilangan dalam kata sampai 1.000.000', () => {
-  const cek: Record<number, string> = { 1000: 'seribu', 100000: 'seratus ribu', 205040: 'dua ratus lima ribu empat puluh', 999999: 'sembilan ratus sembilan puluh sembilan ribu sembilan ratus sembilan puluh sembilan', 1000000: 'satu juta', 11011: 'sebelas ribu sebelas', 310700: 'tiga ratus sepuluh ribu tujuh ratus' };
+  const cek: Record<number, string> = { 0: 'nol', 1000: 'seribu', 100000: 'seratus ribu', 205040: 'dua ratus lima ribu empat puluh', 999999: 'sembilan ratus sembilan puluh sembilan ribu sembilan ratus sembilan puluh sembilan', 1000000: 'satu juta', 11011: 'sebelas ribu sebelas', 310700: 'tiga ratus sepuluh ribu tujuh ratus' };
   for (const [n, w] of Object.entries(cek)) { assert.equal(P.katajt(+n), w); assert.equal(bacaKata(w), +n); }
   for (let i = 0; i < 5000; i++) { const n = Math.floor(Math.random() * 1000001); assert.equal(bacaKata(P.katajt(n)), n); }
 });

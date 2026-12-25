@@ -36,7 +36,7 @@ export interface Rapor {
   mulai: string; akhir: string; hari: string[];
   menit: number; menitLalu: number; hariBelajar: number; soal: number; benar: number;
   baru: NodeId[]; kuat: BarisLevel[]; ulang: { pola: Pola; kali: number }[]; temani: BarisLevel[];
-  misi: string[]; gerbang: { no: number; lulus: boolean; skor: number }[]; ditangkap: Pola[];
+  misi: string[]; gerbang: { no: number; lulus: boolean; skor: number }[]; ditangkap: Pola[]; simulasi: { jenjang: string; penuh: number; dari: number }[];
   cakupan: string; kegiatan: Kegiatan; berikut: string; kosong: boolean; tanpaCatatan: boolean;
 }
 const menit = (S: State, ds: string[]) => Math.round(ds.reduce((x, d) => x + (S.waktu[d] || 0), 0) / 60);
@@ -79,13 +79,14 @@ export function buatRapor(S: State, t = today()): Rapor {
   const misi = E.PULAU_ISI.filter((_, i) => G[i]?.some((k) => dalam(k.tanggal))).map((p) => p.misi.replace('Misi ', ''));
   const gerbang = E.PULAU_ISI.slice(1).map((p) => ({ no: p.no, g: S.gerbang?.[p.no] })).filter(({ g }) => g && dalam(g.tanggal)).map(({ no, g }) => ({ no, lulus: g!.lulus, skor: g!.skor }));
   const ditangkap = Object.entries(S.pola ?? {}).filter(([, c]) => dalam(c?.beres)).map(([id]) => infoPola(id)!).filter(Boolean);
+  const simulasi = (S.tka?.riwayat ?? []).filter((x) => dalam(x.tanggal)).map((x) => ({ jenjang: x.jenjang === 'sd' ? 'SD' : 'SMP', penuh: x.penuh, dari: x.dari }));
   const soal = baris.reduce((x, b) => x + b.soal, 0), benar = baris.reduce((x, b) => x + b.benar, 0);
   const m = menit(S, hs), hariBelajar = hs.filter((d) => (S.waktu[d] || 0) >= 60 || Object.keys(S.harian?.[d]?.n ?? {}).length).length;
   const ps = [...new Set(baris.map((b) => pulauDari(b.id)))].sort((a, b) => a - b);
   const cakupan = ps.length ? [...new Set(ps.map((p) => 'Fase ' + FASE[p]))].join(' dan ') + ' (Merdeka), ' + ps.map(namaStage).join(' dan ') + ' (Cambridge)' : '';
   const inti = { ulang, temani, baru, kuat };
   return {
-    mulai, akhir: hs[6], hari: hs, menit: m, menitLalu: menit(S, tujuh(addDays(mulai, -7))), hariBelajar, soal, benar, ...inti, misi, gerbang, ditangkap,
+    mulai, akhir: hs[6], hari: hs, menit: m, menitLalu: menit(S, tujuh(addDays(mulai, -7))), hariBelajar, soal, benar, ...inti, misi, gerbang, ditangkap, simulasi,
     cakupan, kegiatan: pilihKegiatan(S, inti), berikut: posisi(S).nama, kosong: !hariBelajar && !soal, tanpaCatatan: !soal && hariBelajar > 0,
   };
 }

@@ -1,13 +1,15 @@
 'use client';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { HARI, TARGET_DETIK, addDays, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, pulauTerbuka, rangkaian, today, type Mode } from '@/lib/store.ts';
 import { ringkasUji } from '@/lib/ujiawal.ts';
 import { daftarKasus, tertangkap } from '@/lib/pola.ts';
 import { pulau } from '@/lib/seni.ts';
+import { dengarLuring, statusLuring } from '@/lib/luring.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { labelMinat } from './Awal.tsx';
+import { KartuTka } from './Tka.tsx';
 import { KartuRapor } from './Rapor.tsx';
 import { DuaRel } from './Kurikulum.tsx';
 import { HasilMisi, SalinStruk } from './Misi.tsx';
@@ -39,6 +41,22 @@ export function GerbangOrtu() {
   );
 }
 
+const LURING = {
+  siap: 'Siap. Permainan ini bisa dibuka di perangkat ini walaupun tidak ada internet.',
+  belum: 'Belum siap. Biarkan permainan terbuka sebentar saat ada internet, lalu periksa lagi di sini.',
+  tidakBisa: 'Belum tersedia di browser atau halaman ini.',
+};
+function KartuLuring() {
+  const s = useSyncExternalStore(dengarLuring, statusLuring, statusLuring);
+  return (
+    <div className="card">
+      <h2 className="h3">Main tanpa internet</h2>
+      <p>{LURING[s]}</p>
+      <p className="small muted" style={{ marginTop: 6 }}>Supaya mudah dibuka, tambahkan ke layar utama lewat menu browser. Kemajuan tetap tersimpan di perangkat ini, dan pembaruan terpasang saat internet kembali.</p>
+    </div>
+  );
+}
+
 export function Ortu() {
   const { S, ubah, go, hapusPemain } = useGame();
   const [hapus, setHapus] = useState(false);
@@ -66,6 +84,7 @@ export function Ortu() {
       <div className="wrap">
         <h1>Laporan {S.profil.nama || 'anak'}</h1>
         <KartuRapor />
+        <KartuTka />
         <dl className="angka">
           <div><dt>Level utama dikuasai</dt><dd>{dikuasai}<small> dari {semuaLevel}</small></dd></div>
           <div><dt>Belajar 7 hari terakhir</dt><dd>{Math.round(minggu / 60)}<small> menit</small></dd></div>
@@ -186,6 +205,7 @@ export function Ortu() {
           </div></details>
           <p className="small muted" style={{ marginTop: 8 }}>Minat anak: {labelMinat(S.profil.minat)}. Mode: {S.profil.mode}.</p>
         </div>
+        <KartuLuring />
         <div className="card">
           <h2 className="h3">Pengaturan</h2>
           <label htmlFor="setMode" className="switch"><span>Mode kurikulum</span>

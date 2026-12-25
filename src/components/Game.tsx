@@ -4,6 +4,7 @@ import { hapusAktif, jadikanAktif, pilihPemain } from '@/lib/kunci.ts';
 import { TARGET_DETIK, baru, capaiTarget, muat, pemainBaru, simpan, today, type Profil, type State } from '@/lib/store.ts';
 import { polaDariUji } from '@/lib/pola.ts';
 import { ucap } from '@/lib/suara.ts';
+import { pasangLuring, statusLuring } from '@/lib/luring.ts';
 import { GameCtx, type Layar } from './ui.tsx';
 import { Kenalan, Minat, TesIntro } from './screens/Awal.tsx';
 import { TesHasil, TesPenempatan } from './screens/Uji.tsx';
@@ -22,13 +23,14 @@ import { Detektif, Latihan } from './screens/Detektif.tsx';
 import { Kurikulum } from './screens/Kurikulum.tsx';
 import { Kampung } from './screens/Kampung.tsx';
 import { Rapor } from './screens/Rapor.tsx';
+import { Tka } from './screens/Tka.tsx';
 
 const LAYAR: Record<Exclude<Layar, 'sambut'>, () => React.ReactNode> = {
   pemain: PilihPemain, kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
   dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu, gerbang: Gerbang, pesta: Pesta, taman: Taman, harta: Harta, paket: Paket, pemadam: Pemadam,
-  detektif: Detektif, latihan: Latihan, kurikulum: Kurikulum, kampung: Kampung, rapor: Rapor,
+  detektif: Detektif, latihan: Latihan, kurikulum: Kurikulum, kampung: Kampung, rapor: Rapor, tka: Tka,
 };
-const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket', 'pemadam', 'latihan'];
+const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket', 'pemadam', 'latihan', 'tka'];
 
 export interface PropsGame {
   /** Kembali ke halaman awal. */
@@ -93,6 +95,14 @@ export default function Game({ keluar, mulai }: PropsGame) {
   }, []);
   const bacakan = useCallback((teks: string, paksa = false) => {
     if (!ucap(teks, ref.current.set.bacakan, paksa) && paksa) toast('Perangkat ini belum bisa membacakan soal.');
+  }, [toast]);
+
+  // Mode offline: berkas permainan disimpan di perangkat setelah semuanya terunduh.
+  useEffect(() => {
+    void pasangLuring();
+    const putus = () => { if (statusLuring() === 'siap') toast('Internet terputus. Kamu tetap bisa bermain.'); };
+    window.addEventListener('offline', putus);
+    return () => window.removeEventListener('offline', putus);
   }, [toast]);
 
   // Waktu belajar aktif dan rangkaian hari

@@ -39,6 +39,7 @@ export function Dunia() {
                 : <button className="link" onClick={() => go('tesIntro')}>{S.ujiJalan?.catatan.length ? 'Lanjutkan uji awal' : 'Ikuti uji awal'}</button>}
               <button className="link" onClick={() => go('kurikulum')}>Dua kurikulum</button>
               <button className="link" onClick={() => go('detektif')}>Kantor Detektif</button>
+              {(S.profil?.kelas ?? 1) >= 5 || S.tka ? <button className="link" onClick={() => go('tka')}>Simulasi TKA</button> : null}
               <button className="link" onClick={() => go('pemain')}>Ganti pemain</button>
             </div>
           </div>

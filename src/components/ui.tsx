@@ -8,7 +8,7 @@ import { Svg } from './Gambar.tsx';
 export type Layar =
   | 'sambut' | 'pemain' | 'kenalan' | 'minat' | 'tesIntro' | 'tes' | 'tesHasil'
   | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu' | 'gerbang' | 'pesta' | 'taman' | 'harta' | 'paket' | 'pemadam'
-  | 'detektif' | 'latihan' | 'kurikulum' | 'kampung' | 'rapor';
+  | 'detektif' | 'latihan' | 'kurikulum' | 'kampung' | 'rapor' | 'tka';
 
 export interface Ctx {
   S: State;
@@ -86,8 +86,8 @@ export function Sapa({ children, mood }: { children: ReactNode; mood?: string })
 }
 
 const EQ = /^[\d\s+−×=?_,.:/%]+$/;
-export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis = false, onJawab }: {
-  q: Soal; salah?: number[]; benar?: number | null; kunci?: boolean; hintVis?: boolean; onJawab: (i: number, el: Element) => void;
+export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis = false, pilih, onJawab }: {
+  q: Soal; salah?: number[]; benar?: number | null; kunci?: boolean; hintVis?: boolean; /** Pilihan sementara yang masih bisa diganti (simulasi). */ pilih?: number | null; onJawab: (i: number, el: Element) => void;
 }) {
   const { bacakan } = useGame();
   const parts = q.prompt.split('__');
@@ -107,7 +107,7 @@ export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis 
           const no = salah.includes(i);
           const jenis = c.gambar ? ' img' : kata ? ' txt' : '';
           return (
-            <button key={i} className={'ch' + jenis + (no ? ' no' : '') + (benar === i ? ' yes' : '')} disabled={kunci || no} onClick={(e) => onJawab(i, e.currentTarget)} aria-label={c.gambar ? c.label : undefined}>
+            <button key={i} className={'ch' + jenis + (no ? ' no' : '') + (benar === i ? ' yes' : '') + (pilih === i ? ' pilih' : '')} aria-pressed={pilih === undefined ? undefined : pilih === i} disabled={kunci || no} onClick={(e) => onJawab(i, e.currentTarget)} aria-label={c.gambar ? c.label : undefined}>
               {c.gambar ? <Svg html={G.visual(c.gambar)} /> : c.label}
             </button>
           );
