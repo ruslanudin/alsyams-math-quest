@@ -6,6 +6,8 @@ import type { HasilSoal, NodeId, Soal } from '@/lib/engine.ts';
 import { LENCANA, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib/store.ts';
 import { catatPola, infoPola, kasusAktif } from '@/lib/pola.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
+import { bagian, tahapKampung, warnaLayar, type Elemen } from '@/lib/kampung.ts';
+import { gambarBagian } from '@/lib/seniKampung.ts';
 import { Bintang, KartuSoal, Kaki, Mentor, Svg, useGame } from '../ui.tsx';
 
 const PUJI = ['Hebat!', 'Tepat sekali!', 'Keren!', 'Mantap!', 'Pintar!', 'Betul!'];
@@ -78,15 +80,17 @@ export function Level() {
     const b = E.bintang(semua), xp = semua.reduce((s, h) => s + (h.xp || 0), 0);
     const hitungBuka = (S2: typeof S) => E.NODES.filter((n) => terbuka(S2, n.id)).length + (misiTerbuka(S2, 1) ? 1 : 0) + (misiTerbuka(S2, 2) ? 1 : 0);
     const sebelum = hitungBuka(S);
-    let lenc: string[] = [], sesudah = sebelum;
+    const bidang = E.ZONA_BY[N.zona].elemen as Elemen, tahapLama = tahapKampung(S)[bidang];
+    let lenc: string[] = [], sesudah = sebelum, tahap = tahapLama;
     ubah((S2) => {
       const n = S2.nodes[node] ?? { bintang: 0, tes: false, main: 0 };
       n.bintang = Math.max(n.bintang, b); n.main++;
       S2.nodes[node] = n; S2.xp += xp;
       lenc = cekLencana(S2);
       sesudah = hitungBuka(S2);
+      tahap = tahapKampung(S2)[bidang];
     });
-    go('levelAkhir', { node, b, xp, lenc, buka: sesudah > sebelum, benar: semua.filter((h) => h.pertamaBenar).length, kasus: kasus.current });
+    go('levelAkhir', { node, b, xp, lenc, buka: sesudah > sebelum, benar: semua.filter((h) => h.pertamaBenar).length, kasus: kasus.current, tumbuh: tahap > tahapLama ? bidang : undefined });
   };
 
   return (
@@ -116,6 +120,7 @@ export function Level() {
 export function LevelAkhir() {
   const { S, go, data } = useGame();
   const jebak = typeof data.kasus === 'string' && kasusAktif(S, data.kasus) ? infoPola(data.kasus) : undefined;
+  const tumbuh = bagian(String(data.tumbuh ?? ''));
   const node = data.node as NodeId, b = Number(data.b), lenc = (data.lenc as string[]) ?? [];
   useEffect(() => { if (b >= 2) kembangApi(b === 3 ? 'besar' : 'kecil'); }, [b]);
   const pesan = b === 3 ? 'Luar biasa! Kamu menjawab sendiri tanpa banyak bantuan.'
@@ -134,6 +139,9 @@ export function LevelAkhir() {
         {lenc.map((k) => (
           <div key={k} className="badge"><Svg html={G.lencana(k, 48)} /><div>Lencana baru:<br />{LENCANA[k].nama}</div></div>
         ))}
+        {tumbuh ? (
+          <div className="badge temuan"><Svg className="gbrtumbuh" html={gambarBagian(tumbuh.id, tahapKampung(S)[tumbuh.id], warnaLayar(S))} /><div>Kampungmu tumbuh: {tumbuh.tahap[tahapKampung(S)[tumbuh.id]]}<span className="small">Dari level {tumbuh.bidang} yang kamu kuasai.</span></div><button className="kecil" onClick={() => go('kampung', { bagian: tumbuh.id })}>Lihat</button></div>
+        ) : null}
         {jebak ? (
           <div className="badge temuan"><Svg html={G.detektif(64)} /><div>Syamsi menemukan {jebak.nama}<span className="small">Jebakan ini sudah beberapa kali menipumu.</span></div><button className="kecil" onClick={() => go('latihan', { pola: jebak.id })}>Selidiki</button></div>
         ) : null}

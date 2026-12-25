@@ -5,6 +5,7 @@ import type { NodeId } from '@/lib/engine.ts';
 import { LENCANA, SYARAT_MISI, TARGET_DETIK, bonusWajib, gerbangLulus, kuasai, misiSelesai, misiTerbuka, pelindungAda, persenZona, posisi, pulauAwal, posisiZona, pulauSelesai, pulauTerbuka, terbuka, today, zonaSelesai, zonaTerbuka } from '@/lib/store.ts';
 import { daftarKasus } from '@/lib/pola.ts';
 import { Bintang, Kaki, Svg, TopBar, useGame } from '../ui.tsx';
+import { KartuKampung } from './Kampung.tsx';
 import { PetaPulau } from '../PetaPulau.tsx';
 import { hiasan, pulau as gambarPulau } from '@/lib/seni.ts';
 
@@ -48,6 +49,7 @@ export function Dunia() {
               <button className="btn alt" onClick={() => go(kasus.length > 1 ? 'detektif' : 'latihan', { pola: kasus[0].pola.id })}>{kasus.length > 1 ? 'Lihat ' + kasus.length + ' kasus' : 'Selidiki'}</button>
             </div>
           ) : null}
+          <KartuKampung />
           <PetaPulau onPilih={(no) => go('pulau', { pulau: no })} onKunci={kunci}
             status={(no) => (no > E.PULAU_ISI.length ? 'segera' : no === kini ? 'kini' : pulauTerbuka(S, no) ? 'buka' : 'kunci')} />
         </div>
