@@ -8,6 +8,7 @@ import { daftarKasus, tertangkap } from '@/lib/pola.ts';
 import { pulau } from '@/lib/seni.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { labelMinat } from './Awal.tsx';
+import { DuaRel } from './Kurikulum.tsx';
 import { HasilMisi, SalinStruk } from './Misi.tsx';
 import { HasilPesta, SalinPesta } from './Pesta.tsx';
 import { HasilTaman, SalinTaman } from './Taman.tsx';
@@ -168,7 +169,10 @@ export function Ortu() {
           </div>
         </div>
         <div className="card">
-          <h2 className="h3">Peta kurikulum</h2>
+          <h2 className="h3">Kemajuan di dua kurikulum</h2>
+          <p className="small muted" style={{ margin: '4px 0 12px' }}>Persentase level di aplikasi ini yang sudah dikuasai, bukan nilai rapor atau penilaian resmi. St. adalah Stage.</p>
+          <DuaRel S={S} />
+          <button className="btn alt" style={{ margin: '14px 0' }} onClick={() => go('kurikulum', { dari: 'ortu' })}>Buka peta dua kurikulum</button>
           <details className="lipat"><summary>Lihat {E.ZONA.reduce((x, z) => x + z.seq.length, 0)} level beserta capaiannya</summary><div className="scroll">
             <table className="stack">
               <thead><tr><th>Level</th><th>Kurikulum Merdeka</th><th>Cambridge</th></tr></thead>
