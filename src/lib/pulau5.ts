@@ -697,9 +697,10 @@ function genA55(): Soal {
   if (!ok.length || tidak.length < 3) return genA55();
   const ans = ok[0];
   return {
-    node: 'a55', kind: 'ujiPtd', prompt: 'Manakah yang merupakan penyelesaian ' + lin(a, b) + ' ' + T + ' ' + Z(c) + '?', visual: null, answer: ans,
+    node: 'a55', kind: 'ujiPtd', prompt: 'Nilai x manakah yang memenuhi ' + lin(a, b) + ' ' + T + ' ' + Z(c) + '?', visual: null, answer: ans,
     choices: susunZ(ans, tidak.slice(0, 3).map((v) => ({ v, why: 'Untuk x = ' + Z(v) + ', ruas kiri bernilai ' + Z(a * v + b) + ', dan itu tidak ' + T + ' ' + Z(c) + '.' }))),
-    hints: ['Penyelesaian adalah nilai x yang membuat pertidaksamaan benar.', 'Masukkan setiap pilihan ke ruas kiri, lalu bandingkan dengan ' + Z(c) + '.', 'Lihat kartu: cek satu per satu.', 'Hitung ' + lin(a, b) + ' untuk setiap pilihan.', contohLain('Contoh: x = 4 memenuhi 2x − 1 > 5, karena 2 × 4 − 1 = 7 dan 7 > 5.')],
+    bahas: 'Untuk x = ' + Z(ans) + ', ruas kiri bernilai ' + Z(a * ans + b) + ', dan ' + Z(a * ans + b) + ' ' + T + ' ' + Z(c) + ' itu benar. Pertidaksamaan punya banyak penyelesaian, dan di pilihan ini hanya ' + Z(ans) + ' yang memenuhi.',
+    hints: ['Pertidaksamaan punya banyak penyelesaian. Kita cukup mencari satu pilihan yang membuatnya benar.', 'Masukkan setiap pilihan ke ruas kiri, lalu bandingkan dengan ' + Z(c) + '.', 'Lihat kartu: cek satu per satu.', 'Hitung ' + lin(a, b) + ' untuk setiap pilihan.', contohLain('Contoh: x = 4 memenuhi 2x − 1 > 5, karena 2 × 4 − 1 = 7 dan 7 > 5.')],
     hintVisual: { type: 'kartu', judul: 'Cek pilihan', kartu: [{ atas: lin(a, b), bawah: 'ruas kiri' }, { atas: T + ' ' + Z(c), bawah: 'syaratnya' }] },
   };
 }

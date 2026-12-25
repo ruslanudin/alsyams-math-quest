@@ -4,6 +4,7 @@ import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { HasilSoal, NodeId, Soal } from '@/lib/engine.ts';
 import { LENCANA, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib/store.ts';
+import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { Bintang, KartuSoal, Kaki, Mentor, Svg, useGame } from '../ui.tsx';
 
 const PUJI = ['Hebat!', 'Tepat sekali!', 'Keren!', 'Mantap!', 'Pintar!', 'Betul!'];
@@ -32,14 +33,18 @@ export function Level() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { bacakan(q.say || q.prompt); }, [q]);
 
-  const jawab = (idx: number) => {
+  const jawab = (idx: number, el: Element) => {
     if (cur.selesai || salah.includes(idx)) return;
     const c = q.choices[idx];
     if (c.v === q.answer) {
       const h: HasilSoal = { ...cur, pertamaBenar: cur.pertamaBenar ?? true, selesai: true };
       h.xp = E.xpSoal(h);
       setCur(h); setBenar(idx);
-      const p = PUJI[Math.floor(Math.random() * PUJI.length)] + ' +' + h.xp + ' XP' + (salah.length ? '. Kamu tidak menyerah, itu penting.' : '');
+      let runtun = 0;
+      if (h.pertamaBenar) for (const x of [...hasil, h].reverse()) { if (!x.pertamaBenar) break; runtun++; }
+      rayakanBenar(runtun, el);
+      const beruntun = runtun >= 3 ? ' ' + runtun + ' benar beruntun!' : '';
+      const p = PUJI[Math.floor(Math.random() * PUJI.length)] + beruntun + ' +' + h.xp + ' XP' + (salah.length ? '. Kamu tidak menyerah, itu penting.' : '');
       setPesan(p);
       bacakan(p.replace(/\+\d+ XP/, ''));
       ubah((S2) => {
@@ -108,13 +113,13 @@ export function Level() {
 export function LevelAkhir() {
   const { go, data } = useGame();
   const node = data.node as NodeId, b = Number(data.b), lenc = (data.lenc as string[]) ?? [];
+  useEffect(() => { if (b >= 2) kembangApi(b === 3 ? 'besar' : 'kecil'); }, [b]);
   const pesan = b === 3 ? 'Luar biasa! Kamu menjawab sendiri tanpa banyak bantuan.'
     : b === 2 ? 'Bagus! Level ini sudah kamu kuasai. Coba lagi untuk bintang ketiga: jawab tanpa petunjuk 4 dan 5.'
       : 'Kamu sudah menyelesaikan level ini. Butuh 4 dari 5 soal benar di percobaan pertama untuk membuka level berikutnya. Ayo coba lagi!';
   return (
     <>
       <div className="wrap center rayakan" data-b={b}>
-        <span className="konfeti" aria-hidden="true">{Array.from({ length: 16 }, (_, k) => <i key={k} />)}</span>
         <Svg html={G.syamsi(150, b >= 2 ? 'riang' : 'senyum')} />
         <h2>{E.NODE[node].title}</h2>
         <div className="big-stars"><Bintang n={b} size={64} /></div>

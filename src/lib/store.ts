@@ -1,13 +1,14 @@
 /* Keadaan pemain dan aturan kemajuan. Saat ini disimpan di localStorage perangkat;
    lihat src/lib/supabase.ts untuk sinkronisasi ke Supabase setelah login keluarga dibuat. */
-import { NAMA_PULAU, NODE, PULAU_ISI, ZONA, ZONA_BY, zonaPulau, type Harga, type InfoZona, type NodeId, type Pembeli, type ZonaId } from './engine.ts';
+import { ELEMEN, NAMA_PULAU, NODE, PULAU_ISI, ZONA, ZONA_BY, awalBidang, pulauLevel, pulauMain, tangga, zonaPulau, type Harga, type InfoZona, type NodeId, type Pembeli, type ZonaId } from './engine.ts';
 import type { Belanja } from './pulau2.ts';
 import type { RincianTaman, Sel } from './pulau3.ts';
 import type { RuteHarta } from './pulau4.ts';
 import type { PaketData } from './pulau5.ts';
 import type { Titik } from './pulau2.ts';
 
-import { KEY } from './kunci.ts';
+import type { HasilUji, UjiAwal } from './ujiawal.ts';
+import { ID_LAMA, KEY, simpanPemain } from './kunci.ts';
 export { KEY };
 export const SOAL_PER_LEVEL = 5;
 export const TARGET_DETIK = 600;
@@ -27,8 +28,14 @@ export interface KaryaPaket extends PaketData { tanggal: string; pilih: 'A' | 'B
 export interface HasilGerbang { lulus: boolean; skor: number; tanggal: string }
 export interface State {
   v: 1;
+  /** Penanda pemain. Kemajuan lama belum punya id dan dianggap pemain 'utama'. */
+  id?: string;
   profil: Profil | null;
   tes: { mulai: number; tanggal?: string; lewat?: boolean; zona?: Partial<Record<ZonaId, number>> } | null;
+  /** Uji awal yang belum selesai, supaya bisa dilanjutkan. */
+  ujiJalan?: UjiAwal;
+  /** Hasil uji awal terakhir beserta soal-soalnya. */
+  hasilUji?: HasilUji;
   /** Zona yang terakhir dibuka di peta pulau. */
   zona?: ZonaId;
   /** Pulau yang terakhir dibuka. */
@@ -67,13 +74,13 @@ export const baru = (): State => ({
 export function muat(): State {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...baru(), ...JSON.parse(raw) };
+    if (raw) return perbaikiLama({ ...baru(), id: ID_LAMA, ...JSON.parse(raw) });
   } catch { /* penyimpanan tidak tersedia */ }
   return baru();
 }
-export function simpan(S: State) {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* abaikan */ }
-}
+export function simpan(S: State) { simpanPemain(S); }
+/** Pemain baru dengan penanda sendiri. */
+export const pemainBaru = (): State => ({ ...baru(), id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
 
 // ---------- tanggal lokal ----------
 export const fmt = (d: Date) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -124,20 +131,57 @@ export const zonaSelesai = (S: State, z: InfoZona) => posisiZona(S, z) === null;
 export const pulauSelesai = (S: State, p: number) => zonaPulau(p).every((z) => zonaSelesai(S, z)) && misiSelesai(S, p);
 /** Persentase level utama zona yang sudah dikuasai. */
 export const persenZona = (S: State, z: InfoZona) => Math.round((z.main.filter((id) => kuasai(S, id)).length / z.main.length) * 100);
+/** Pulau tempat anak mulai: nilai tengah titik mulai kelima bidang di uji awal, atau pulau gerbang tertinggi yang sudah lulus.
+    Bonus dan misi di pulau sebelumnya tetap bisa dimainkan sebagai latihan tambahan, tapi tidak wajib lagi. */
+export function pulauAwal(S: State): number {
+  const Z = S.tes?.zona, urut = Z ? ELEMEN.map((z) => pulauLevel(z.id, Z[z.id] ?? 1)).sort((a, b) => a - b) : [1, 1, 1];
+  const gerbang = Math.max(1, ...PULAU_ISI.filter((p) => gerbangLulus(S, p.no)).map((p) => p.no));
+  return Math.min(PULAU_ISI.length, Math.max(urut[Math.floor(urut.length / 2)], gerbang));
+}
+/** Titik mulai bidang ini ada di pulau yang lebih jauh, jadi zonanya sudah terlampaui. */
+const terlampaui = (S: State, z: InfoZona) => pulauLevel(z.elemen, S.tes?.zona?.[z.elemen] ?? 1) > z.pulau;
+/** Level berikutnya di satu bidang mulai dari titik mulainya, sampai sebelum pulau `p`. Untuk bidang yang mulai lebih awal dari pulau anak. */
+const bekal = (S: State, elemen: ZonaId, p: number): NodeId | undefined =>
+  tangga(elemen).slice((S.tes?.zona?.[elemen] ?? 1) - 1).find((id) => ZONA_BY[NODE[id].zona].pulau < p && !kuasai(S, id) && terbuka(S, id));
+/** Tempat berikutnya di peta, dimulai dari pulau yang sesuai dengan hasil uji awal. */
 export function posisi(S: State): { id: string; nama: string; pulau: number } {
-  for (const P of PULAU_ISI) {
+  const di = (id: NodeId) => { const z = ZONA_BY[NODE[id].zona], P = PULAU_ISI[z.pulau - 1]; return { id, nama: P.nama + ' · ' + z.nama + ': ' + NODE[id].title, pulau: z.pulau }; };
+  for (const P of PULAU_ISI.slice(pulauAwal(S) - 1)) {
     const zs = zonaPulau(P.no), gerbang = { id: 'gerbang', nama: 'Gerbang ke ' + P.nama, pulau: P.no - 1 };
     if (!zs.some((z) => zonaTerbuka(S, z))) return gerbang;
     for (const z of zs) {
-      if (!zonaTerbuka(S, z)) continue;
+      if (!zonaTerbuka(S, z) || terlampaui(S, z)) continue;
       const id = posisiZona(S, z);
-      if (id) return { id, nama: P.nama + ' · ' + z.nama + ': ' + NODE[id].title, pulau: P.no };
+      if (id) return di(id);
     }
+    // Bidang yang mulai lebih awal: lanjutkan dari titik mulainya sebelum mencoba gerbang.
+    for (const z of zs) if (!zonaTerbuka(S, z)) { const id = bekal(S, z.elemen, P.no); if (id) return di(id); }
     if (zs.some((z) => !zonaTerbuka(S, z))) return gerbang;
-    if (!misiSelesai(S, P.no)) return { id: 'misi', nama: P.misi, pulau: P.no };
+    // Pulau terakhir belum punya lanjutan, jadi bonusnya ditawarkan juga ke anak yang sudah menuntaskan levelnya.
+    const akhir = P.no === PULAU_ISI.length;
+    if (akhir) for (const z of zs) { const id = posisiZona(S, z); if (id) return di(id); }
+    if (!misiSelesai(S, P.no) && (akhir || !zs.every((z) => terlampaui(S, z)))) return { id: 'misi', nama: P.misi, pulau: P.no };
   }
   const n = PULAU_ISI.length + 1;
   return { id: 'gerbang' + n, nama: 'Gerbang ke ' + NAMA_PULAU[n - 1] + ' (segera)', pulau: PULAU_ISI.length };
+}
+/** Titik mulai kelima bidang di awal satu pulau. */
+export const mulaiDiPulau = (p: number): Partial<Record<ZonaId, number>> => Object.fromEntries(ELEMEN.map((z) => [z.id, awalBidang(z.id, p)]));
+/** Melewati uji awal: anak mulai di pulau untuk kelasnya, tanpa menandai level apa pun sebagai dikuasai. */
+export function lewatiUji(S: State) {
+  const p = pulauMain(S.profil?.kelas ?? 1), zona = mulaiDiPulau(p);
+  S.tes = { mulai: zona.bilangan ?? 1, lewat: true, zona };
+  delete S.ujiJalan;
+  S.pulau = p; S.zona = zonaPulau(p)[0].id;
+}
+/** Kemajuan dari versi sebelumnya: anak kelas atas yang tidak lulus satu level pun (atau melewati uji awal dan belum bermain) dulu selalu ditaruh di Pulau 1. */
+export function perbaikiLama(S: State): State {
+  const p = S.profil ? pulauMain(S.profil.kelas) : 1;
+  if (p === 1 || !S.tes || S.hasilUji) return S;
+  if (S.tes.lewat) { if (!S.tes.zona && !Object.keys(S.nodes).length && !S.gerbang) lewatiUji(S); return S; }
+  // Titik mulai 1 berarti tidak ada level yang lulus di bidang itu. Uji awal dulu tidak menyimpan sampai mana, jadi dipakai satu pulau sebelum kelasnya.
+  if (S.tes.zona) for (const z of ELEMEN) if ((S.tes.zona[z.id] ?? 1) === 1) S.tes.zona[z.id] = awalBidang(z.id, p - 1);
+  return S;
 }
 /** Mencatat hasil gerbang. Bila lulus, semua level utama pulau sebelumnya ditandai dikuasai (lompat maju). */
 export function catatGerbang(S: State, p: number, skor: number, lulus: boolean) {

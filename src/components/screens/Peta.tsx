@@ -2,7 +2,7 @@
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
-import { LENCANA, SYARAT_MISI, TARGET_DETIK, bonusWajib, gerbangLulus, kuasai, misiSelesai, misiTerbuka, pelindungAda, persenZona, posisi, posisiZona, pulauSelesai, pulauTerbuka, terbuka, today, zonaSelesai, zonaTerbuka } from '@/lib/store.ts';
+import { LENCANA, SYARAT_MISI, TARGET_DETIK, bonusWajib, gerbangLulus, kuasai, misiSelesai, misiTerbuka, pelindungAda, persenZona, posisi, pulauAwal, posisiZona, pulauSelesai, pulauTerbuka, terbuka, today, zonaSelesai, zonaTerbuka } from '@/lib/store.ts';
 import { Bintang, Kaki, Svg, TopBar, useGame } from '../ui.tsx';
 import { PetaPulau } from '../PetaPulau.tsx';
 import { hiasan, pulau as gambarPulau } from '@/lib/seni.ts';
@@ -26,10 +26,16 @@ export function Dunia() {
             <Svg className="tokoh" html={G.syamsi(96)} />
             <div className="kt">
               <h1>Halo, {S.profil?.nama || 'Petualang'}!</h1>
+              {S.profil ? <p className="kelasku"><span>Kelas {S.profil.kelas}</span><span>{E.faseKelas(S.profil.kelas)}</span><span>Kurikulum {S.profil.mode}</span></p> : null}
               <p>{level ? <>Berikutnya: <b>{level.title}</b> di {E.PULAU_ISI[kini - 1].nama}.</> : <>Berikutnya: <b>{pos.nama}</b>.</>}</p>
               <div className="goal"><span className="small">Hari ini {Math.floor(det / 60)} dari {TARGET_DETIK / 60} menit</span><div className="bar"><i style={{ width: Math.min(100, Math.round((det / TARGET_DETIK) * 100)) + '%' }} /></div></div>
             </div>
             <button className="btn" onClick={() => (level ? go('level', { node: pos.id }) : go('pulau', { pulau: kini }))}>Lanjutkan <Svg html={G.icon('next', 20)} /></button>
+            <div className="pintas">
+              {S.hasilUji || S.tes?.zona ? <button className="link" onClick={() => go('tesHasil')}>Hasil uji awal</button>
+                : <button className="link" onClick={() => go('tesIntro')}>{S.ujiJalan?.catatan.length ? 'Lanjutkan uji awal' : 'Ikuti uji awal'}</button>}
+              <button className="link" onClick={() => go('pemain')}>Ganti pemain</button>
+            </div>
           </div>
           <PetaPulau onPilih={(no) => go('pulau', { pulau: no })} onKunci={kunci}
             status={(no) => (no > E.PULAU_ISI.length ? 'segera' : no === kini ? 'kini' : pulauTerbuka(S, no) ? 'buka' : 'kunci')} />
@@ -59,10 +65,13 @@ export function Pulau() {
   const pilihZona = (id: E.ZonaId) => { ubah((S2) => { S2.zona = id; S2.pulau = no; }); go('pulau', { zona: id, pulau: no }); };
   const pilihPulau = (n: number) => { ubah((S2) => { S2.pulau = n; }); go('pulau', { pulau: n }); };
   const kunciPesan = (id: NodeId) => {
+    const lebihAwal = !buka && S.tes?.zona ? E.tangga(zona.elemen)[(S.tes.zona[zona.elemen] ?? 1) - 1] : null;
+    if (lebihAwal && no <= pulauAwal(S)) return 'Di bidang ' + zona.nama + ' kamu mulai lebih awal, dari ' + E.NODE[lebihAwal].title + ' di ' + E.PULAU_ISI[E.ZONA_BY[E.NODE[lebihAwal].zona].pulau - 1].nama + '. Zona ini terbuka setelah Gerbang Pulau ' + no + '.';
     if (!buka) return 'Zona ini terbuka setelah kamu lulus Gerbang Pulau ' + no + ' di peta ' + E.PULAU_ISI[no - 2].nama + '.';
     const syarat = zona.syarat[id];
     return syarat ? 'Level bonus ini terbuka setelah ' + E.NODE[syarat].title + ' dikuasai.' : 'Kuasai level sebelumnya dulu (minimal 2 bintang).';
   };
+  const awal = pulauAwal(S);
   const misiBuka = misiTerbuka(S, no);
   const tampilMisi = no === 1 ? zona.id === 'bilangan' : no === 2 ? zona.id === 'bilangan2' || zona.id === 'data2' : no === 3 ? zona.id === 'ukur3' || zona.id === 'geo3' : no === 4 ? zona.id === 'bilangan4' || zona.id === 'geo4' : zona.id === 'aljabar5' || zona.id === 'data5';
   const layarMisi = no === 1 ? 'misi' : no === 2 ? 'pesta' : no === 3 ? 'taman' : no === 4 ? 'harta' : 'paket';
@@ -78,7 +87,7 @@ export function Pulau() {
   };
   for (const id of zona.seq) {
     const N = E.NODE[id], n = S.nodes[id], open = terbuka(S, id), ok = kuasai(S, id);
-    const tag = N.bonus ? 'Bonus Cambridge' + (bonusWajib(S) ? ', wajib' : ', pilihan') : n?.tes && !n.bintang ? 'Lulus tes' : '';
+    const tag = N.bonus ? 'Bonus Cambridge' + (bonusWajib(S) && no >= awal ? ', wajib' : ', pilihan') : n?.tes && !n.bintang ? 'Lulus tes' : '';
     taruh((open ? (ok ? 'jadi' : 'buka') : 'lock') + (pos === id && buka ? ' now' : ''), (
       <>
         <span className="dot">{!open ? <Svg html={G.icon('lock', 26)} /> : N.bonus ? <span style={{ fontSize: id === 'bonus' ? 17 : 15 }}>{id === 'bonus' ? '2·5·10' : N.short}</span> : zona.main.indexOf(id) + 1}</span>
@@ -127,6 +136,12 @@ export function Pulau() {
         {pulauIni.length > 1 ? (
           <div className="pulau-tab" role="group" aria-label="Pilih pulau">
             {pulauIni.map((p) => <button key={p.no} ref={p.no === no ? tampakkan : undefined} aria-pressed={p.no === no} onClick={() => pilihPulau(p.no)}>{p.no}. {p.nama}</button>)}
+          </div>
+        ) : null}
+        {no < awal ? (
+          <div className="card latihan">
+            <p><b>{P.nama} adalah latihan tambahan.</b> Bonus dan misinya boleh dimainkan, tapi tidak wajib. Pulaumu sekarang {E.PULAU_ISI[awal - 1].nama}.</p>
+            <button className="btn alt" onClick={() => pilihPulau(awal)}>Ke {E.PULAU_ISI[awal - 1].nama}</button>
           </div>
         ) : null}
         <div className="zones" role="tablist" aria-label={'Zona ' + P.nama}>

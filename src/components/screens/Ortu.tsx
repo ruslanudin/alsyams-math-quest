@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
-import { HARI, TARGET_DETIK, addDays, baru, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, pulauTerbuka, rangkaian, today, type Mode } from '@/lib/store.ts';
+import { HARI, TARGET_DETIK, addDays, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, pulauTerbuka, rangkaian, today, type Mode } from '@/lib/store.ts';
+import { ringkasUji } from '@/lib/ujiawal.ts';
 import { pulau } from '@/lib/seni.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { labelMinat } from './Awal.tsx';
@@ -35,7 +36,7 @@ export function GerbangOrtu() {
 }
 
 export function Ortu() {
-  const { S, ubah, go } = useGame();
+  const { S, ubah, go, hapusPemain } = useGame();
   const [hapus, setHapus] = useState(false);
   if (!S.profil) return null;
   const pos = posisi(S);
@@ -45,6 +46,7 @@ export function Ortu() {
   const sulit = (Object.entries(S.stat) as [NodeId, { soal: number; pertama: number; bantu: number }][])
     .filter(([, s]) => s.soal >= 3).map(([id, s]) => ({ id, acc: s.pertama / s.soal, s }))
     .filter((x) => x.acc < 0.8).sort((x, y) => x.acc - y.acc).slice(0, 3);
+  const uji = ringkasUji(S);
   const pulauIni = E.PULAU_ISI[pos.pulau - 1] ?? E.PULAU_ISI[0];
   const persenPulau = (p: number) => {
     const zs = E.zonaPulau(p);
@@ -75,6 +77,22 @@ export function Ortu() {
               </div>
             ))}
             {gerbang.map(({ no, g }) => <p key={no} className="small muted" style={{ marginTop: 6 }}>Gerbang Pulau {no}: {g ? (g.lulus ? 'lulus' : 'belum lulus') + ', skor terbaik ' + g.skor + '/' + E.GERBANG_SOAL : 'belum dicoba'}</p>)}</div>
+        </div>
+        <div className="card">
+          <h2 className="h3">Hasil uji awal</h2>
+          {uji ? (
+            <>
+              <p className="num" style={{ margin: '8px 0 4px', fontSize: 26, fontWeight: 800 }}>{uji.tingkat}</p>
+              <p className="muted small">{uji.dari ? uji.benar + ' dari ' + uji.dari + ' soal benar. ' : ''}Tingkat kelas adalah perkiraan, bukan penilaian resmi.</p>
+              <ul className="ujiringkas">{uji.bidang.map((b) => <li key={b.id}><span>{b.nama}</span><span>{b.dari ? b.benar + ' dari ' + b.dari + ' benar' : b.tingkat}</span></li>)}</ul>
+              <button className="btn alt" onClick={() => go('tesHasil', { dari: 'ortu' })}>{uji.rinci ? 'Lihat rincian dan pembahasan' : 'Lihat rincian'}</button>
+            </>
+          ) : (
+            <>
+              <p className="muted">{S.ujiJalan?.catatan.length ? 'Uji awal belum selesai. Jawaban sejauh ini tersimpan.' : 'Uji awal belum dikerjakan.'}</p>
+              <button className="btn alt" style={{ marginTop: 10 }} onClick={() => go('tesIntro')}>{S.ujiJalan?.catatan.length ? 'Lanjutkan uji awal' : 'Ikuti uji awal'}</button>
+            </>
+          )}
         </div>
         <div className="card">
           <h2 className="h3">Kemajuan per zona</h2>
@@ -158,12 +176,12 @@ export function Ortu() {
             <input type="checkbox" id="setUji" checked={S.set.ujiBuka} onChange={(e) => ubah((S2) => { S2.set.ujiBuka = e.target.checked; })} /></label>
           {hapus ? (
             <div className="row" style={{ marginTop: 10 }}>
-              <span style={{ fontWeight: 800, color: 'var(--coral)' }}>Hapus semua kemajuan di perangkat ini?</span>
+              <span style={{ fontWeight: 800, color: 'var(--coral)' }}>Hapus semua kemajuan {S.profil.nama || 'pemain ini'}? Ini tidak bisa dibatalkan.</span>
               <button className="btn alt" onClick={() => setHapus(false)}>Batal</button>
-              <button className="btn" onClick={() => { ubah((S2) => { Object.assign(S2, baru()); }); go('sambut'); }}>Ya, hapus</button>
+              <button className="btn" onClick={hapusPemain}>Ya, hapus</button>
             </div>
-          ) : <button className="link" style={{ paddingLeft: 0 }} onClick={() => setHapus(true)}>Hapus kemajuan dan mulai dari awal</button>}
-          <p className="small muted" style={{ marginTop: 6 }}>Kemajuan tersimpan di browser perangkat ini saja.</p>
+          ) : <button className="link" style={{ paddingLeft: 0 }} onClick={() => setHapus(true)}>Hapus kemajuan {S.profil.nama || 'pemain ini'}</button>}
+          <p className="small muted" style={{ marginTop: 6 }}>Kemajuan tersimpan di browser perangkat ini saja. Pemain lain tidak ikut terhapus.</p>
         </div>
         <button className="btn wide" onClick={() => go('pulau', { pulau: pos.pulau })}>Kembali ke {pulauIni.nama}</button>
       </div>

@@ -1,9 +1,12 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { TARGET_DETIK, capaiTarget, muat, simpan, today, type State } from '@/lib/store.ts';
+import { hapusAktif, jadikanAktif, pilihPemain } from '@/lib/kunci.ts';
+import { TARGET_DETIK, baru, capaiTarget, muat, pemainBaru, simpan, today, type Profil, type State } from '@/lib/store.ts';
 import { ucap } from '@/lib/suara.ts';
 import { GameCtx, type Layar } from './ui.tsx';
-import { Kenalan, Minat, TesHasil, TesIntro, TesPenempatan } from './screens/Awal.tsx';
+import { Kenalan, Minat, TesIntro } from './screens/Awal.tsx';
+import { TesHasil, TesPenempatan } from './screens/Uji.tsx';
+import { PilihPemain } from './screens/Pemain.tsx';
 import { Dunia, Pulau } from './screens/Peta.tsx';
 import { Level, LevelAkhir } from './screens/Level.tsx';
 import { Misi } from './screens/Misi.tsx';
@@ -15,18 +18,26 @@ import { Harta } from './screens/Harta.tsx';
 import { Paket } from './screens/Paket.tsx';
 
 const LAYAR: Record<Exclude<Layar, 'sambut'>, () => React.ReactNode> = {
-  kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
+  pemain: PilihPemain, kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
   dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu, gerbang: Gerbang, pesta: Pesta, taman: Taman, harta: Harta, paket: Paket,
 };
 const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket'];
 
-export interface PropsGame { /** Kembali ke halaman awal. */ keluar: () => void }
+export interface PropsGame {
+  /** Kembali ke halaman awal. */
+  keluar: () => void;
+  /** Tujuan dari halaman awal: melanjutkan pemain aktif, memilih pemain, atau berkenalan sebagai pemain baru. */
+  mulai: 'lanjut' | 'pemain' | 'baru';
+}
+type LayarGame = Exclude<Layar, 'sambut'>;
+/** Layar pertama seorang pemain: uji yang belum tuntas, hasil uji yang belum sempat dilihat, atau peta. */
+const layarAwal = (S: State): LayarGame => (!S.profil ? 'kenalan' : !S.tes ? 'tesIntro' : S.hasilUji && !S.hasilUji.dilihat ? 'tesHasil' : 'dunia');
 
-export default function Game({ keluar }: PropsGame) {
+export default function Game({ keluar, mulai }: PropsGame) {
   // Komponen ini hanya dimuat di browser (lihat App.tsx), jadi kemajuan bisa langsung dibaca dari localStorage.
   const [S, setS] = useState<State>(muat);
   const ref = useRef<State>(S);
-  const [nav, setNav] = useState<{ layar: Exclude<Layar, 'sambut'>; data: Record<string, unknown>; k: number }>(() => ({ layar: S.profil ? (S.tes ? 'dunia' : 'tesIntro') : 'kenalan', data: {}, k: 0 }));
+  const [nav, setNav] = useState<{ layar: LayarGame; data: Record<string, unknown>; k: number }>(() => ({ layar: mulai === 'pemain' ? 'pemain' : mulai === 'baru' ? 'kenalan' : layarAwal(S), data: {}, k: 0 }));
   const navRef = useRef(nav);
   navRef.current = nav;
   const [pesan, setPesan] = useState<string | null>(null);
@@ -45,6 +56,25 @@ export default function Game({ keluar }: PropsGame) {
     setNav((n) => ({ layar, data, k: n.k + 1 }));
     try { window.scrollTo(0, 0); } catch { /* abaikan */ }
   }, [keluar]);
+  /** Mengganti seluruh keadaan dengan pemain lain. Kemajuan pemain sekarang disimpan dulu. */
+  const pakai = useCallback((ganti: () => boolean) => {
+    simpan(ref.current);
+    if (!ganti()) return false;
+    ref.current = muat();
+    setS(ref.current);
+    return true;
+  }, []);
+  const kenalkan = useCallback((profil: Profil) => {
+    const P = pemainBaru();
+    P.profil = profil; P.set.bacakan = profil.kelas === 1;
+    return pakai(() => jadikanAktif(P));
+  }, [pakai]);
+  const gantiPemain = useCallback((id: string) => {
+    if (!pakai(() => pilihPemain(id))) return false;
+    go(layarAwal(ref.current));
+    return true;
+  }, [pakai, go]);
+  const hapusPemain = useCallback(() => { hapusAktif(); ref.current = baru(); setS(ref.current); keluar(); }, [keluar]);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const toast = useCallback((m: string) => {
     setPesan(m);
@@ -70,12 +100,12 @@ export default function Game({ keluar }: PropsGame) {
         ubah((x) => { x.waktu[t] = S2.waktu[t]; capaiTarget(x, t).forEach((m) => toast(m)); });
       } else if (S2.waktu[t] % 15 === 0) simpan(S2);
     }, 1000);
-    return () => { clearInterval(id); document.removeEventListener('pointerdown', tandai); document.removeEventListener('keydown', tandai); };
+    return () => { if (ref.current.profil) simpan(ref.current); clearInterval(id); document.removeEventListener('pointerdown', tandai); document.removeEventListener('keydown', tandai); };
   }, [ubah, toast]);
 
   const Layar = LAYAR[nav.layar];
   return (
-    <GameCtx.Provider value={{ S, ubah, go, data: nav.data, toast, bacakan }}>
+    <GameCtx.Provider value={{ S, ubah, go, data: nav.data, toast, bacakan, kenalkan, gantiPemain, hapusPemain }}>
       <main id="app" className={'ly-' + nav.layar} key={nav.k}><Layar /></main>
       {pesan ? <div className="toast" role="status">{pesan}</div> : null}
     </GameCtx.Provider>
