@@ -44,6 +44,10 @@ tkakt:{s:P(6,{}),k:[...TK('Mulai'),cariBentuk('.benarsalah'),async(d)=>{const b=
 tkahs:{s:P(6,{}),k:[...TK('Mulai'),async(d)=>{for(let k=0;k<9;k++){const c=d.querySelector('.card.q .ch');if(c)c.click();else for(const x of d.querySelectorAll('.benarsalah li button:first-child,.centangan button:nth-child(-n+2)')){x.click();await tidur(20)}await tidur(20);[...d.querySelectorAll('.tkanav button')].pop().click();await tidur(30)}},'Selesai','lihat hasil']},
 });
 ADEGAN.tkahs2={...ADEGAN.tkahs,g:700};ADEGAN.tkakt2={...ADEGAN.tkakt,g:520};
+Object.assign(ADEGAN,{
+soalawal:{s:P(8,{}),k:['Lanjut sebagai','Lanjutkan',async(d)=>{const n=d.querySelector('.path .node.cur')||[...d.querySelectorAll('.path .node')].find(x=>!x.disabled);if(n)n.click();await tidur(120)}]},
+soalbantu:{s:P(8,{}),k:['Lanjut sebagai','Lanjutkan',async(d)=>{const n=d.querySelector('.path .node.cur')||[...d.querySelectorAll('.path .node')].find(x=>!x.disabled);if(n)n.click();await tidur(120)},'Petunjuk 1 dari 5']},
+});
 
 const [tema,lebar,tinggi,daftar]=decodeURIComponent(location.hash.slice(1)).split(';');
 const tidur=(ms)=>new Promise(r=>setTimeout(r,ms));
