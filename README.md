@@ -108,7 +108,9 @@ npm run build
 | `src/lib/gfx2.ts` | Gambar SVG Pulau 2: blok ribuan, susun bersusun, larik, pecahan, termometer, penggaris, timbangan, petak, kubus, segi banyak, jam 24 jam, jaring-jaring, koordinat, tabel, diagram batang dan titik |
 | `src/lib/store.ts` | Keadaan pemain dan aturan kemajuan, disimpan di `localStorage` |
 | `src/lib/supabase.ts` | Klien Supabase dan fungsi simpan kemajuan (belum dipakai antarmuka) |
-| `src/lib/seni.ts` | Gambar asli yang dipakai halaman awal dan peta: Kapten Syams, sembilan pulau, kapal pinisi, poster misi, ikon |
+| `src/lib/seni.ts` | Gambar asli yang dipakai permainan dan peta: Kapten Syams, sembilan pulau, kapal pinisi, poster misi, ikon |
+| `src/lib/awal.ts` | Isi halaman awal: soal per kelas, contoh Detektif Kesalahan, misi, dan ruas dua kurikulum |
+| `src/gambar/` | Gambar 3D halaman awal, dibuat sendiri untuk aplikasi ini |
 | `src/lib/kunci.ts` | Penyimpanan beberapa pemain di perangkat, dipisah supaya halaman awal tidak memuat mesin soal |
 | `src/lib/ujiawal.ts` | Uji awal: jeda dan lanjut, batas jumlah soal, ringkasan hasil, dan penerapannya ke kemajuan pemain |
 | `src/lib/pola.ts` | Detektif Kesalahan: daftar jebakan dan aturan pengenalnya, catatan per pemain, syarat sebuah pola disebut kasus, dan latihan terarah |
@@ -121,7 +123,8 @@ npm run build
 | `src/lib/luring.ts`, `public/sw.js` | Mode tanpa internet |
 | `src/lib/perayaan.ts` | Percikan dan kembang api di satu kanvas ringan |
 | `src/components/App.tsx` | Halaman awal dirender di server; permainan (`Game.tsx`) baru diunduh saat anak mulai |
-| `src/components/Landing.tsx`, `PetaPulau.tsx` | Halaman awal dengan soal contoh, dan peta rute sembilan pulau yang juga dipakai di peta dunia |
+| `src/components/Landing.tsx`, `Landing.module.css` | Halaman awal: pilih kelas, jawab satu soal dari gambar pulaunya, lalu kelas itu dibawa ke perkenalan |
+| `src/components/PetaPulau.tsx` | Peta rute sembilan pulau di peta dunia |
 | `src/components/` | Layar React: awal dan tes, peta, level, misi Warung Mini, gerbang, misi Pesta Kelas, misi Taman Sekolah, misi Peta Harta Karun, misi Paket Data Termurah, misi Tangga Pemadam, orang tua |
 | `supabase/migrations/` | Skema tabel `anak`, `kemajuan`, `percobaan` dengan Row Level Security per keluarga |
 | `tests/engine.test.ts` | Uji zona Bilangan: setiap kunci dihitung ulang dari teks soal |
@@ -130,6 +133,7 @@ npm run build
 | `tests/pulau4.test.ts` | Uji Pulau 4 (1.500 soal acak per level): kunci dihitung ulang secara mandiri (bilangan bulat dan rasional, persamaan diperiksa dengan substitusi, bentuk aljabar dibandingkan sebagai fungsi, sudut dari gambar, tabel jenis data, simetri, dan peluang), pilihan tidak ada yang bernilai sama, petunjuk tidak menyebut jawaban, gambar tidak terlalu lebar, misi Peta Harta Karun 3.000 kali, gerbang, tes penempatan kelas 7, aturan buka zona dan lencana |
 | `tests/pulau5.test.ts` | Uji Pulau 5 (1.500 soal acak per level): kunci dihitung ulang secara mandiri (notasi ilmiah dan pangkat sebagai bilangan, persen dengan bilangan bulat, fungsi dan pertidaksamaan diperiksa dengan substitusi, luas dan volume dari ukuran, sudut dan bearing dari gambar, peluang dari ruang sampel), pilihan tidak ada yang bernilai sama, petunjuk tidak menyebut jawaban, gambar tidak terlalu lebar, misi Paket Data Termurah 3.000 kali, gerbang, tes penempatan kelas 8, aturan buka zona dan lencana |
 | `tests/pulau6.test.ts` | Uji Pulau 6 (1.500 soal acak per level): kunci dihitung ulang secara mandiri (akar dan pangkat sebagai bilangan, sistem persamaan diperiksa dengan substitusi, bentuk kuadrat dibandingkan sebagai fungsi, luas dan volume dari ukuran, transformasi dari koordinat, peluang dari ruang sampel), pilihan tidak ada yang bernilai sama, petunjuk tidak menyebut jawaban, misi Tangga Pemadam 3.000 kali, gerbang, tes penempatan kelas 9, aturan buka zona dan lencana |
+| `tests/awal.test.ts` | Uji halaman awal: kunci soal dihitung ulang, nama jebakan dan ruas kurikulum sama dengan isi aplikasi |
 | `tests/seni.test.ts` | Uji gambar halaman awal: jumlah pulau dan level di teks sama dengan isi mesin soal |
 | `tests/ujiawal.test.ts` | Uji titik mulai kelas 1 sampai 9 di ketiga kurikulum, hitungan soal, hasil dan pembahasan, uji ulang, dan pemain dari versi lama |
 | `tests/pemain.test.ts` | Uji beberapa pemain: ganti, tambah, hapus, dua tab, dan penyimpanan penuh |

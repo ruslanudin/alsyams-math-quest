@@ -37,6 +37,8 @@ export interface PropsGame {
   keluar: () => void;
   /** Tujuan dari halaman awal: melanjutkan pemain aktif, memilih pemain, atau berkenalan sebagai pemain baru. */
   mulai: 'lanjut' | 'pemain' | 'baru';
+  /** Kelas yang sudah dipilih di halaman awal, supaya pemain baru tidak memilih dua kali. */
+  kelas?: number;
 }
 type LayarGame = Exclude<Layar, 'sambut'>;
 /** Layar pertama seorang pemain: uji yang belum tuntas, hasil uji yang belum sempat dilihat, atau peta. */
@@ -45,11 +47,11 @@ const layarAwal = (S: State): LayarGame => (!S.profil ? 'kenalan' : !S.tes ? 'te
 /** Membuka pemain aktif. Catatan jebakan pemain lama diisi dari uji awalnya. */
 const buka = (): State => { const S = muat(); polaDariUji(S); return S; };
 
-export default function Game({ keluar, mulai }: PropsGame) {
+export default function Game({ keluar, mulai, kelas }: PropsGame) {
   // Komponen ini hanya dimuat di browser (lihat App.tsx), jadi kemajuan bisa langsung dibaca dari localStorage.
   const [S, setS] = useState<State>(buka);
   const ref = useRef<State>(S);
-  const [nav, setNav] = useState<{ layar: LayarGame; data: Record<string, unknown>; k: number }>(() => ({ layar: mulai === 'pemain' ? 'pemain' : mulai === 'baru' ? 'kenalan' : layarAwal(S), data: {}, k: 0 }));
+  const [nav, setNav] = useState<{ layar: LayarGame; data: Record<string, unknown>; k: number }>(() => ({ layar: mulai === 'pemain' ? 'pemain' : mulai === 'baru' ? 'kenalan' : layarAwal(S), data: mulai === 'baru' && kelas ? { kelas } : {}, k: 0 }));
   const navRef = useRef(nav);
   navRef.current = nav;
   const [pesan, setPesan] = useState<string | null>(null);
