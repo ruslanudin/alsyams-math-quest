@@ -34,6 +34,16 @@ const RAP={...MAJU,waktu:{[tg(0)]:480,[tg(1)]:760,[tg(3)]:640,[tg(4)]:300,[tg(8)
 const KEORTU=ADEGAN.ortupola.k.slice(0,4);
 Object.assign(ADEGAN,{rapor:{s:P(4,RAP),k:[...KEORTU,'Buka rapor']},rapor2:{s:P(4,RAP),k:[...KEORTU,'Buka rapor'],g:640},rapor3:{s:P(4,RAP),k:[...KEORTU,'Buka rapor'],g:1300},krapor:{s:P(4,RAP),k:KEORTU}});
 ADEGAN.cetak={s:P(4,RAP),k:[...KEORTU,'Buka rapor',async(d,w)=>{for(const st of d.styleSheets){let r;try{r=[...st.cssRules]}catch{continue}for(const x of r)if(x.media&&/print/.test(x.conditionText||x.media.mediaText)){const e=d.createElement('style');e.textContent=[...x.cssRules].filter(y=>!/^@page/.test(y.cssText)).map(y=>y.cssText).join('');d.head.append(e)}}}]};
+const TK=(n)=>[ 'Lanjut sebagai','Simulasi TKA',n];
+const cariBentuk=(f)=>async(d,w)=>{for(let k=0;k<30;k++){if(d.querySelector(f))return;const b=[...d.querySelectorAll('.tkanav button')].pop();b.click();await tidur(40)}};
+Object.assign(ADEGAN,{
+tka1:{s:P(6,{}),k:['Lanjut sebagai','Simulasi TKA']},tka1b:{s:P(6,{}),k:['Lanjut sebagai','Simulasi TKA','Tentang simulasi'],g:520},
+tkapg:{s:P(6,{}),k:[...TK('Mulai'),cariBentuk('.card.q .ch'),async(d)=>{d.querySelector('.card.q .ch').click()}]},
+tkamc:{s:P(9,{}),k:[...TK('Mulai'),cariBentuk('.centangan'),async(d)=>{d.querySelector('.centangan button').click()}]},
+tkakt:{s:P(6,{}),k:[...TK('Mulai'),cariBentuk('.benarsalah'),async(d)=>{const b=d.querySelectorAll('.benarsalah button');b[0].click();await tidur(40);d.querySelectorAll('.benarsalah button')[3].click();await tidur(40);d.querySelector('.ragu').click()}]},
+tkahs:{s:P(6,{}),k:[...TK('Mulai'),async(d)=>{for(let k=0;k<9;k++){const c=d.querySelector('.card.q .ch');if(c)c.click();else for(const x of d.querySelectorAll('.benarsalah li button:first-child,.centangan button:nth-child(-n+2)')){x.click();await tidur(20)}await tidur(20);[...d.querySelectorAll('.tkanav button')].pop().click();await tidur(30)}},'Selesai','lihat hasil']},
+});
+ADEGAN.tkahs2={...ADEGAN.tkahs,g:700};ADEGAN.tkakt2={...ADEGAN.tkakt,g:520};
 
 const [tema,lebar,tinggi,daftar]=decodeURIComponent(location.hash.slice(1)).split(';');
 const tidur=(ms)=>new Promise(r=>setTimeout(r,ms));
