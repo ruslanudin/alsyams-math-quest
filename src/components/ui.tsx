@@ -3,6 +3,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import * as G from '@/lib/gfx.ts';
 import type { Soal } from '@/lib/engine.ts';
 import { rangkaian, type State } from '@/lib/store.ts';
+import { Svg } from './Gambar.tsx';
 
 export type Layar =
   | 'sambut' | 'kenalan' | 'minat' | 'tesIntro' | 'tes' | 'tesHasil'
@@ -23,10 +24,7 @@ export const useGame = () => {
   return c;
 };
 
-/** Memasang string SVG dari src/lib/gfx.ts (gambar milik aplikasi, bukan masukan pengguna). */
-export function Svg({ html, className, style }: { html: string; className?: string; style?: React.CSSProperties }) {
-  return <span className={className} style={{ display: 'inline-flex', ...style }} dangerouslySetInnerHTML={{ __html: html }} />;
-}
+export { Svg };
 
 export const Bintang = ({ n, size = 16 }: { n: number; size?: number }) => (
   <>{[1, 2, 3].map((i) => <Svg key={i} html={G.star(size, i <= n)} />)}</>
@@ -36,22 +34,24 @@ export function TopBar() {
   const { S, go } = useGame();
   return (
     <header className="top">
-      <button className="ibtn" onClick={() => go('dunia')} aria-label="Peta dunia"><Svg html={G.icon('map')} /></button>
-      <div className="brand"><Svg html={G.syamsi(28)} /><span>Alsyams Math Quest</span></div>
-      <span className="chip" title="XP"><Svg html={G.koin(18)} /><span>{S.xp}</span><span className="sr"> XP</span></span>
-      <span className="chip" title="Rangkaian hari"><Svg html={G.icon('flame', 18, '#ffe27a')} /><span>{rangkaian(S)}</span><span className="sr"> hari</span></span>
-      <button className="ibtn" onClick={() => go('gerbangOrtu')} aria-label="Untuk orang tua"><Svg html={G.icon('user')} /></button>
+      <div className="top-isi">
+        <button className="ibtn" onClick={() => go('dunia')} aria-label="Peta dunia"><Svg html={G.icon('map')} /></button>
+        <button className="brand" onClick={() => go('sambut')} aria-label="Alsyams Math Quest, ke halaman awal"><Svg html={G.syamsi(34)} /><span>Alsyams Math Quest</span></button>
+        <span className="chip" title="XP"><Svg html={G.koin(18)} /><span>{S.xp}</span><span className="sr"> XP</span></span>
+        <span className="chip" title="Rangkaian hari"><Svg html={G.icon('flame', 18, 'var(--coral)')} /><span>{rangkaian(S)}</span><span className="sr"> hari</span></span>
+        <button className="ibtn" onClick={() => go('gerbangOrtu')} aria-label="Untuk orang tua"><Svg html={G.icon('user')} /></button>
+      </div>
     </header>
   );
 }
 
-export const Kaki = () => <footer className="foot">© 2026 alsyamsDev Production · Prototipe Pulau 1–5</footer>;
+export const Kaki = () => <footer className="foot">© 2026 alsyamsDev Production</footer>;
 
 export function Kembali({ ke, judul, kanan }: { ke: () => void; judul: string; kanan?: ReactNode }) {
   return (
     <div className="lvtop">
-      <button className="ibtn" style={{ background: 'var(--card)' }} onClick={ke} aria-label="Kembali"><Svg html={G.icon('back')} /></button>
-      <h3>{judul}</h3>
+      <button className="ibtn" onClick={ke} aria-label="Kembali"><Svg html={G.icon('back')} /></button>
+      <h1>{judul}</h1>
       {kanan}
     </div>
   );
@@ -59,23 +59,22 @@ export function Kembali({ ke, judul, kanan }: { ke: () => void; judul: string; k
 
 export function Mentor({ pesan, label, mood, children }: { pesan: string; label?: string; mood?: string; children?: ReactNode }) {
   return (
-    <div className="mentor">
-      <Svg html={G.syamsi(56, mood)} />
+    <div className="mentor"><div className="mentor-isi">
+      <Svg className="tokoh" html={G.syamsi(76, mood)} />
       <div className="bubble" aria-live="polite">
         <span className="who">Syamsi{label ? ' · ' + label : ''}</span>
-        <br />
-        {pesan}
+        <p>{pesan}</p>
         {children ? <div className="acts">{children}</div> : null}
       </div>
-    </div>
+    </div></div>
   );
 }
 
 export function Sapa({ children, mood }: { children: ReactNode; mood?: string }) {
   return (
-    <div className="row" style={{ flexWrap: 'nowrap' }}>
-      <Svg html={G.syamsi(72, mood)} />
-      <div className="bubble"><span className="who">Syamsi</span><br />{children}</div>
+    <div className="sapa">
+      <Svg className="tokoh" html={G.syamsi(104, mood)} />
+      <div className="bubble"><span className="who">Syamsi</span><p>{children}</p></div>
     </div>
   );
 }

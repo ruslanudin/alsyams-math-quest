@@ -91,8 +91,9 @@ export function Gerbang() {
     return (
       <>
         <TopBar />
-        <div className="wrap center" style={{ justifyContent: 'center' }}>
-          <Svg html={lulus ? G.lencana('gerbang' + ke, 110) : G.syamsi(100)} />
+        <div className="wrap center rayakan" data-b={lulus ? 3 : 1}>
+          <span className="konfeti" aria-hidden="true">{Array.from({ length: 16 }, (_, k) => <i key={k} />)}</span>
+          <Svg html={lulus ? G.lencana('gerbang' + ke, 150) : G.syamsi(140)} />
           <h2>{lulus ? 'Gerbang terbuka!' : 'Hampir!'}</h2>
           <div className="skor" aria-label={skor + ' dari ' + E.GERBANG_SOAL + ' benar'}>{semua.map((h, k) => <i key={k} className={h.pertamaBenar && h.petunjuk < 4 ? 'ok' : 'no'} />)}</div>
           <p style={{ fontSize: 20, fontWeight: 800 }}>{skor} dari {E.GERBANG_SOAL} benar di percobaan pertama</p>
@@ -111,17 +112,17 @@ export function Gerbang() {
   if (!q) return null;
   return (
     <>
-      <div className="wrap" style={{ paddingBottom: 8 }}>
+      <div className="wrap main">
         <div className="lvtop">
-          <button className="ibtn" style={{ background: 'var(--card)' }} onClick={() => go('pulau', { pulau: ke - 1 })} aria-label="Keluar dari gerbang"><Svg html={G.icon('back')} /></button>
-          <h3>Gerbang · {E.ZONA_BY[E.NODE[q.node].zona].nama}</h3>
-          <div className="dots" aria-label={'Soal ' + (i + 1) + ' dari ' + soal.length}>
+          <button className="ibtn" onClick={() => go('pulau', { pulau: ke - 1 })} aria-label="Keluar dari gerbang"><Svg html={G.icon('back')} /></button>
+          <h1>Gerbang · {E.ZONA_BY[E.NODE[q.node].zona].nama}</h1>
+          <div className="dots" role="img" aria-label={'Soal ' + (i + 1) + ' dari ' + soal.length}>
             {soal.map((_, k) => { const h = hasil[k]; return <i key={k} className={h ? (h.pertamaBenar && h.petunjuk < 4 ? 'ok' : 'help') : k === i ? 'cur' : ''} />; })}
           </div>
         </div>
         <KartuSoal key={i} q={q} salah={salah} benar={benar} kunci={cur.selesai} hintVis={tier >= 3} onJawab={jawab} />
       </div>
-      <Mentor pesan={pesan} mood={cur.selesai ? 'wow' : undefined} label={tier && !cur.selesai ? TINGKAT[tier - 1] : undefined}>
+      <Mentor pesan={pesan} mood={cur.selesai ? 'riang' : undefined} label={tier && !cur.selesai ? TINGKAT[tier - 1] : undefined}>
         {cur.selesai
           ? <button className="btn" onClick={lanjut} autoFocus>{i + 1 >= soal.length ? 'Lihat hasil' : 'Soal berikutnya'}</button>
           : tier < E.GERBANG_PETUNJUK ? <button className="btn alt" onClick={petunjuk}>Petunjuk {tier + 1} dari {E.GERBANG_PETUNJUK}</button> : <button className="btn alt" disabled>Petunjuk gerbang habis</button>}

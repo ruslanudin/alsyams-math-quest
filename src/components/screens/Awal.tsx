@@ -3,56 +3,62 @@ import { useEffect, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import { cekLencana, today, type Mode } from '@/lib/store.ts';
-import { Bintang, KartuSoal, Kaki, Sapa, Svg, TopBar, Mentor, useGame } from '../ui.tsx';
+import { Bintang, KartuSoal, Kaki, Sapa, Svg, Mentor, useGame } from '../ui.tsx';
 
-export function Sambut() {
-  const { go } = useGame();
+/** Bingkai layar perkenalan: langit, laut, dan jejak langkah supaya anak tahu sudah sampai mana. */
+function Bingkai({ langkah, children }: { langkah: 1 | 2 | 3; children: React.ReactNode }) {
+  const { go, data } = useGame();
   return (
     <>
-      <section className="hero" style={{ flex: 1, justifyContent: 'center', paddingBottom: 28 }}>
-        <Svg html={G.syamsi(130)} />
-        <h1>Alsyams Math Quest</h1>
-        <p style={{ fontSize: 18 }}>Petualangan matematika dari Pulau Hitung sampai Puncak Kalkulus, untuk SD, SMP, dan SMA.</p>
-        <div style={{ width: 'min(100%,360px)' }}>
-          <Svg html={G.peta({ pin: true }).replace('<svg ', '<svg style="width:100%;height:auto;max-height:42vh" ')} style={{ display: 'block' }} />
+      <div className="wrap awal">
+        <div className="lvtop">
+          <button className="ibtn" onClick={() => (langkah === 2 ? go('kenalan', data) : go('sambut'))} aria-label="Kembali"><Svg html={G.icon('back')} /></button>
+          <div className="dots" role="img" aria-label={'Langkah ' + langkah + ' dari 3'}>{[1, 2, 3].map((k) => <i key={k} className={k < langkah ? 'ok' : k === langkah ? 'cur' : ''} />)}</div>
         </div>
-        <button className="btn wide" style={{ maxWidth: 360 }} onClick={() => go('kenalan')} autoFocus>Mulai petualangan</button>
-      </section>
+        {children}
+      </div>
       <Kaki />
     </>
   );
 }
 
 export function Kenalan() {
-  const { go } = useGame();
-  const [nama, setNama] = useState('');
-  const [kelas, setKelas] = useState<number | null>(null);
-  const [mode, setMode] = useState<Mode | null>(null);
-  const opsi = <T,>(cur: T | null, val: T, set: (v: T) => void, label: string, small?: string) => (
-    <button className="opt" aria-pressed={cur === val} onClick={() => set(val)}>{label}{small ? <small>{small}</small> : null}</button>
-  );
+  const { go, data } = useGame();
+  const [nama, setNama] = useState(String(data.nama ?? ''));
+  const [kelas, setKelas] = useState<number | null>(data.kelas ? Number(data.kelas) : null);
+  const [mode, setMode] = useState<Mode | null>((data.mode as Mode) ?? null);
+  const jenjang = [{ j: 'SD', k: [1, 2, 3, 4, 5, 6] }, { j: 'SMP', k: [7, 8] }];
+  const kur: [Mode, string, string][] = [['nasional', 'Nasional', 'Kurikulum Merdeka'], ['cambridge', 'Cambridge', 'Stage 1–8'], ['gabungan', 'Gabungan', 'Keduanya']];
   return (
-    <>
-      <div className="wrap">
-        <Sapa>Halo, aku Syamsi! Aku akan menemanimu berpetualang. Kenalan dulu, yuk.</Sapa>
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <Bingkai langkah={1}>
+      <Sapa>Halo, aku Syamsi! Aku akan menemanimu berlayar. Kenalan dulu, yuk.</Sapa>
+      <div className="card form">
+        <div className="bagian">
           <label htmlFor="nama"><h3>Nama panggilanmu</h3></label>
           <input id="nama" className="field" maxLength={20} autoComplete="off" placeholder="Misalnya Dina" value={nama} onChange={(e) => setNama(e.target.value)} />
+        </div>
+        <div className="bagian">
           <h3>Kelas berapa?</h3>
-          <div className="opts" style={{ gridTemplateColumns: 'repeat(4,minmax(0,1fr))' }}>{[1, 2, 3, 4, 5, 6, 7, 8].map((k) => <span key={k} style={{ display: 'contents' }}>{opsi(kelas, k, setKelas, 'Kelas ' + k)}</span>)}</div>
-          <p className="muted small">Prototipe ini berisi Pulau 1 (kelas 1–2), Pulau 2 (kelas 3–4), Pulau 3 (kelas 5–6), Pulau 4 (kelas 7), dan Pulau 5 (kelas 8). Pulau untuk kelas 9 sampai SMA menyusul.</p>
-          <h3>Kurikulum</h3>
-          <div className="opts">
-            {opsi<Mode>(mode, 'nasional', setMode, 'Nasional', 'Kurikulum Merdeka')}
-            {opsi<Mode>(mode, 'cambridge', setMode, 'Cambridge', 'Stage 1–8')}
-            {opsi<Mode>(mode, 'gabungan', setMode, 'Gabungan', 'Keduanya')}
+          <div className="kelas">
+            {jenjang.map(({ j, k }) => (
+              <div key={j} className={'jenjang ' + j} role="group" aria-label={'Jenjang ' + j}><span>{j}</span>
+                {k.map((n) => <button key={n} className="opt" aria-pressed={kelas === n} onClick={() => setKelas(n)}><small>Kelas </small>{n}</button>)}
+              </div>
+            ))}
           </div>
-          <p className="muted small">Mode hanya mengubah level mana yang wajib. Level bonus Cambridge wajib di mode Cambridge dan Gabungan.</p>
+          <p className="muted small" aria-live="polite">{kelas ? 'Pulau untuk kelasmu: ' + E.PULAU_ISI[E.pulauKelas(kelas) - 1].nama + '. Tes singkat nanti bisa menggeser titik mulaimu.' : 'Pulau untuk kelas 9 sampai SMA segera hadir.'}</p>
+        </div>
+        <div className="bagian">
+          <h3>Kurikulum</h3>
+          <div className="opts tiga">
+            {kur.map(([v, t, d]) => <button key={v} className="opt" aria-pressed={mode === v} onClick={() => setMode(v)}>{t}<small>{d}</small></button>)}
+          </div>
+          <p className="muted small">Kurikulum hanya mengubah level yang wajib. Level bonus Cambridge wajib di pilihan Cambridge dan Gabungan.</p>
         </div>
         <button className="btn wide" disabled={!kelas || !mode} onClick={() => go('minat', { nama: nama.trim().slice(0, 20), kelas, mode })}>Lanjut</button>
+        {!kelas || !mode ? <p className="muted small tengah">Pilih kelas dan kurikulum untuk melanjutkan.</p> : null}
       </div>
-      <Kaki />
-    </>
+    </Bingkai>
   );
 }
 
@@ -74,36 +80,33 @@ export function Minat() {
     go('tesIntro');
   };
   return (
-    <>
-      <div className="wrap">
-        <Sapa>Kamu paling suka yang mana? Ceritanya nanti kusesuaikan.</Sapa>
-        <div className="opts" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
-          {MINAT.map((m) => (
-            <button key={m.id} className="opt" style={{ minHeight: 120, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, textAlign: 'center' }} onClick={() => pilih(m.id)}>
-              <Svg html={G.icon(m.ic, 44)} />{m.label}
-            </button>
-          ))}
-        </div>
+    <Bingkai langkah={2}>
+      <Sapa>Salam kenal{data.nama ? ', ' + String(data.nama) : ''}! Kamu paling suka yang mana?</Sapa>
+      <div className="minat">
+        {MINAT.map((m, i) => (
+          <button key={m.id} className={'opt m' + (i + 1)} onClick={() => pilih(m.id)}>
+            <Svg html={G.icon(m.ic, 44)} />{m.label}
+          </button>
+        ))}
       </div>
-      <Kaki />
-    </>
+    </Bingkai>
   );
 }
 
 export function TesIntro() {
   const { go, ubah } = useGame();
   return (
-    <>
-      <div className="wrap center">
-        <Svg html={G.syamsi(110)} />
-        <h2>Tes kecil dulu, ya</h2>
-        <p>Ini bukan ulangan. Ada lima bidang: Bilangan, Aljabar, Pengukuran, Geometri, serta Data dan Peluang. Jawab sebisanya, supaya aku tahu dari mana kamu mulai di setiap bidang.</p>
-        <p className="muted small">Paling banyak 34 soal, biasanya sekitar 15 sampai 20.</p>
+    <Bingkai langkah={3}>
+      <div className="card center tesintro">
+        <Svg html={G.syamsi(140)} />
+        <h1>Tes kecil dulu, ya</h1>
+        <p>Ini bukan ulangan. Jawab sebisanya, supaya aku tahu dari mana kamu mulai di setiap bidang.</p>
+        <ul className="bidang">{E.ELEMEN.map((z) => <li key={z.id} className={'z-' + z.id}><Svg html={G.lencana(z.id, 44)} />{z.nama}</li>)}</ul>
         <button className="btn wide" onClick={() => go('tes')} autoFocus>Mulai tes</button>
+        <p className="muted small">Biasanya 15 sampai 20 soal, paling banyak 34.</p>
         <button className="link" onClick={() => { ubah((S) => { S.tes = { mulai: 1, lewat: true }; }); go('dunia'); }}>Lewati, mulai dari awal</button>
       </div>
-      <Kaki />
-    </>
+    </Bingkai>
   );
 }
 
@@ -155,9 +158,8 @@ export function TesPenempatan() {
   };
   return (
     <>
-      <TopBar />
-      <div className="wrap">
-        <div className="lvtop"><h3>Tes penempatan · {E.ELEMEN[zi].nama}</h3><span className="muted" style={{ marginLeft: 'auto' }}>Soal {n + 1}</span></div>
+      <div className="wrap main">
+        <div className="lvtop"><h1>{E.ELEMEN[zi].nama}</h1><div className="dots" role="img" aria-label={'Bidang ' + (zi + 1) + ' dari ' + E.ELEMEN.length}>{E.ELEMEN.map((z, k) => <i key={z.id} className={k < zi ? 'ok' : k === zi ? 'cur' : ''} />)}</div><span className="muted small">Soal {n + 1}</span></div>
         <KartuSoal key={n} q={q} kunci={dijawab} benar={pilih} onJawab={jawab} />
       </div>
       <Mentor pesan={pesan || 'Pilih jawaban yang menurutmu benar.'}>
@@ -173,11 +175,11 @@ export function TesHasil() {
   const semua = E.ELEMEN.every((z) => (hasil[z.id] ?? 0) >= E.tangga(z.id).length);
   return (
     <>
-      <div className="wrap">
-        <Sapa mood="wow">{semua ? 'Wah, semua level di lima bidang sudah kamu kuasai!' : 'Terima kasih! Setiap bidang punya titik mulainya sendiri, bisa di pulau yang berbeda. Lihat di bawah, ya.'}</Sapa>
+      <div className="wrap awal">
+        <Sapa mood="riang">{semua ? 'Wah, semua level di lima bidang sudah kamu kuasai!' : 'Terima kasih! Setiap bidang punya titik mulainya sendiri, bisa di pulau yang berbeda. Lihat di bawah, ya.'}</Sapa>
         <div className="card">
-          <h3>Peta kekuatan</h3>
-          <div className="list" style={{ marginTop: 10 }}>
+          <h1 className="h3">Peta kekuatan</h1>
+          <div className="list kuat" style={{ marginTop: 10 }}>
             {E.ELEMEN.map((z) => {
               const lulus = hasil[z.id] ?? 0, T = E.tangga(z.id), id = T[lulus];
               const pulau = id ? E.PULAU_ISI[E.ZONA_BY[E.NODE[id].zona].pulau - 1].nama : '';

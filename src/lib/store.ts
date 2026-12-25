@@ -7,7 +7,8 @@ import type { RuteHarta } from './pulau4.ts';
 import type { PaketData } from './pulau5.ts';
 import type { Titik } from './pulau2.ts';
 
-export const KEY = 'alsyams-math-quest-v1';
+import { KEY } from './kunci.ts';
+export { KEY };
 export const SOAL_PER_LEVEL = 5;
 export const TARGET_DETIK = 600;
 
