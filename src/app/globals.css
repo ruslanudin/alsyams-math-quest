@@ -471,5 +471,25 @@ th.zrow{background:var(--bg);font:700 16px/1.3 var(--judul)}
 .duajalur{margin:0 0 14px 60px;display:grid;gap:10px;justify-items:start}.duajalur>div{width:100%;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.45}.duajalur small{font-size:13.500px;font-weight:700}.duajalur .mer small{color:var(--mer)}.duajalur .cbr small{color:var(--cbr)}
 @media(min-width:640px){.duajalur{grid-template-columns:1fr 1fr}.duajalur>:nth-child(n+3){grid-column:1/-1}.kelas-baris,.relbaris{gap:8px}}
 .chip.tekan{min-height:36px;text-decoration:underline;text-underline-offset:3px}
+/* ---------- Kampung Nusantara ---------- */
+.kartu-kampung{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px 16px;align-items:center;padding:14px 20px 14px 14px}.kartu-kampung .btn{grid-column:1/-1}
+.kecilan{width:112px;height:112px;border-radius:18px;overflow:hidden}.kecilan svg{width:100%;height:100%;display:block}
+.capbaru{display:inline-block;background:var(--sun);color:#3b2200;font:700 14px/1.2 var(--judul);padding:4px 9px;border-radius:8px}
+.kampung{display:grid;gap:18px}.sisi{display:flex;flex-direction:column;gap:18px}
+.pulauku{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:480/560;max-width:620px;width:100%;margin-inline:auto}.pulauku>span:first-child,.pulauku svg{display:block;width:100%;height:100%}
+.tekanan{position:absolute;border-radius:22px;border:3px solid transparent;display:grid;justify-items:center;align-content:start}.tekanan[aria-pressed=true]{border-color:#fff;background:rgba(255,255,255,.16)}
+.tekanan .capbaru{margin-top:-4px;box-shadow:0 2px 0 rgba(6,62,82,.3)}
+.namakapal{position:absolute;left:70%;bottom:1.500%;transform:translateX(-50%);background:#fff;color:#07303f;font:700 14px/1.2 var(--judul);padding:4px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
+@keyframes tumbuh{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}.kbagian.tumbuh{animation:tumbuh .8s cubic-bezier(.2,.8,.3,1) both}
+.sudut{display:flex;flex-direction:column;gap:14px;scroll-margin:84px 0 16px}.sudut-atas{display:grid;grid-template-columns:116px minmax(0,1fr);gap:16px;align-items:center}
+.gbrsudut{height:104px;border-radius:18px;background:var(--muda);display:grid;place-items:center;padding:8px}.gbrsudut svg{width:100%;height:88px}
+.gbrtumbuh svg{width:84px;height:72px;display:block}
+.tahapan{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px;max-width:240px}.tahapan i{height:10px;border-radius:9px;background:var(--line)}.tahapan .penuhi{background:var(--tinta)}
+.sudut blockquote{margin:0;background:var(--bg);border-radius:4px 18px 18px 18px;padding:12px 16px}.sudut blockquote b{display:block;font:700 15px/1.3 var(--judul)}
+.milikku{display:grid;gap:8px}.milikku label{font:700 16px/1.2 var(--judul)}.barisnama{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.warnawarni{display:flex;gap:10px}.warnawarni button{width:44px;height:44px;border-radius:50%;border:4px solid var(--card);box-shadow:0 0 0 2px var(--line)}.warnawarni button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.tahukah{background:var(--muda)}.hiasan{list-style:none;margin:8px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px}.hiasan li{display:flex;align-items:center;gap:6px}
+@media(min-width:760px){.kartu-kampung{grid-template-columns:112px minmax(0,1fr) auto;padding-right:28px}.kartu-kampung .btn{grid-column:auto}}
+@media(min-width:940px){.kampung{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.pulauku{position:sticky;top:78px;max-height:calc(100vh - 96px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media print{.top,.foot,.btn,.lvtop,.mentor,.toast{display:none!important}body{background:#fff}.card{box-shadow:none}}

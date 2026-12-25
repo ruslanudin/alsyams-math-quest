@@ -102,16 +102,16 @@ function daratan(rumput = '#58bd68', o: { cx?: number; rx?: number; y?: number }
     '<ellipse cx="' + cx + '" cy="' + y + '" rx="' + rx + '" ry="' + f1(17 * k) + '" fill="#ffe0a0"/>' +
     '<path d="M' + X(-84) + ' ' + Y(-1) + ' q' + f1(12 * k) + ' ' + f1(-18 * k) + ' ' + f1(84 * k) + ' ' + f1(-18 * k) + ' t' + f1(82 * k) + ' ' + f1(17 * k) + ' q' + f1(-20 * k) + ' ' + f1(12 * k) + ' ' + f1(-82 * k) + ' ' + f1(12 * k) + ' t' + f1(-84 * k) + ' ' + f1(-11 * k) + 'z" fill="' + rumput + '"/>';
 }
-function palem(x: number, y: number, s = 1, balik = false): string {
+export function palem(x: number, y: number, s = 1, balik = false): string {
   const daun = [[-8, '#2c9a55'], [-52, '#37ad62'], [-100, '#2c9a55'], [-148, '#37ad62'], [-190, '#23834a']] as [number, string][];
   return '<g transform="translate(' + x + ' ' + y + ') scale(' + (balik ? -s : s) + ' ' + s + ')">' +
     '<path d="M-3.500 0 Q0 -26 9 -48 L13.500 -46.500 Q6 -24 4.500 0z" fill="#8a5528"/><path d="M1.500 0 Q4 -26 11.500 -47 L13.500 -46.500 Q6 -24 4.500 0z" fill="#b47940"/>' +
     '<g transform="translate(11 -48)">' + daun.map(([a, c]) => '<path transform="rotate(' + a + ')" d="M0 0 Q14 -11 32 1 Q28 1 26 4 Q24 1 20 4 Q17 0 13 3 Q9 0 0 0z" fill="' + c + '"/>').join('') +
     '<circle cx="-3" cy="3" r="3.200" fill="#7a4720"/><circle cx="3" cy="4" r="3.200" fill="#94592a"/></g></g>';
 }
-const pohon = (x: number, y: number, s = 1, c = '#2f9e57', t = '#53bf70') => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-2" y="-9" width="4" height="10" fill="#8a5528"/><circle cy="-18" r="12" fill="' + c + '"/><path d="M2 -30 A12 12 0 0 1 10 -11 A15 15 0 0 0 2 -30z" fill="' + t + '"/></g>';
-const bendera = (x: number, y: number, h: number, c: string) => '<path d="M' + x + ' ' + y + ' v-' + h + '" stroke="#6b4423" stroke-width="2.400" stroke-linecap="round"/><path d="M' + (x + 1) + ' ' + (y - h) + ' q8 -4 17 0 q-3 5 0 10 q-9 -4 -17 0z" fill="' + c + '"/>';
-const awan = (x: number, y: number, s = 1, o = 1) => '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M-30 8 a9 9 0 0 1 3 -17 a14 14 0 0 1 26 -5 a11 11 0 0 1 19 5 a9 9 0 0 1 9 17z" fill="#fff" opacity="' + o + '"/>';
+export const pohon = (x: number, y: number, s = 1, c = '#2f9e57', t = '#53bf70') => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-2" y="-9" width="4" height="10" fill="#8a5528"/><circle cy="-18" r="12" fill="' + c + '"/><path d="M2 -30 A12 12 0 0 1 10 -11 A15 15 0 0 0 2 -30z" fill="' + t + '"/></g>';
+export const bendera = (x: number, y: number, h: number, c: string) => '<path d="M' + x + ' ' + y + ' v-' + h + '" stroke="#6b4423" stroke-width="2.400" stroke-linecap="round"/><path d="M' + (x + 1) + ' ' + (y - h) + ' q8 -4 17 0 q-3 5 0 10 q-9 -4 -17 0z" fill="' + c + '"/>';
+export const awan = (x: number, y: number, s = 1, o = 1) => '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M-30 8 a9 9 0 0 1 3 -17 a14 14 0 0 1 26 -5 a11 11 0 0 1 19 5 a9 9 0 0 1 9 17z" fill="#fff" opacity="' + o + '"/>';
 
 const SENI: (() => string)[] = [
   // 1. Pulau Hitung: warung, sempoa, dan pohon kelapa

@@ -72,6 +72,8 @@ export interface State {
   stat: Partial<Record<NodeId, { soal: number; pertama: number; bantu: number }>>;
   /** Detektif Kesalahan: catatan jebakan yang pernah menipu, per jenis (lihat pola.ts). */
   pola?: Partial<Record<string, CatatanPola>>;
+  /** Kampung Nusantara: pilihan anak dan tahap yang sudah pernah dilihat. Besarnya dihitung dari level (lihat kampung.ts). */
+  kampung?: { kapal?: string; layar?: number; lihat?: Partial<Record<string, number>> };
 }
 
 export const baru = (): State => ({
