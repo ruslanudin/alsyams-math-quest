@@ -1,4 +1,4 @@
-/* Ilustrasi Alsyams Math Quest: maskot Syamsi, sembilan pulau, perahu pinisi, dan ikon.
+/* Ilustrasi Alsyams Math Quest: maskot Kapten Syams, sembilan pulau, perahu pinisi, dan ikon.
    Semua gambar asli milik aplikasi. Berkas ini sengaja tidak mengimpor mesin soal, supaya halaman awal tetap ringan.
    Arah cahaya selalu dari kanan atas. Tidak memakai id SVG, jadi aman dipasang berkali-kali di satu halaman. */
 
@@ -13,10 +13,10 @@ export function starPts(cx: number, cy: number, r: number): string {
 const f1 = (n: number) => n.toFixed(1);
 
 // =====================================================================
-// Maskot Syamsi: matahari penjelajah dengan ikat kepala
+// Maskot Kapten Syams: matahari penjelajah dengan ikat kepala
 // =====================================================================
 export type Mood = 'senyum' | 'wow' | 'riang';
-/** Isi gambar Syamsi pada kotak 0–120. `polos` tanpa ikat kepala untuk ukuran sangat kecil. */
+/** Isi gambar Kapten Syams pada kotak 0–120. `polos` tanpa ikat kepala untuk ukuran sangat kecil. */
 export function isiSyamsi(mood: Mood = 'senyum'): string {
   let sinar = '';
   for (let i = 0; i < 14; i++) {

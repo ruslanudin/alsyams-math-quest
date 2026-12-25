@@ -19,7 +19,7 @@ interface Contoh { tab: string; pulau: string; tanya: string; pilihan: [string, 
 const mangga = (x: number, y: number, c: string) => '<g transform="translate(' + x + ' ' + y + ')"><path d="M-9 1 q0 -11 10 -11 q10 1 9 12 q-2 9 -10 9 q-9 -1 -9 -10z" fill="' + c + '"/><path d="M2 -10 q1 -6 8 -6 q-1 6 -8 6z" fill="#2f9e57"/></g>';
 export const CONTOH: Contoh[] = [
   {
-    tab: 'Kelas 1–2', pulau: 'Pulau Hitung', tanya: 'Ada 8 mangga di keranjang. Syamsi memetik 5 lagi. Berapa mangga sekarang?',
+    tab: 'Kelas 1–2', pulau: 'Pulau Hitung', tanya: 'Ada 8 mangga di keranjang. Kapten Syams memetik 5 lagi. Berapa mangga sekarang?',
     pilihan: [['12', 'Hampir! Coba hitung maju lima langkah dari 8: 9, 10, 11, …'], ['13'], ['3', 'Itu kalau mangganya diambil. Memetik lagi berarti bertambah.'], ['14', 'Lebih satu. Coba hitung maju lima langkah dari 8.']], benar: 1,
     petunjuk: ['Baca lagi pelan-pelan. Mangganya bertambah atau berkurang?', 'Ambil 2 dari 5 mangga baru supaya 8 menjadi 10. Sisa berapa yang belum dihitung?'],
     gambar: '<svg viewBox="0 0 320 92" role="img" aria-label="8 mangga kuning dan 5 mangga jingga">' + Array.from({ length: 8 }, (_, i) => mangga(24 + (i % 4) * 34, 26 + Math.floor(i / 4) * 40, '#ffb81f')).join('') + '<path d="M170 34 v24 M158 46 h24" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>' + Array.from({ length: 5 }, (_, i) => mangga(216 + (i % 3) * 34, 26 + Math.floor(i / 3) * 40, '#f27b2c')).join('') + '</svg>',
@@ -68,7 +68,7 @@ function CobaSoal() {
         </div>
         <div className="bantu">
           <Svg html={A.syamsi(64, selesai ? 'riang' : undefined)} />
-          <div className="bubble"><span aria-live="polite">{pesan || 'Pilih jawabanmu. Kalau bingung, minta petunjuk.'}</span>
+          <div className="bubble"><span aria-live="polite">{pesan || 'Pilih jawabanmu. Kalau buntu, minta petunjuk.'}</span>
             {!selesai && tier < C.petunjuk.length ? <button className="kecil" onClick={() => { setPesan(C.petunjuk[tier]); setTier(tier + 1); }}><Svg html={A.icon('bulb', 16)} /> Petunjuk</button> : null}
           </div>
         </div>
@@ -132,8 +132,8 @@ export function Landing({ onMulai, pemain }: { onMulai: (m: 'lanjut' | 'pemain' 
           <div className="isi dua">
             <div className="jdl">
               <h2>Coba satu soal dulu</h2>
-              <p>Salah menjawab bukan akhir. Syamsi menjelaskan letak kelirunya, lalu memberi petunjuk selangkah demi selangkah, bukan langsung jawabannya.</p>
-              <ol className="tangga" aria-label="Lima tingkat petunjuk Syamsi">
+              <p>Salah menjawab bukan akhir. Kapten Syams menjelaskan letak kelirunya, lalu memberi petunjuk selangkah demi selangkah, bukan langsung jawabannya.</p>
+              <ol className="tangga" aria-label="Lima tingkat petunjuk Kapten Syams">
                 {['Baca ulang', 'Pertanyaan pancingan', 'Ganti cara melihat', 'Langkah pertama bersama', 'Contoh kembar'].map((t) => <li key={t}>{t}</li>)}
               </ol>
             </div>

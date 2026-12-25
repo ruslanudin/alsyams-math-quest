@@ -68,7 +68,7 @@ export function Mentor({ pesan, label, mood, children }: { pesan: string; label?
     <div className="mentor"><div className="mentor-isi">
       <Svg className="tokoh" html={G.syamsi(76, mood)} />
       <div className="bubble" aria-live="polite">
-        <span className="who">Syamsi{label ? ' · ' + label : ''}</span>
+        <span className="who">Kapten Syams{label ? ' · ' + label : ''}</span>
         <p>{pesan}</p>
         {children ? <div className="acts">{children}</div> : null}
       </div>
@@ -80,7 +80,7 @@ export function Sapa({ children, mood }: { children: ReactNode; mood?: string })
   return (
     <div className="sapa">
       <Svg className="tokoh" html={G.syamsi(104, mood)} />
-      <div className="bubble"><span className="who">Syamsi</span><p>{children}</p></div>
+      <div className="bubble"><span className="who">Kapten Syams</span><p>{children}</p></div>
     </div>
   );
 }
