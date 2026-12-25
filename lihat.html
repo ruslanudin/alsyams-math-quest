@@ -15,7 +15,7 @@ ortupola:{s:P(4,DUA),k:['Lanjut sebagai','Untuk orang tua',async(d,w)=>{const m=
 const [tema,lebar,tinggi,daftar]=decodeURIComponent(location.hash.slice(1)).split(';');
 const tidur=(ms)=>new Promise(r=>setTimeout(r,ms));
 (async()=>{for(const n of daftar.split(',')){const a=ADEGAN[n];localStorage.clear();if(a.s)localStorage.setItem(K,JSON.stringify(a.s));if(a.lain)for(const k in a.lain)localStorage.setItem(k,a.lain[k]);
-const f=document.createElement('iframe');f.style.cssText='width:'+lebar+'px;height:'+tinggi+'px';f.src='index.html';document.body.append(f);await new Promise(r=>f.onload=r);const d=f.contentDocument;if(tema!=='-')d.documentElement.dataset.theme=tema;
+const f=document.createElement('iframe');f.style.cssText='width:'+lebar+'px;height:'+tinggi+'px';f.setAttribute('aria-hidden','true');f.src='index.html';document.body.append(f);await new Promise(r=>f.onload=r);const d=f.contentDocument;if(tema!=='-')d.documentElement.dataset.theme=tema;
 for(const t of a.k||[]){if(typeof t==='function'){await t(d,f.contentWindow);await tidur(60);continue}let b;for(let i=0;i<80&&!b;i++){b=[...d.querySelectorAll('button,summary')].find(x=>!x.disabled&&((x.textContent||'').includes(t)||(x.getAttribute('aria-label')||'').includes(t)));if(!b)await tidur(50)}if(!b){d.body.prepend('TIDAK ADA: '+t);break}b.click();await tidur(80)}
 if(a.g)f.contentWindow.scrollTo(0,a.g);}document.title='siap'})();
 </script></body></html>
