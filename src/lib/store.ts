@@ -9,6 +9,7 @@ import type { PemadamData } from './pulau6.ts';
 import type { Titik } from './pulau2.ts';
 
 import type { HasilUji, UjiAwal } from './ujiawal.ts';
+import type { CatatanPola } from './pola.ts';
 import { ID_LAMA, KEY, simpanPemain } from './kunci.ts';
 export { KEY };
 export const SOAL_PER_LEVEL = 5;
@@ -69,6 +70,8 @@ export interface State {
   misi: { selesai: boolean };
   set: { bacakan: boolean; ujiBuka: boolean };
   stat: Partial<Record<NodeId, { soal: number; pertama: number; bantu: number }>>;
+  /** Detektif Kesalahan: catatan jebakan yang pernah menipu, per jenis (lihat pola.ts). */
+  pola?: Partial<Record<string, CatatanPola>>;
 }
 
 export const baru = (): State => ({

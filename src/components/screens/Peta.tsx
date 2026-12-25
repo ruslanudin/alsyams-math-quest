@@ -3,6 +3,7 @@ import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { LENCANA, SYARAT_MISI, TARGET_DETIK, bonusWajib, gerbangLulus, kuasai, misiSelesai, misiTerbuka, pelindungAda, persenZona, posisi, pulauAwal, posisiZona, pulauSelesai, pulauTerbuka, terbuka, today, zonaSelesai, zonaTerbuka } from '@/lib/store.ts';
+import { daftarKasus } from '@/lib/pola.ts';
 import { Bintang, Kaki, Svg, TopBar, useGame } from '../ui.tsx';
 import { PetaPulau } from '../PetaPulau.tsx';
 import { hiasan, pulau as gambarPulau } from '@/lib/seni.ts';
@@ -13,6 +14,7 @@ export function Dunia() {
   const level = E.NODE[pos.id as NodeId];
   const det = S.waktu[today()] || 0;
   const kini = Math.min(pos.pulau, E.PULAU_ISI.length);
+  const kasus = daftarKasus(S);
   const kunci = (no: number) => {
     if (no <= E.PULAU_ISI.length) toast(E.PULAU_ISI[no - 1].nama + ' terbuka setelah kamu lulus Gerbang Pulau ' + no + '. Gerbangnya ada di peta ' + E.PULAU_ISI[no - 2].nama + ', dan boleh dicoba kapan saja.');
     else toast(G.PULAU[no - 1].n + ' masih dibangun.');
@@ -34,9 +36,17 @@ export function Dunia() {
             <div className="pintas">
               {S.hasilUji || S.tes?.zona ? <button className="link" onClick={() => go('tesHasil')}>Hasil uji awal</button>
                 : <button className="link" onClick={() => go('tesIntro')}>{S.ujiJalan?.catatan.length ? 'Lanjutkan uji awal' : 'Ikuti uji awal'}</button>}
+              <button className="link" onClick={() => go('detektif')}>Kantor Detektif</button>
               <button className="link" onClick={() => go('pemain')}>Ganti pemain</button>
             </div>
           </div>
+          {kasus.length ? (
+            <div className="card temuan-peta">
+              <Svg html={G.detektif(84)} />
+              <div><h2 className="h3">{kasus[0].pola.nama}</h2><p>Jebakan ini sering menipumu. Mau menangkapnya? Cukup 5 soal.</p></div>
+              <button className="btn alt" onClick={() => go(kasus.length > 1 ? 'detektif' : 'latihan', { pola: kasus[0].pola.id })}>{kasus.length > 1 ? 'Lihat ' + kasus.length + ' kasus' : 'Selidiki'}</button>
+            </div>
+          ) : null}
           <PetaPulau onPilih={(no) => go('pulau', { pulau: no })} onKunci={kunci}
             status={(no) => (no > E.PULAU_ISI.length ? 'segera' : no === kini ? 'kini' : pulauTerbuka(S, no) ? 'buka' : 'kunci')} />
         </div>

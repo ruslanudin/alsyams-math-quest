@@ -4,6 +4,7 @@ import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { HARI, TARGET_DETIK, addDays, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, pulauTerbuka, rangkaian, today, type Mode } from '@/lib/store.ts';
 import { ringkasUji } from '@/lib/ujiawal.ts';
+import { daftarKasus, tertangkap } from '@/lib/pola.ts';
 import { pulau } from '@/lib/seni.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { labelMinat } from './Awal.tsx';
@@ -47,7 +48,7 @@ export function Ortu() {
   const sulit = (Object.entries(S.stat) as [NodeId, { soal: number; pertama: number; bantu: number }][])
     .filter(([, s]) => s.soal >= 3).map(([id, s]) => ({ id, acc: s.pertama / s.soal, s }))
     .filter((x) => x.acc < 0.8).sort((x, y) => x.acc - y.acc).slice(0, 3);
-  const uji = ringkasUji(S);
+  const uji = ringkasUji(S), kasus = daftarKasus(S), beres = tertangkap(S);
   const pulauIni = E.PULAU_ISI[pos.pulau - 1] ?? E.PULAU_ISI[0];
   const persenPulau = (p: number) => {
     const zs = E.zonaPulau(p);
@@ -119,6 +120,18 @@ export function Ortu() {
               return <div key={d}><span>{Math.round(v / 60)}</span><i style={{ height: Math.round((v / mx) * 80) + '%', background: v >= TARGET_DETIK ? 'var(--leaf)' : undefined }} /><span>{HARI[parseDay(d).getDay()]}</span></div>;
             })}
           </div>
+        </div>
+        <div className="card">
+          <h2 className="h3">Pola kesalahan yang berulang</h2>
+          {kasus.length ? kasus.slice(0, 4).map((k) => (
+            <div key={k.pola.id} className="polaortu">
+              <b>Sering {k.pola.ortu}.</b>
+              <p className="small muted">{k.kena} dari {k.dari} kesempatan terakhir. Terlihat di {k.nodes.slice(0, 2).map((n) => E.NODE[n].title).join(' dan ')}.</p>
+              <p className="small">Di rumah, sekitar 10 menit: {k.pola.rumah}</p>
+            </div>
+          )) : <p className="muted">Belum ada pola yang jelas. Sebuah pola baru ditulis di sini setelah kesalahan yang sama muncul minimal 3 kali.</p>}
+          {beres.length ? <p className="small" style={{ marginTop: 10 }}>Sudah diatasi lewat latihan: {beres.slice(0, 5).map((b) => b.pola.nama).join(', ')}.</p> : null}
+          <p className="small muted" style={{ marginTop: 10 }}>Dibaca dari jawaban pertama anak di setiap soal, jadi ini dugaan, bukan penilaian resmi. Kalau anak sering menebak, polanya bisa kurang tepat. Catatannya hanya ada di perangkat ini.</p>
         </div>
         <div className="card">
           <h2 className="h3">Keterampilan yang sedang sulit</h2>
