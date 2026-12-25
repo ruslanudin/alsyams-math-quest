@@ -126,7 +126,7 @@ export function LevelAkhir() {
         <p style={{ fontSize: 20, fontWeight: 800 }}>{String(data.benar)} dari {SOAL_PER_LEVEL} benar di percobaan pertama</p>
         <p className="chip"><Svg html={G.koin(18)} />+{String(data.xp)} XP</p>
         <p>{pesan}</p>
-        {data.buka ? <p className="chip" style={{ background: 'var(--ok)', color: 'light-dark(#fff,#04202b)' }}>Tempat baru terbuka di peta!</p> : null}
+        {data.buka ? <p className="chip" style={{ background: 'var(--ok)', color: 'var(--onok)' }}>Tempat baru terbuka di peta!</p> : null}
         {lenc.map((k) => (
           <div key={k} className="badge"><Svg html={G.lencana(k, 48)} /><div>Lencana baru:<br />{LENCANA[k].nama}</div></div>
         ))}

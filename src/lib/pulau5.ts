@@ -236,7 +236,7 @@ function genB53(): Soal {
   }
   if (r < 0.8) {
     const naik = Math.random() < 0.55, pct = pick([5, 10, 15, 20, 25, 30, 40, 50, 75].filter((x) => naik || x < 75)), O = ri(2, 30) * 20, N = naik ? O + (O * pct) / 100 : O - (O * pct) / 100;
-    const ctx = pick([['Tinggi tanaman', 'cm'], ['Berat badan anak kucing', 'ons'], ['Jumlah anggota klub', 'orang'], ['Tabungan Dina', 'ribu rupiah']]);
+    const ctx = pick([['Tinggi tanaman', 'cm'], ['Berat badan anak kucing', 'gram'], ['Jumlah anggota klub', 'orang'], ['Tabungan Dina', 'ribu rupiah']]);
     return {
       node: 'b53', kind: 'persenPerubahan', prompt: ctx[0] + ' berubah dari ' + fmtN(O) + ' ' + ctx[1] + ' menjadi ' + fmtN(N) + ' ' + ctx[1] + '. Berapa persen ' + (naik ? 'kenaikannya' : 'penurunannya') + '?', visual: null, answer: pct,
       choices: susunPersen(pct, [{ v: ifInt((Math.abs(N - O) * 100) / N), why: 'Persen perubahan dibandingkan dengan nilai awal, bukan nilai akhir.' }, { v: Math.abs(N - O), why: 'Itu selisihnya. Ubah menjadi persen dari nilai awal.' }, { v: ifInt((N * 100) / O), why: 'Itu nilai akhir dibanding nilai awal. Kurangi dengan 100% dulu.' }]),
