@@ -10,6 +10,8 @@ import { visualP4 } from './gfx4.ts';
 import type { VisualP4 } from './pulau4.ts';
 import { visualP5 } from './gfx5.ts';
 import type { VisualP5 } from './pulau5.ts';
+import { visualP6 } from './gfx6.ts';
+import type { VisualP6 } from './pulau6.ts';
 import { starPts } from './seni.ts';
 export { starPts, syamsi, icon, ICON, PULAU } from './seni.ts';
 
@@ -103,7 +105,7 @@ export function visual(v: Visual | null | undefined): string {
     case 'line': return line(v.lo, v.hi, v.mark, v.ask);
     case 'jumps': return jumps(v.seq, v.step);
   }
-  return visualZona(v as VisualZona) || visualP2(v as VisualP2, { benda, starPts }) || visualP3(v as VisualP3) || visualP4(v as VisualP4) || visualP5(v as VisualP5);
+  return visualZona(v as VisualZona) || visualP2(v as VisualP2, { benda, starPts }) || visualP3(v as VisualP3) || visualP4(v as VisualP4) || visualP5(v as VisualP5) || visualP6(v as VisualP6);
 }
 
 // Barang warung
@@ -124,13 +126,13 @@ export const warung = (w: number): string => '<svg viewBox="0 0 220 140" width="
 
 // Lencana
 export function lencana(kind: string, size: number): string {
-  const ke = /^(bilangan|aljabar|ukur|geo|data)([2345])$/.exec(kind)?.[2];
+  const ke = /^(bilangan|aljabar|ukur|geo|data)([23456])$/.exec(kind)?.[2];
   const dua = !!ke;
   const dasar = dua ? kind.slice(0, -1) : kind;
-  const col = ({ langkah: ['#1ca3cc', '#0b6f8c'], bilangan: ['#35a457', '#1f7d3e'], warung: ['#e04e2b', '#a83418'], aljabar: ['#8a5cd6', '#5b3a99'], ukur: ['#ff9a1a', '#b85f00'], geo: ['#1ca3cc', '#0b5a72'], data: ['#e0478a', '#9c2a5e'], pulau: ['#ffc21a', '#c98a00'], pulau2: ['#ffc21a', '#a86f00'], pesta: ['#e0478a', '#9c2a5e'], gerbang2: ['#8d9aa5', '#4f5d68'], gerbang3: ['#7a6a5a', '#4a3d30'], pulau3: ['#ffc21a', '#8a5a00'], taman: ['#35a457', '#1f7d3e'], gerbang4: ['#3f7fa8', '#1d4a66'], pulau4: ['#ffc21a', '#6f4a00'], harta: ['#c98a00', '#7a5400'], gerbang5: ['#5f7f5a', '#33502e'], pulau5: ['#ffc21a', '#5a3d00'], paket: ['#1ca3cc', '#0b5a72'] } as Record<string, string[]>)[dasar] || ['#9db7c0', '#6c8790'];
+  const col = ({ langkah: ['#1ca3cc', '#0b6f8c'], bilangan: ['#35a457', '#1f7d3e'], warung: ['#e04e2b', '#a83418'], aljabar: ['#8a5cd6', '#5b3a99'], ukur: ['#ff9a1a', '#b85f00'], geo: ['#1ca3cc', '#0b5a72'], data: ['#e0478a', '#9c2a5e'], pulau: ['#ffc21a', '#c98a00'], pulau2: ['#ffc21a', '#a86f00'], pesta: ['#e0478a', '#9c2a5e'], gerbang2: ['#8d9aa5', '#4f5d68'], gerbang3: ['#7a6a5a', '#4a3d30'], pulau3: ['#ffc21a', '#8a5a00'], taman: ['#35a457', '#1f7d3e'], gerbang4: ['#3f7fa8', '#1d4a66'], pulau4: ['#ffc21a', '#6f4a00'], harta: ['#c98a00', '#7a5400'], gerbang5: ['#5f7f5a', '#33502e'], pulau5: ['#ffc21a', '#5a3d00'], paket: ['#1ca3cc', '#0b5a72'], gerbang6: ['#a0653a', '#5e3516'], pulau6: ['#ffc21a', '#4d3300'], pemadam: ['#e04e2b', '#8f2a12'] } as Record<string, string[]>)[dasar] || ['#9db7c0', '#6c8790'];
   const t = (x: string, fs = 16) => '<text x="30" y="' + (30 + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#fff" font-family="Baloo 2,sans-serif">' + x + '</text>';
   const inner = ({
-    langkah: t('1', 22), bilangan: t(ke === '5' ? '%' : ke === '4' ? '±' : ke === '3' ? '½' : dua ? '×÷' : '123', dua ? 18 : 16), warung: '<g transform="translate(14 12) scale(.55)">' + ITEM.kue + '</g>',
+    langkah: t('1', 22), bilangan: t(ke === '6' ? '√' : ke === '5' ? '%' : ke === '4' ? '±' : ke === '3' ? '½' : dua ? '×÷' : '123', dua ? 18 : 16), warung: '<g transform="translate(14 12) scale(.55)">' + ITEM.kue + '</g>',
     aljabar: '<circle cx="22" cy="30" r="5" fill="#fff"/><path d="M30 25 l5 10 h-10z" fill="#fff"/><circle cx="40" cy="30" r="5" fill="#fff"/>',
     ukur: '<rect x="17" y="25" width="26" height="10" rx="2" fill="#fff"/><path d="M22 25 v4 M27 25 v6 M32 25 v4 M37 25 v6" stroke="' + col[1] + '" stroke-width="1.5"/>',
     geo: '<path d="M30 19 l11 20 h-22z" fill="#fff"/>',
@@ -145,6 +147,9 @@ export function lencana(kind: string, size: number): string {
     pulau4: '<polygon points="' + starPts(19, 33, 6.5) + '" fill="#fff"/><polygon points="' + starPts(26, 25, 6.5) + '" fill="#fff"/><polygon points="' + starPts(34, 25, 6.5) + '" fill="#fff"/><polygon points="' + starPts(41, 33, 6.5) + '" fill="#fff"/>',
     gerbang5: '<path d="M13 41 l11 -20 l6 8 l5 -6 l12 18z" fill="#fff"/><path d="M24 21 l3 5 h-6z" fill="' + col[1] + '"/>',
     pulau5: '<polygon points="' + starPts(17, 34, 6) + '" fill="#fff"/><polygon points="' + starPts(24, 25, 6) + '" fill="#fff"/><polygon points="' + starPts(30, 33, 6) + '" fill="#fff"/><polygon points="' + starPts(36, 25, 6) + '" fill="#fff"/><polygon points="' + starPts(43, 34, 6) + '" fill="#fff"/>',
+    gerbang6: '<path d="M15 41 v-13 h7 v-8 l5 -5 l5 5 v5 h13 v16z" fill="#fff"/><path d="M25 41 v-6 a3.5 3.5 0 0 1 7 0 v6" fill="' + col[1] + '"/><path d="M37 30 h4 M37 35 h4" stroke="' + col[1] + '" stroke-width="2"/>',
+    pulau6: [[17, 35], [22, 26], [30, 21], [38, 26], [43, 35], [30, 34]].map(([x, y]) => '<polygon points="' + starPts(x, y, 5.6) + '" fill="#fff"/>').join(''),
+    pemadam: '<path d="M19 41 L37 19 M24 45 L42 23" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M22 37.500 l5 4 M26 32.500 l5 4 M30 27.500 l5 4 M34 22.500 l5 4" stroke="#ffe27a" stroke-width="2.400"/>',
     paket: '<path d="M17 40 L43 20" stroke="#fff" stroke-width="3"/><path d="M17 30 L43 38" stroke="#ffe27a" stroke-width="3"/><circle cx="33" cy="33" r="3.5" fill="#fff"/>',
     harta: '<rect x="18" y="28" width="24" height="13" rx="2" fill="#fff"/><path d="M18 28 q12 -12 24 0z" fill="#ffe27a"/><rect x="28" y="30" width="4" height="5" fill="' + col[1] + '"/>',
     taman: '<rect x="17" y="34" width="26" height="6" rx="2" fill="#fff"/><path d="M24 34 v-8 M30 34 v-11 M36 34 v-8" stroke="#fff" stroke-width="2"/><circle cx="24" cy="24" r="4" fill="#f48fb8"/><circle cx="30" cy="21" r="4" fill="#ffe27a"/><circle cx="36" cy="24" r="4" fill="#f48fb8"/>',

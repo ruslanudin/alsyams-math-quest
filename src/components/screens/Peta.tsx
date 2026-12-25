@@ -73,8 +73,8 @@ export function Pulau() {
   };
   const awal = pulauAwal(S);
   const misiBuka = misiTerbuka(S, no);
-  const tampilMisi = no === 1 ? zona.id === 'bilangan' : no === 2 ? zona.id === 'bilangan2' || zona.id === 'data2' : no === 3 ? zona.id === 'ukur3' || zona.id === 'geo3' : no === 4 ? zona.id === 'bilangan4' || zona.id === 'geo4' : zona.id === 'aljabar5' || zona.id === 'data5';
-  const layarMisi = no === 1 ? 'misi' : no === 2 ? 'pesta' : no === 3 ? 'taman' : no === 4 ? 'harta' : 'paket';
+  const tampilMisi = no === 1 ? zona.id === 'bilangan' : no === 2 ? zona.id === 'bilangan2' || zona.id === 'data2' : no === 3 ? zona.id === 'ukur3' || zona.id === 'geo3' : no === 4 ? zona.id === 'bilangan4' || zona.id === 'geo4' : no === 5 ? zona.id === 'aljabar5' || zona.id === 'data5' : zona.id === 'geo6' || zona.id === 'ukur6';
+  const layarMisi = (['misi', 'pesta', 'taman', 'harta', 'paket', 'pemadam'] as const)[no - 1];
   const berikut = E.PULAU_ISI[no], namaBerikut = E.NAMA_PULAU[no];
   const syaratMisi = SYARAT_MISI[no].map((id) => E.NODE[id].title).join(', ');
   const pulauIni = E.PULAU_ISI.filter((p) => pulauTerbuka(S, p.no));
@@ -100,7 +100,7 @@ export function Pulau() {
   const P0 = posisi(S);
   if (tampilMisi) taruh('misi' + (misiBuka ? '' : ' lock') + (P0.id === 'misi' && P0.pulau === no ? ' now' : ''), (
     <>
-      <span className="dot"><Svg html={misiBuka ? (no === 1 ? G.item('kue', 46) : G.lencana(no === 2 ? 'pesta' : no === 3 ? 'taman' : no === 4 ? 'harta' : 'paket', 50)) : G.icon('lock', 26)} /></span>
+      <span className="dot"><Svg html={misiBuka ? (no === 1 ? G.item('kue', 46) : G.lencana(layarMisi, 50)) : G.icon('lock', 26)} /></span>
       <span className="nm">{P.misi}{misiSelesai(S, no) ? <Svg html={G.icon('check', 18, 'var(--ok)')} /> : null}</span><span className="tag">Misi proyek</span>
     </>
   ), () => (misiBuka ? go(layarMisi) : toast(P.misi + ' terbuka setelah ' + syaratMisi + ' dikuasai.')), P.misi);

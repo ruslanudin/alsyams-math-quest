@@ -28,8 +28,8 @@ export function Kenalan() {
   const [nama, setNama] = useState(String(data.nama ?? ''));
   const [kelas, setKelas] = useState<number | null>(data.kelas ? Number(data.kelas) : null);
   const [mode, setMode] = useState<Mode | null>((data.mode as Mode) ?? null);
-  const jenjang = [{ j: 'SD', k: [1, 2, 3, 4, 5, 6] }, { j: 'SMP', k: [7, 8] }];
-  const kur: [Mode, string, string][] = [['nasional', 'Nasional', 'Kurikulum Merdeka'], ['cambridge', 'Cambridge', 'Stage 1–8'], ['gabungan', 'Gabungan', 'Keduanya']];
+  const jenjang = [{ j: 'SD', k: [1, 2, 3, 4, 5, 6] }, { j: 'SMP', k: [7, 8, 9] }];
+  const kur: [Mode, string, string][] = [['nasional', 'Nasional', 'Kurikulum Merdeka'], ['cambridge', 'Cambridge', 'Stage 1–9'], ['gabungan', 'Gabungan', 'Keduanya']];
   return (
     <Bingkai langkah={1}>
       <h1 className="sr">Kenalan dengan Syamsi</h1>
@@ -48,7 +48,7 @@ export function Kenalan() {
               </div>
             ))}
           </div>
-          <p className="muted small" aria-live="polite">{kelas ? 'Pulau untuk kelasmu: ' + E.PULAU_ISI[E.pulauKelas(kelas) - 1].nama + '. Tes singkat nanti bisa menggeser titik mulaimu.' : 'Pulau untuk kelas 9 sampai SMA segera hadir.'}</p>
+          <p className="muted small" aria-live="polite">{kelas ? 'Pulau untuk kelasmu: ' + E.PULAU_ISI[E.pulauKelas(kelas) - 1].nama + '. Tes singkat nanti bisa menggeser titik mulaimu.' : 'Pulau untuk SMA segera hadir.'}</p>
         </div>
         <div className="bagian">
           <h2 className="h3">Kurikulum</h2>

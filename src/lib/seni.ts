@@ -77,16 +77,16 @@ export const icon = (k: string, size?: number, stroke?: string): string => '<svg
 // =====================================================================
 export interface InfoPulau { n: string; k: string; jenjang: 'SD' | 'SMP' | 'SMA'; isi: string }
 /** Pulau 1 sampai JUMLAH_JADI sudah bisa dimainkan. Pulau setelahnya masih dibangun. */
-export const JUMLAH_JADI = 5;
+export const JUMLAH_JADI = 6;
 /** Banyak level di pulau yang sudah jadi (dijaga oleh tests/seni.test.ts supaya sama dengan mesin soal). */
-export const JUMLAH_LEVEL = 163;
+export const JUMLAH_LEVEL = 200;
 export const PULAU: InfoPulau[] = [
   { n: 'Pulau Hitung', k: 'Kelas 1–2', jenjang: 'SD', isi: 'Bilangan sampai 100, tambah, kurang, dan pola' },
   { n: 'Kepulauan Kali-Bagi', k: 'Kelas 3–4', jenjang: 'SD', isi: 'Perkalian, pembagian, pecahan awal, dan luas' },
   { n: 'Benteng Pecahan', k: 'Kelas 5–6', jenjang: 'SD', isi: 'Pecahan, desimal, rasio, dan bangun gabungan' },
   { n: 'Lembah Bilangan Bulat', k: 'Kelas 7', jenjang: 'SMP', isi: 'Bilangan negatif, aljabar, skala, dan koordinat' },
   { n: 'Gunung Fungsi', k: 'Kelas 8', jenjang: 'SMP', isi: 'Fungsi, grafik garis lurus, persen, dan peluang' },
-  { n: 'Kota Pythagoras', k: 'Kelas 9', jenjang: 'SMP', isi: 'Teorema Pythagoras dan kesebangunan' },
+  { n: 'Kota Pythagoras', k: 'Kelas 9', jenjang: 'SMP', isi: 'Teorema Pythagoras, bentuk akar, bola, dan dua variabel' },
   { n: 'Samudra Eksponen', k: 'Kelas 10', jenjang: 'SMA', isi: 'Eksponen, barisan, dan trigonometri' },
   { n: 'Pelabuhan Model', k: 'Kelas 11–12', jenjang: 'SMA', isi: 'Pemodelan, statistika, dan peluang' },
   { n: 'Puncak Kalkulus', k: 'Kelas 11–12 pilihan', jenjang: 'SMA', isi: 'Limit, turunan, dan integral' },
@@ -240,6 +240,13 @@ const MISI: string[] = [
   '<rect x="54" y="8" width="92" height="148" rx="14" fill="#07303f"/><rect x="60" y="16" width="80" height="140" rx="8" fill="#eafafa"/><rect x="88" y="11" width="24" height="3" rx="1.5" fill="#5b7f8b"/>' +
   '<path d="M72 40 v72 h58" stroke="#07303f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M74 104 L128 46" stroke="#d9401b" stroke-width="4.500" stroke-linecap="round"/><path d="M74 82 L128 64" stroke="#1c8ba6" stroke-width="4.500" stroke-linecap="round"/><circle cx="102" cy="73" r="6.500" fill="#ffc928" stroke="#07303f" stroke-width="2.400"/>' +
   '<path d="M72 126 h34 M72 136 h22" stroke="#9fc3ca" stroke-width="4" stroke-linecap="round"/><path d="M22 60 a28 28 0 0 1 22 -20 M28 74 a16 16 0 0 1 16 -16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="42" cy="76" r="4.500" fill="#fff"/><path d="M160 104 h24 M160 118 h18" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+  // Tangga Pemadam: truk dengan tangga menuju jendela, dan segitiga siku-siku
+  '<path d="M128 10 h54 v132 h-54z" fill="#ffd9a0"/><path d="M123 6 h64 v9 h-64z" fill="#b86a30"/>' + [26, 58, 90].map((y) => '<rect x="136" y="' + y + '" width="15" height="19" rx="2" fill="#07303f"/><rect x="160" y="' + y + '" width="15" height="19" rx="2" fill="#07303f"/>').join('') +
+  '<path d="M143 47 q-11 -8 -3 -20 q2 6 6 -1 q3 -5 1 -10 q12 9 8 21 q-3 9 -12 10z" fill="#ff6b3d"/><path d="M144 46 q-6 -5 -1 -12 q3 5 6 0 q4 9 -5 12z" fill="#ffd257"/>' +
+  '<path d="M52 112 L126 52" stroke="#fff" stroke-width="3.400" stroke-linecap="round"/><path d="M58 120 L132 60" stroke="#fff" stroke-width="3.400" stroke-linecap="round"/>' + [0, 1, 2, 3, 4, 5, 6].map((i) => '<path d="M' + f1(58 + i * 10.6) + ' ' + f1(107 - i * 8.6) + ' l6 8" stroke="#fff" stroke-width="2.600"/>').join('') +
+  '<path d="M60 124 h67" stroke="#ffd257" stroke-width="2.600" stroke-dasharray="5 5"/><path d="M118 124 v-9 h9" stroke="#ffd257" stroke-width="2.400" fill="none"/>' +
+  '<rect x="14" y="104" width="76" height="30" rx="5" fill="#d9401b"/><path d="M14 134 v-22 q0 -14 14 -14 h12 v36z" fill="#ff8a5c"/><path d="M19 117 v-4 q0 -9 9 -9 h6 v13z" fill="#bfe9ee"/><path d="M42 119 h46" stroke="#fff" stroke-width="4"/>' +
+  [30, 74].map((x) => '<circle cx="' + x + '" cy="135" r="9" fill="#07303f"/><circle cx="' + x + '" cy="135" r="3.600" fill="#fff"/>').join('') + '<path d="M6 145 h188" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>',
 ];
 export const posterMisi = (i: number): string => '<svg viewBox="0 0 200 150" aria-hidden="true">' + MISI[i] + '</svg>';
 

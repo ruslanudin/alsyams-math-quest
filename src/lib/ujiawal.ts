@@ -71,7 +71,7 @@ export interface RingkasBidang {
   alasan?: string;
 }
 export interface RingkasUji { bidang: RingkasBidang[]; benar: number; dari: number; kelas: number; tingkat: string; banding: string; pulau: number; saran: RingkasBidang | null; saranBuka: boolean; rinci: boolean; catatan: CatatanUji[] }
-const BELUM = 'Belum terukur', TUNTAS = 'Di atas Kelas 8';
+const BELUM = 'Belum terukur', TUNTAS = 'Di atas Kelas 9';
 
 /** Ringkasan hasil uji. Tingkat kelas adalah perkiraan dari pulau tempat setiap bidang mulai, bukan penilaian resmi. */
 export function ringkasUji(S: State): RingkasUji | null {
