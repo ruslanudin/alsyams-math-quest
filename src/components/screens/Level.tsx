@@ -4,7 +4,8 @@ import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { HasilSoal, NodeId, Soal } from '@/lib/engine.ts';
 import { LENCANA, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib/store.ts';
-import { catatPola, infoPola, kasusAktif } from '@/lib/pola.ts';
+import { infoPola, kasusAktif } from '@/lib/pola.ts';
+import { catatJawaban, catatKuasai } from '@/lib/rapor.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { bagian, tahapKampung, warnaLayar, type Elemen } from '@/lib/kampung.ts';
 import { gambarBagian } from '@/lib/seniKampung.ts';
@@ -40,7 +41,7 @@ export function Level() {
   const jawab = (idx: number, el: Element) => {
     if (cur.selesai || salah.includes(idx)) return;
     const c = q.choices[idx];
-    if (cur.pertamaBenar === null) ubah((S2) => { kasus.current = catatPola(S2, q, idx) ?? kasus.current; });
+    if (cur.pertamaBenar === null) ubah((S2) => { kasus.current = catatJawaban(S2, q, idx) ?? kasus.current; });
     if (c.v === q.answer) {
       const h: HasilSoal = { ...cur, pertamaBenar: cur.pertamaBenar ?? true, selesai: true };
       h.xp = E.xpSoal(h);
@@ -84,6 +85,7 @@ export function Level() {
     let lenc: string[] = [], sesudah = sebelum, tahap = tahapLama;
     ubah((S2) => {
       const n = S2.nodes[node] ?? { bintang: 0, tes: false, main: 0 };
+      if (b >= 2 && n.bintang < 2) catatKuasai(S2, node);
       n.bintang = Math.max(n.bintang, b); n.main++;
       S2.nodes[node] = n; S2.xp += xp;
       lenc = cekLencana(S2);
