@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;display:flex;gap:10px;background:#888}iframe{border:0;height:900px;flex:none}</style><body><script>
+const K='alsyams-math-quest-v1',P={v:1,id:'uji',profil:{nama:'Aisyah',kelas:9,mode:'gabungan',minat:'game'},tes:{mulai:1,zona:{bilangan:1,aljabar:1,ukur:1,geo:1,data:1},tanggal:'2026-12-20'},nodes:{},xp:0,lencana:[],streak:{n:0,last:null,shieldWeek:null},waktu:{},galeri:[],misi:{selesai:false},set:{bacakan:false,ujiBuka:true},stat:{}};
+const f=(w,aksi)=>new Promise(r=>{const x=document.createElement('iframe');x.style.width=w+'px';x.src='jadi.html';x.onload=async()=>{const D=x.contentDocument;await new Promise(r=>setTimeout(r,300));await aksi?.(D,x.contentWindow);r()};document.body.append(x)});
+const t=ms=>new Promise(r=>setTimeout(r,ms)),b=(D,s)=>[...D.querySelectorAll('button')].find(e=>e.textContent.includes(s));
+(async()=>{localStorage.clear();await f(390);
+await f(390,async D=>{D.querySelector('[aria-label="Soal kelas 7"]').click();await t(50);b(D,'Mulai main').click();await t(400);[...D.querySelectorAll('button')].find(e=>e.textContent.startsWith('Gabungan')).click();await t(50);b(D,'Lanjut').click()});
+localStorage.setItem(K,JSON.stringify(P));await f(390);
+await f(390,async D=>{D.documentElement.dataset.theme='dark'; b(D,'Lanjut sebagai').click()})})()
+</script>
