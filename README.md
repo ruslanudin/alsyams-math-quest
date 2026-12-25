@@ -72,6 +72,7 @@ Setiap zona terbuka sendiri-sendiri, jadi anak bisa lebih maju di satu bidang. F
 - **Hadiah:** XP, 1 sampai 3 bintang, 8 lencana (satu per zona, Langkah Pertama, Pemilik Warung, Penjelajah Pulau Hitung), target 10 menit per hari dengan satu pelindung rangkaian per minggu.
 - **Misi Warung Mini (Pulau 1):** menyusun harga, melayani 3 pembeli, menghitung total dan kembalian, mencatat turus, membaca piktogram, lalu menyimpan menu dan 3 struk.
 - **Detektif Kesalahan:** setiap pengecoh dipetakan ke satu jenis kekeliruan yang tetap (73 "jebakan", misalnya Kali Jadi Tambah atau Tanda Minus). Jawaban pertama anak dicatat per jenis. Sebuah pola baru disebut kasus bila muncul paling sedikit 3 kali dan di 40 persen dari 10 kesempatan terakhir, jadi satu kesalahan tidak pernah disimpulkan. Di Kantor Detektif anak melihat cara jebakannya bekerja, triknya, lalu mengerjakan 5 soal yang semuanya memuat jebakan itu. Yang disalahkan selalu jebakannya, bukan anaknya. Laporan orang tua memuat pola yang sama dengan satu kegiatan 10 menit di rumah. Catatannya hanya ada di perangkat.
+- **Peta dua kurikulum:** Kurikulum Merdeka dan Cambridge digambar sebagai dua rel yang berdampingan, disejajarkan menurut kelas. Fase A sampai D dan Stage 1 sampai 9 masing-masing punya kemajuan sendiri. Setiap level menjadi stasiun: ada di kedua jalur, hanya wajib di Merdeka (misalnya keliling lingkaran, yang di Cambridge baru muncul di Stage 8), atau tambahan dari Cambridge. Ketukan membuka capaian kedua kurikulum dan tombol untuk memainkan levelnya. Letaknya dibaca dari teks `cp` dan `cam` yang sudah ada di setiap level. Peta ini susunan sendiri, bukan peta resmi. Pilihan mode kurikulum tetap berlaku seperti sebelumnya.
 - **Laporan orang tua:** posisi di peta, persentase per pulau, skor gerbang, kemajuan per zona, waktu belajar 7 hari, keterampilan yang sedang sulit dengan saran kegiatan di rumah, galeri hasil keenam misi, peta kurikulum enam pulau, dan pengaturan.
 
 ## Menjalankan
@@ -106,6 +107,7 @@ npm run build
 | `src/lib/kunci.ts` | Penyimpanan beberapa pemain di perangkat, dipisah supaya halaman awal tidak memuat mesin soal |
 | `src/lib/ujiawal.ts` | Uji awal: jeda dan lanjut, batas jumlah soal, ringkasan hasil, dan penerapannya ke kemajuan pemain |
 | `src/lib/pola.ts` | Detektif Kesalahan: daftar jebakan dan aturan pengenalnya, catatan per pemain, syarat sebuah pola disebut kasus, dan latihan terarah |
+| `src/lib/kurikulum.ts` | Peta dua kurikulum: letak setiap level di Merdeka dan Cambridge, dan kemajuan per fase serta per Stage |
 | `src/lib/perayaan.ts` | Percikan dan kembang api di satu kanvas ringan |
 | `src/components/App.tsx` | Halaman awal dirender di server; permainan (`Game.tsx`) baru diunduh saat anak mulai |
 | `src/components/Landing.tsx`, `PetaPulau.tsx` | Halaman awal dengan soal contoh, dan peta rute sembilan pulau yang juga dipakai di peta dunia |
@@ -121,6 +123,7 @@ npm run build
 | `tests/ujiawal.test.ts` | Uji titik mulai kelas 1 sampai 9 di ketiga kurikulum, hitungan soal, hasil dan pembahasan, uji ulang, dan pemain dari versi lama |
 | `tests/pemain.test.ts` | Uji beberapa pemain: ganti, tambah, hapus, dua tab, dan penyimpanan penuh |
 | `tests/pola.test.ts` | Uji Detektif Kesalahan: pengenalan jebakan di semua level, tidak menyimpulkan dari satu kesalahan, latihan selalu memuat jebakan yang dicari, tertangkap dan muncul lagi, bahasa yang tidak merendahkan, pemain dari versi lama |
+| `tests/kurikulum.test.ts` | Uji letak ke-200 level di dua kurikulum, kode Stage, perbedaan yang sudah diketahui, dan hitungan kemajuan |
 | `tests/zona.test.ts` | Uji empat zona lain Pulau 1 (2.500 soal acak per level): kunci dihitung ulang dari soal dan gambarnya, pilihan unik, petunjuk 1 sampai 4 tidak menyebut jawaban, semua gambar bisa digambar, tes penempatan, aturan buka level dan lencana |
 
 ### Pulau 5, Gunung Fungsi (kelas 8, fase D tengah, Cambridge Lower Secondary Stage 8)

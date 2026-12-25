@@ -19,11 +19,12 @@ import { Harta } from './screens/Harta.tsx';
 import { Paket } from './screens/Paket.tsx';
 import { Pemadam } from './screens/Pemadam.tsx';
 import { Detektif, Latihan } from './screens/Detektif.tsx';
+import { Kurikulum } from './screens/Kurikulum.tsx';
 
 const LAYAR: Record<Exclude<Layar, 'sambut'>, () => React.ReactNode> = {
   pemain: PilihPemain, kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
   dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu, gerbang: Gerbang, pesta: Pesta, taman: Taman, harta: Harta, paket: Paket, pemadam: Pemadam,
-  detektif: Detektif, latihan: Latihan,
+  detektif: Detektif, latihan: Latihan, kurikulum: Kurikulum,
 };
 const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket', 'pemadam', 'latihan'];
 

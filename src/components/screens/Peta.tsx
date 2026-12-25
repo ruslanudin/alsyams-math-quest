@@ -36,6 +36,7 @@ export function Dunia() {
             <div className="pintas">
               {S.hasilUji || S.tes?.zona ? <button className="link" onClick={() => go('tesHasil')}>Hasil uji awal</button>
                 : <button className="link" onClick={() => go('tesIntro')}>{S.ujiJalan?.catatan.length ? 'Lanjutkan uji awal' : 'Ikuti uji awal'}</button>}
+              <button className="link" onClick={() => go('kurikulum')}>Dua kurikulum</button>
               <button className="link" onClick={() => go('detektif')}>Kantor Detektif</button>
               <button className="link" onClick={() => go('pemain')}>Ganti pemain</button>
             </div>
@@ -137,7 +138,7 @@ export function Pulau() {
         <div className="spanduk-isi">
           <div className="kt">
             <h1>{P.nama}</h1>
-            <p className="chips"><span className="chip">{P.kelas}</span><span className="chip">{P.fase}</span><span className="chip">{P.cam}</span></p>
+            <p className="chips"><span className="chip">{P.kelas}</span><span className="chip">{P.fase}</span><span className="chip">{P.cam}</span><button className="chip tekan" onClick={() => go('kurikulum', { pulau: no, elemen: zona.elemen, dari: 'pulau' })}>Lihat dua kurikulum</button></p>
           </div>
           <Svg className="gbr" html={gambarPulau(no)} />
         </div>
