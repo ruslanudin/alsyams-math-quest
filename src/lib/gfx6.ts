@@ -19,7 +19,7 @@ const poli = (p: Titik[], fill: string, st = 'var(--ink)', sw = 2, extra = '') =
 const bulat = (x: number, y: number, r: number, fill: string, st = 'var(--ink)', sw = 1.5) => '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r1(r) + '" fill="' + fill + '" stroke="' + st + '" stroke-width="' + sw + '"/>';
 const PUTUS = ' stroke-dasharray="5 4"';
 const TERANG = 'rgba(28,163,204,.18)', TERANG_J = 'rgba(255,154,26,.25)', TERANG_H = 'rgba(53,164,87,.22)';
-const BIRU = '#1ca3cc', JINGGA = '#ff9a1a', HIJAU = '#35a457', UNGU = '#8a5cd6', MERAH = '#e04e2b', COKLAT = '#b85f00', LAUT = '#0b6f8c';
+const BIRU = '#1ca3cc', JINGGA = '#ff9a1a', HIJAU = '#35a457', UNGU = 'var(--g-ungu,#7a48cf)', MERAH = '#e04e2b', COKLAT = 'var(--g-coklat,#a85500)', LAUT = 'var(--g-laut,#0b6f8c)';
 const WARNA: Record<string, string> = { merah: '#e04e2b', biru: '#1ca3cc', kuning: '#ffc21a', hijau: '#35a457' };
 const rad = (d: number) => (d * Math.PI) / 180;
 const Z = (n: number) => fmtN(n);
@@ -49,7 +49,7 @@ function pitago(v: V<'pitago'>): string {
     let s = buka(W, 24 + tinggi * m, 'segitiga siku-siku dengan persegi pada setiap sisinya');
     s += poli(Pa.map(T), TERANG) + poli(Pb.map(T), TERANG_J) + poli(Pc.map(T), TERANG_H) + poli([C, A, B].map(T), 'var(--card)', 'var(--ink)', 2.6) + siku(T(C), T(A), T(B));
     const L = (p: Titik[], t: string, w: string) => { const [x, y] = mid(...p); return teks(x, y + 5, t, { size: t === '?' ? 20 : 13, fill: t === '?' ? MERAH : w }); };
-    return s + L(Pa, v.la, LAUT) + L(Pb, v.lb, COKLAT) + L(Pc, v.lc, '#1f7d3e') + '</svg>';
+    return s + L(Pa, v.la, LAUT) + L(Pb, v.lb, COKLAT) + L(Pc, v.lc, 'var(--ok)') + '</svg>';
   }
   const k = Math.min(190 / v.a, 150 / v.b, 60), a = Math.max(46, v.a * k), b = Math.max(46, v.b * k), x0 = 82, y0 = 18 + b, W = Math.max(x0 + a + 40, 240);
   const C: Titik = [x0, y0], A: Titik = [x0 + a, y0], B: Titik = [x0, y0 - b], q = (t: string) => (t === '?' ? MERAH : 'var(--ink)'), n = Math.hypot(a, b);
@@ -111,7 +111,7 @@ function kartesius6(v: V<'kartesius6'>): string {
     if (p.length < 2) return;
     const [A, B] = p, cermin = !!g.label;
     s += garis(X(A[0]), Y(A[1]), X(B[0]), Y(B[1]), cermin ? UNGU : w, 3, cermin ? ' stroke-dasharray="8 5"' : '');
-    if (g.label) { const at = !g.b ? [X(B[0]), x0 + n * c + 18] : !g.a ? [x0 + 30, Y(B[1]) - 8] : [X(g.a * g.b < 0 ? M - 1.4 : -M + 1.4), Y(M - 1.4) - 10]; s += label(at[0], at[1], g.label, UNGU, 12); }
+    if (g.label) { const at = !g.b ? [X(B[0]), x0 + n * c + 18] : !g.a ? [(v.titik ?? []).some((t) => t.x < 5 - M && Math.abs(t.y - B[1]) < 3) ? x0 + n * c - 30 : x0 + 30, Y(B[1]) - 8] : [X(g.a * g.b < 0 ? M - 1.4 : -M + 1.4), Y(M - 1.4) - 10]; s += label(at[0], at[1], g.label, UNGU, 12); }
   });
   for (const u of v.ruas ?? []) { const w = u.warna === 1 ? UNGU : JINGGA; s += garis(X(u.dari[0]), Y(u.dari[1]), X(u.ke[0]), Y(u.ke[1]), w, 2.8, u.putus ? PUTUS : ''); if (u.label && u.label !== '0') s += label((X(u.dari[0]) + X(u.ke[0])) / 2, (Y(u.dari[1]) + Y(u.ke[1])) / 2 + 4, u.label, w, 13); }
   for (const t of v.titik ?? []) if (Math.abs(t.x) <= M && Math.abs(t.y) <= M) s += bulat(X(t.x), Y(t.y), 5.5, t.hasil ? JINGGA : MERAH, '#fff', 1.6) + (t.n ? label(X(t.x) + 13, Y(t.y) - 9, t.n, t.hasil ? COKLAT : MERAH, 13) : '');
@@ -162,7 +162,7 @@ function limas6(v: V<'limas6'>): string {
   return s + '</svg>';
 }
 function kerucut6(v: V<'kerucut6'>): string {
-  const W = 300, h = Math.max(80, Math.min(180, 62 * v.rasio)), R = Math.max(26, Math.min(66, h / v.rasio)), e = R * 0.3, cx = 130, y = 22 + h, T: Titik = [cx, y - h], q = (t: string) => (t === '?' ? MERAH : 'var(--ink)');
+  const h = Math.max(80, Math.min(180, 62 * v.rasio)), R = Math.max(26, Math.min(66, h / v.rasio)), e = R * 0.3, cx = Math.max(130, v.t ? R + 22 + (v.t.length + 4) * 7.8 : 0), W = cx + 170, y = 22 + h, T: Titik = [cx, y - h], q = (t: string) => (t === '?' ? MERAH : 'var(--ink)');
   let s = buka(W, y + e + 32, 'kerucut') + '<path d="M' + r1(cx - R) + ' ' + r1(y) + ' L' + cx + ' ' + r1(T[1]) + ' L' + r1(cx + R) + ' ' + r1(y) + ' A' + r1(R) + ' ' + r1(e) + ' 0 0 1 ' + r1(cx - R) + ' ' + r1(y) + 'z" fill="' + BIRU + '" fill-opacity=".6" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>';
   s += '<path d="M' + r1(cx - R) + ' ' + r1(y) + ' A' + r1(R) + ' ' + r1(e) + ' 0 0 1 ' + r1(cx + R) + ' ' + r1(y) + '" fill="none" stroke="var(--ink)" stroke-width="1.4"' + PUTUS + '/>' + garis(cx, y, cx + R, y, MERAH, 2.6) + bulat(cx, y, 3, 'var(--ink)');
   s += teks(cx, y + e + 22, 'r = ' + v.r, { size: 13, fill: MERAH });
@@ -187,7 +187,7 @@ function gabung6(v: V<'gabung6'>): string {
     let s = buka(W, y + 30, 'balok dengan atap limas') + poli([b[0], b[1], a[1], a[0]], '#ffd9a0', 'var(--ink)', 2.2) + poli([b[1], b[2], a[2], a[1]], '#e7b98a', 'var(--ink)', 2.2) + poli([a[0], a[1], P], MERAH, 'var(--ink)', 2.2, ' fill-opacity=".85"') + poli([a[1], a[2], P], '#a83418', 'var(--ink)', 2.2, ' fill-opacity=".9"');
     s += teks((b[0][0] + b[1][0]) / 2, y + 19, v.bawah) + teks(b[0][0] - 8, y - h1 / 2 + 4, v.t1, { anchor: 'end' });
     if (v.t2) { const xr = b[2][0] + 14; s += garis(xr, O[1], xr, P[1], 'var(--muted)', 1.4) + garis(xr - 4, O[1], xr + 4, O[1], 'var(--muted)', 1.4) + garis(xr - 4, P[1], xr + 4, P[1], 'var(--muted)', 1.4) + teks(xr + 7, (O[1] + P[1]) / 2 + 4, v.t2, { anchor: 'start', fill: MERAH }); }
-    if (v.m) { const M = rataT(a[1], a[2]); s += garis(M[0], M[1], P[0], P[1], '#ffc21a', 3) + teks((M[0] + P[0]) / 2 + 12, (M[1] + P[1]) / 2 - 4, v.m, { anchor: 'start', fill: COKLAT }); }
+    if (v.m) { const M = rataT(a[1], a[2]), K = rataT(a[2], P); s += garis(M[0], M[1], P[0], P[1], '#ffc21a', 3) + teks(K[0] + 9, K[1] - 2, v.m, { anchor: 'start', fill: COKLAT }); }
     return s + '</svg>';
   }
   const R = w / 2, e = R * 0.3;
@@ -217,11 +217,13 @@ function datar6(v: V<'datar6'>): string {
 function jaring6(v: V<'jaring6'>): string {
   const W = 310, cx = 155;
   if (v.jenis === 'kerucut') {
-    const sd = 216, R = 92, r = R * (sd / 360), cy = 104, a0 = 270 - sd / 2, a1 = 270 + sd / 2, P = (d: number): Titik => [cx + R * Math.cos(rad(d)), cy - R * Math.sin(rad(d))], p = P(a0), q = P(a1), yb = cy + R + r;
-    let s = buka(W, yb + r + 12, 'jaring-jaring kerucut') + '<path d="M' + cx + ' ' + cy + ' L' + r1(p[0]) + ' ' + r1(p[1]) + ' A' + R + ' ' + R + ' 0 1 0 ' + r1(q[0]) + ' ' + r1(q[1]) + 'z" fill="' + TERANG + '" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>' + bulat(cx, yb, r, TERANG_J, 'var(--ink)', 2.2);
-    if (v.s) s += label((cx + p[0]) / 2 - 4, (cy + p[1]) / 2 - 8, v.s, LAUT, 12.5);
-    if (v.r) s += garis(cx, yb, cx + r, yb, MERAH, 2.4) + bulat(cx, yb, 3, 'var(--ink)') + teks(cx + r / 2, yb + 18, v.r, { size: 12.5, fill: MERAH });
-    if (v.sudut) s += '<path d="M' + r1(cx + 26 * Math.cos(rad(a0))) + ' ' + r1(cy - 26 * Math.sin(rad(a0))) + ' A26 26 0 1 0 ' + r1(cx + 26 * Math.cos(rad(a1))) + ' ' + r1(cy - 26 * Math.sin(rad(a1))) + '" fill="none" stroke="' + MERAH + '" stroke-width="2.4"/>' + teks(cx, cy + 46, v.sudut, { size: 17, fill: MERAH });
+    const ang = (t?: string | null) => Number((t ?? '').replace(/[^\d,]/g, '').replace(',', '.')), skl = ang(v.s) && ang(v.r) ? (360 * ang(v.r)) / ang(v.s) : 216;
+    // Sudut juring digambar sesuai ukuran r dan s, dibatasi supaya label tetap muat.
+    const sd = Math.max(90, Math.min(290, skl)), R = sd > 230 ? 78 : 92, r = R * (sd / 360), cy = 24 + Math.max(0, -R * Math.cos(rad(sd / 2))), a0 = 270 - sd / 2, a1 = 270 + sd / 2, P = (d: number): Titik => [cx + R * Math.cos(rad(d)), cy - R * Math.sin(rad(d))], p = P(a0), q = P(a1), yb = cy + R + r;
+    let s = buka(W, yb + r + 12, 'jaring-jaring kerucut') + '<path d="M' + cx + ' ' + cy + ' L' + r1(p[0]) + ' ' + r1(p[1]) + ' A' + R + ' ' + R + ' 0 ' + (sd > 180 ? 1 : 0) + ' 0 ' + r1(q[0]) + ' ' + r1(q[1]) + 'z" fill="' + TERANG + '" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>' + bulat(cx, yb, r, TERANG_J, 'var(--ink)', 2.2);
+    if (v.s) { const ux = (p[0] - cx) / R, uy = (p[1] - cy) / R, nx = ux < 0 ? uy : -uy, ny = ux < 0 ? -ux : ux, g = ny < 0 ? 1 : -1; s += teks((cx + p[0]) / 2 + g * nx * 14, (cy + p[1]) / 2 + g * ny * 14 + 4, v.s, { size: 12.5, fill: LAUT, anchor: g * nx < -0.4 ? 'end' : g * nx > 0.4 ? 'start' : 'middle' }); }
+    if (v.r) s += garis(cx, yb, cx + r, yb, MERAH, 2.4) + bulat(cx, yb, 3, 'var(--ink)') + (r < 40 ? teks(cx + r + 9, yb + 5, v.r, { size: 12.5, anchor: 'start', fill: MERAH }) : teks(cx + r / 2, yb + 18, v.r, { size: 12.5, fill: MERAH }));
+    if (v.sudut) s += '<path d="M' + r1(cx + 26 * Math.cos(rad(a0))) + ' ' + r1(cy - 26 * Math.sin(rad(a0))) + ' A26 26 0 ' + (sd > 180 ? 1 : 0) + ' 0 ' + r1(cx + 26 * Math.cos(rad(a1))) + ' ' + r1(cy - 26 * Math.sin(rad(a1))) + '" fill="none" stroke="' + MERAH + '" stroke-width="2.4"/>' + teks(cx, cy + 46, v.sudut, { size: 17, fill: MERAH });
     return s + '</svg>';
   }
   if (v.jenis === 'tabung') {
@@ -252,7 +254,7 @@ function luasModel(v: V<'luasModel'>): string {
   return s + teks(x0 + a / 2, 22, 'x', { size: 15, fill: LAUT }) + teks(x0 + a + b / 2, 22, v.b, { size: 15, fill: COKLAT }) + teks(x0 - 10, y0 + a / 2 + 5, 'x', { size: 15, fill: LAUT, anchor: 'end' }) + teks(x0 - 10, y0 + a + b / 2 + 5, v.a, { size: 15, fill: COKLAT, anchor: 'end' }) + '</svg>';
 }
 function kuadratTitik(v: V<'kuadratTitik'>): string {
-  const g = 13, W = 316, gap = 22, lebar = Array.from({ length: v.n }, (_, i) => Math.max((i + 1) * g, 24)), total = lebar.reduce((a, b) => a + b, 0) + gap * (v.n - 1), H0 = v.n * g + 12, brs = Math.ceil(v.a / 5);
+  const g = 13, W = 316, gap = 22, lebar = Array.from({ length: v.n }, (_, i) => Math.max((i + 1) * g, 24, Math.min(v.a, 5) * 9)), total = lebar.reduce((a, b) => a + b, 0) + gap * (v.n - 1), H0 = v.n * g + 12, brs = Math.ceil(v.a / 5);
   let x = (W - total) / 2, s = buka(W, H0 + brs * g + 32, 'pola titik persegi dengan tambahan');
   for (let n = 1; n <= v.n; n++) {
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) s += bulat(x + i * g + 6, H0 - j * g - 6, 4.6, BIRU, LAUT, 1);
@@ -308,8 +310,10 @@ function pemadam6(v: V<'pemadam6'>): string {
   // truk: pangkal tangga tepat di X, setinggi bak
   const tb = Math.max(14, v.bak * k);
   s += kotak(X - 46, tanah - tb - 4, 58, tb, MERAH, '#7a2408', 1.6, 3) + '<path d="M' + r1(X - 46) + ' ' + r1(tanah - tb - 4) + ' h-10 q-8 0 -8 9 v' + r1(tb - 9) + ' h18z" fill="#ff8a5c" stroke="#7a2408" stroke-width="1.6"/>' + [X - 50, X - 30, X].map((x) => bulat(x, tanah - 4, 5.5, '#07303f', '#fff', 1.6)).join('');
-  const tangga = (h: number, L: number | null | undefined, w: string, dy: number) => { if (L === undefined) return ''; const y = Y(h); return garis(X, py, gx, y, w, 3.4) + label(X + (gx - X) * 0.52 - 12, py + (y - py) * 0.52 + dy, L === null ? '?' : Z(L) + ' m', L === null ? MERAH : w === BIRU ? LAUT : COKLAT, 13); };
-  s += garis(X, py, gx, py, 'var(--muted)', 1.6, PUTUS) + siku([gx, py], [X, py], [gx, py - 20], 8) + tangga(v.hA, v.LA, BIRU, 4) + tangga(v.hB, v.LB, JINGGA, -6) + bulat(X, py, 4, '#07303f', '#fff', 1.4);
+  const tangga = (h: number, L: number | null | undefined, w: string) => { if (L === undefined) return ''; const y = Y(h); return garis(X, py, gx, y, w, 3.4); };
+  // Angka jarak ditulis di sisi luar garisnya: A di bawah, B di atas, supaya tidak saling menutup.
+  const angka = (h: number, L: number | null | undefined, w: string, dy: number) => { if (L === undefined) return ''; const y = Y(h), n = Math.hypot(gx - X, py - y); return label((X + gx) / 2 + dy * ((py - y) / n) + (dy < 0 ? -6 : 4), (py + y) / 2 + dy * ((gx - X) / n) + 5, L === null ? '?' : Z(L) + ' m', L === null ? MERAH : w === BIRU ? LAUT : COKLAT, 13); };
+  s += garis(X, py, gx, py, 'var(--muted)', 1.6, PUTUS) + siku([gx, py], [X, py], [gx, py - 20], 8) + tangga(v.hA, v.LA, BIRU) + tangga(v.hB, v.LB, JINGGA) + angka(v.hA, v.LA, BIRU, 15) + angka(v.hB, v.LB, JINGGA, -15) + bulat(X, py, 4, '#07303f', '#fff', 1.4);
   s += garis(X, tanah + 10, gx, tanah + 10, 'var(--ink)', 1.4) + garis(X, tanah + 5, X, tanah + 15, 'var(--ink)', 1.4) + garis(gx, tanah + 5, gx, tanah + 15, 'var(--ink)', 1.4) + label((X + gx) / 2, tanah + 26, v.ld ?? Z(v.d) + ' m', 'var(--ink)', 13);
   return s + teks(X - 8, tanah + 26, 'pangkal ' + v.bak + ' m', { size: 11, anchor: 'end', fill: 'var(--muted)' }) + '</svg>';
 }

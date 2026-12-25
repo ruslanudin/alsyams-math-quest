@@ -1010,7 +1010,7 @@ function genG63(): Soal {
   }
   if (r < 0.72) {
     const dx = nonNol(-7, 7), dy = nonNol(-7, 7), N = dx * dx + dy * dy, P = pasang(dx, dy);
-    if (!P || kuadratSempurna(N)) return genG63();
+    if (!P || kuadratSempurna(N) || Math.abs(dx) < 2 || Math.abs(dy) < 2) return genG63();
     const [A, B] = P, a = Math.abs(dx), b = Math.abs(dy), ans = akarN(N);
     return S6('g63', 'jarakAkar', 'Berapa satuan jarak titik A' + koordL(A[0], A[1]) + ' ke B' + koordL(B[0], B[1]) + '? Tulis dalam bentuk akar.', Math.random() < 0.5 ? dua(A, B, false) : null, ans,
       susunS(ans, [{ v: akarN(a + b), why: 'Kuadratkan dulu kedua selisihnya.' }, { v: String(a + b), why: 'Itu jarak lewat garis petak.' }, { v: String(N), why: 'Itu kuadratnya. Belum diakarkan.' }, { v: a !== b ? akarN(Math.abs(a * a - b * b)) : akarN(N + 1), why: 'Kuadrat selisihnya dijumlah, bukan dikurangi.' }]),
