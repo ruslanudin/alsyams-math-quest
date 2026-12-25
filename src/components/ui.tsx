@@ -7,7 +7,8 @@ import { Svg } from './Gambar.tsx';
 
 export type Layar =
   | 'sambut' | 'pemain' | 'kenalan' | 'minat' | 'tesIntro' | 'tes' | 'tesHasil'
-  | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu' | 'gerbang' | 'pesta' | 'taman' | 'harta' | 'paket' | 'pemadam';
+  | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu' | 'gerbang' | 'pesta' | 'taman' | 'harta' | 'paket' | 'pemadam'
+  | 'detektif' | 'latihan';
 
 export interface Ctx {
   S: State;

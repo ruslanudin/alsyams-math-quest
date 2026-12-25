@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
+import { catatPola } from '@/lib/pola.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { batasUji, benarkah, jawabUji, mulaiUji, ringkasUji, runtunUji, terapkanUji, type CatatanUji, type UjiAwal } from '@/lib/ujiawal.ts';
 import { KartuSoal, Kaki, Mentor, Svg, useGame } from '../ui.tsx';
@@ -20,7 +21,7 @@ export function TesPenempatan() {
     const n = jawabUji(u, i), benar = u.q.choices[i].v === u.q.answer, runtun = runtunUji(n.catatan);
     setBerikut(n); setPilih(benar ? i : null);
     // Disimpan saat ini juga, supaya jawaban dan hasil tidak hilang kalau halaman ditutup.
-    ubah((S2) => { if (n.selesai) terapkanUji(S2, n); else S2.ujiJalan = n; });
+    ubah((S2) => { catatPola(S2, u.q, i); if (n.selesai) terapkanUji(S2, n); else S2.ujiJalan = n; });
     if (benar) rayakanBenar(runtun, el);
     const hemat = batasUji(u) - batasUji(n);
     setPesan((benar ? (runtun >= 3 ? 'Wah, ' + runtun + ' benar beruntun!' : 'Bagus!') : 'Tidak apa-apa. Kita lanjut, ya.')

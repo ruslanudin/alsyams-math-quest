@@ -4,6 +4,7 @@ import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { HasilSoal, NodeId, Soal } from '@/lib/engine.ts';
 import { LENCANA, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib/store.ts';
+import { catatPola, infoPola, kasusAktif } from '@/lib/pola.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { Bintang, KartuSoal, Kaki, Mentor, Svg, useGame } from '../ui.tsx';
 
@@ -15,6 +16,7 @@ export function Level() {
   const node = data.node as NodeId;
   const N = E.NODE[node];
   const prompts = useRef(new Set<string>());
+  const kasus = useRef<string | null>(null);
   const buat = (): Soal => {
     let q: Soal, coba = 0;
     const kunciSoal = (x: Soal) => x.prompt + JSON.stringify(x.visual);
@@ -36,6 +38,7 @@ export function Level() {
   const jawab = (idx: number, el: Element) => {
     if (cur.selesai || salah.includes(idx)) return;
     const c = q.choices[idx];
+    if (cur.pertamaBenar === null) ubah((S2) => { kasus.current = catatPola(S2, q, idx) ?? kasus.current; });
     if (c.v === q.answer) {
       const h: HasilSoal = { ...cur, pertamaBenar: cur.pertamaBenar ?? true, selesai: true };
       h.xp = E.xpSoal(h);
@@ -83,7 +86,7 @@ export function Level() {
       lenc = cekLencana(S2);
       sesudah = hitungBuka(S2);
     });
-    go('levelAkhir', { node, b, xp, lenc, buka: sesudah > sebelum, benar: semua.filter((h) => h.pertamaBenar).length });
+    go('levelAkhir', { node, b, xp, lenc, buka: sesudah > sebelum, benar: semua.filter((h) => h.pertamaBenar).length, kasus: kasus.current });
   };
 
   return (
@@ -111,7 +114,8 @@ export function Level() {
 }
 
 export function LevelAkhir() {
-  const { go, data } = useGame();
+  const { S, go, data } = useGame();
+  const jebak = typeof data.kasus === 'string' && kasusAktif(S, data.kasus) ? infoPola(data.kasus) : undefined;
   const node = data.node as NodeId, b = Number(data.b), lenc = (data.lenc as string[]) ?? [];
   useEffect(() => { if (b >= 2) kembangApi(b === 3 ? 'besar' : 'kecil'); }, [b]);
   const pesan = b === 3 ? 'Luar biasa! Kamu menjawab sendiri tanpa banyak bantuan.'
@@ -130,6 +134,9 @@ export function LevelAkhir() {
         {lenc.map((k) => (
           <div key={k} className="badge"><Svg html={G.lencana(k, 48)} /><div>Lencana baru:<br />{LENCANA[k].nama}</div></div>
         ))}
+        {jebak ? (
+          <div className="badge temuan"><Svg html={G.detektif(64)} /><div>Syamsi menemukan {jebak.nama}<span className="small">Jebakan ini sudah beberapa kali menipumu.</span></div><button className="kecil" onClick={() => go('latihan', { pola: jebak.id })}>Selidiki</button></div>
+        ) : null}
         <div className="row" style={{ justifyContent: 'center' }}>
           <button className="btn alt" onClick={() => go('level', { node })}>Main lagi</button>
           <button className="btn" onClick={() => go('pulau', { zona: E.NODE[node].zona })} autoFocus>Ke peta pulau</button>

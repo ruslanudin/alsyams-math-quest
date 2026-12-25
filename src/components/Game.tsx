@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { hapusAktif, jadikanAktif, pilihPemain } from '@/lib/kunci.ts';
 import { TARGET_DETIK, baru, capaiTarget, muat, pemainBaru, simpan, today, type Profil, type State } from '@/lib/store.ts';
+import { polaDariUji } from '@/lib/pola.ts';
 import { ucap } from '@/lib/suara.ts';
 import { GameCtx, type Layar } from './ui.tsx';
 import { Kenalan, Minat, TesIntro } from './screens/Awal.tsx';
@@ -17,12 +18,14 @@ import { Taman } from './screens/Taman.tsx';
 import { Harta } from './screens/Harta.tsx';
 import { Paket } from './screens/Paket.tsx';
 import { Pemadam } from './screens/Pemadam.tsx';
+import { Detektif, Latihan } from './screens/Detektif.tsx';
 
 const LAYAR: Record<Exclude<Layar, 'sambut'>, () => React.ReactNode> = {
   pemain: PilihPemain, kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
   dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu, gerbang: Gerbang, pesta: Pesta, taman: Taman, harta: Harta, paket: Paket, pemadam: Pemadam,
+  detektif: Detektif, latihan: Latihan,
 };
-const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket', 'pemadam'];
+const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket', 'pemadam', 'latihan'];
 
 export interface PropsGame {
   /** Kembali ke halaman awal. */
@@ -34,9 +37,12 @@ type LayarGame = Exclude<Layar, 'sambut'>;
 /** Layar pertama seorang pemain: uji yang belum tuntas, hasil uji yang belum sempat dilihat, atau peta. */
 const layarAwal = (S: State): LayarGame => (!S.profil ? 'kenalan' : !S.tes ? 'tesIntro' : S.hasilUji && !S.hasilUji.dilihat ? 'tesHasil' : 'dunia');
 
+/** Membuka pemain aktif. Catatan jebakan pemain lama diisi dari uji awalnya. */
+const buka = (): State => { const S = muat(); polaDariUji(S); return S; };
+
 export default function Game({ keluar, mulai }: PropsGame) {
   // Komponen ini hanya dimuat di browser (lihat App.tsx), jadi kemajuan bisa langsung dibaca dari localStorage.
-  const [S, setS] = useState<State>(muat);
+  const [S, setS] = useState<State>(buka);
   const ref = useRef<State>(S);
   const [nav, setNav] = useState<{ layar: LayarGame; data: Record<string, unknown>; k: number }>(() => ({ layar: mulai === 'pemain' ? 'pemain' : mulai === 'baru' ? 'kenalan' : layarAwal(S), data: {}, k: 0 }));
   const navRef = useRef(nav);
@@ -61,7 +67,7 @@ export default function Game({ keluar, mulai }: PropsGame) {
   const pakai = useCallback((ganti: () => boolean) => {
     simpan(ref.current);
     if (!ganti()) return false;
-    ref.current = muat();
+    ref.current = buka();
     setS(ref.current);
     return true;
   }, []);

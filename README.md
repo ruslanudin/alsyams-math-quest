@@ -71,6 +71,7 @@ Setiap zona terbuka sendiri-sendiri, jadi anak bisa lebih maju di satu bidang. F
 - **Soal bergambar:** pola, timbangan, pita, gelas, klip, jam, uang, bangun datar dan ruang, rak, simetri, turus, piktogram, dan koin digambar sebagai SVG; pilihan jawaban boleh berupa gambar.
 - **Hadiah:** XP, 1 sampai 3 bintang, 8 lencana (satu per zona, Langkah Pertama, Pemilik Warung, Penjelajah Pulau Hitung), target 10 menit per hari dengan satu pelindung rangkaian per minggu.
 - **Misi Warung Mini (Pulau 1):** menyusun harga, melayani 3 pembeli, menghitung total dan kembalian, mencatat turus, membaca piktogram, lalu menyimpan menu dan 3 struk.
+- **Detektif Kesalahan:** setiap pengecoh dipetakan ke satu jenis kekeliruan yang tetap (73 "jebakan", misalnya Kali Jadi Tambah atau Tanda Minus). Jawaban pertama anak dicatat per jenis. Sebuah pola baru disebut kasus bila muncul paling sedikit 3 kali dan di 40 persen dari 10 kesempatan terakhir, jadi satu kesalahan tidak pernah disimpulkan. Di Kantor Detektif anak melihat cara jebakannya bekerja, triknya, lalu mengerjakan 5 soal yang semuanya memuat jebakan itu. Yang disalahkan selalu jebakannya, bukan anaknya. Laporan orang tua memuat pola yang sama dengan satu kegiatan 10 menit di rumah. Catatannya hanya ada di perangkat.
 - **Laporan orang tua:** posisi di peta, persentase per pulau, skor gerbang, kemajuan per zona, waktu belajar 7 hari, keterampilan yang sedang sulit dengan saran kegiatan di rumah, galeri hasil keenam misi, peta kurikulum enam pulau, dan pengaturan.
 
 ## Menjalankan
@@ -104,6 +105,7 @@ npm run build
 | `src/lib/seni.ts` | Gambar asli yang dipakai halaman awal dan peta: Syamsi, sembilan pulau, kapal pinisi, poster misi, ikon |
 | `src/lib/kunci.ts` | Penyimpanan beberapa pemain di perangkat, dipisah supaya halaman awal tidak memuat mesin soal |
 | `src/lib/ujiawal.ts` | Uji awal: jeda dan lanjut, batas jumlah soal, ringkasan hasil, dan penerapannya ke kemajuan pemain |
+| `src/lib/pola.ts` | Detektif Kesalahan: daftar jebakan dan aturan pengenalnya, catatan per pemain, syarat sebuah pola disebut kasus, dan latihan terarah |
 | `src/lib/perayaan.ts` | Percikan dan kembang api di satu kanvas ringan |
 | `src/components/App.tsx` | Halaman awal dirender di server; permainan (`Game.tsx`) baru diunduh saat anak mulai |
 | `src/components/Landing.tsx`, `PetaPulau.tsx` | Halaman awal dengan soal contoh, dan peta rute sembilan pulau yang juga dipakai di peta dunia |
@@ -118,6 +120,7 @@ npm run build
 | `tests/seni.test.ts` | Uji gambar halaman awal: jumlah pulau dan level di teks sama dengan isi mesin soal |
 | `tests/ujiawal.test.ts` | Uji titik mulai kelas 1 sampai 9 di ketiga kurikulum, hitungan soal, hasil dan pembahasan, uji ulang, dan pemain dari versi lama |
 | `tests/pemain.test.ts` | Uji beberapa pemain: ganti, tambah, hapus, dua tab, dan penyimpanan penuh |
+| `tests/pola.test.ts` | Uji Detektif Kesalahan: pengenalan jebakan di semua level, tidak menyimpulkan dari satu kesalahan, latihan selalu memuat jebakan yang dicari, tertangkap dan muncul lagi, bahasa yang tidak merendahkan, pemain dari versi lama |
 | `tests/zona.test.ts` | Uji empat zona lain Pulau 1 (2.500 soal acak per level): kunci dihitung ulang dari soal dan gambarnya, pilihan unik, petunjuk 1 sampai 4 tidak menyebut jawaban, semua gambar bisa digambar, tes penempatan, aturan buka level dan lencana |
 
 ### Pulau 5, Gunung Fungsi (kelas 8, fase D tengah, Cambridge Lower Secondary Stage 8)
@@ -164,7 +167,7 @@ Tanpa langkah ini aplikasi tetap berjalan dan menyimpan kemajuan di perangkat.
 - Login orang tua (Supabase Auth) dan pilihan anak, lalu sinkronkan kemajuan ke tabel `kemajuan` dan `percobaan`.
 - Rekaman suara untuk soal kelas 1 (sekarang memakai suara bawaan browser).
 - Mentor AI di rute API server, berpijak pada kunci dan petunjuk yang sudah ada di setiap soal.
-- Pulau 6 (kelas 9) dan gerbangnya.
+- Pulau 7 (kelas 10) dan gerbangnya.
 - Kurikulum: teks resmi CP 2025 (Kepka BSKAP 046/H/KR/2025) belum dicocokkan kata per kata (fase B, C, dan D dicocokkan dengan ringkasan sekolah); kode Cambridge diambil dari kerangka Primary 0096 dan Lower Secondary 0862 yang berlaku, yang bisa berubah mulai September 2026.
 
 Rancangan lengkap ada di dokumen "Cetak biru aplikasi matematika petualangan".
