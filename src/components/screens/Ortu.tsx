@@ -12,6 +12,7 @@ import { HasilPesta, SalinPesta } from './Pesta.tsx';
 import { HasilTaman, SalinTaman } from './Taman.tsx';
 import { HasilHarta, SalinHarta } from './Harta.tsx';
 import { HasilPaket, SalinPaket } from './Paket.tsx';
+import { HasilPemadam, SalinPemadam } from './Pemadam.tsx';
 
 export function GerbangOrtu() {
   const { S, go } = useGame();
@@ -147,6 +148,10 @@ export function Ortu() {
           <div style={{ marginTop: 14 }}>
             {S.galeri5?.length ? <><HasilPaket k={S.galeri5[0]} /><div className="row" style={{ marginTop: 10 }}><SalinPaket k={S.galeri5[0]} /></div></>
               : <p className="muted">Grafik perbandingan dan surat rekomendasi Paket Data Termurah muncul di sini setelah misi Pulau 5 selesai.</p>}
+          </div>
+          <div style={{ marginTop: 14 }}>
+            {S.galeri6?.length ? <><HasilPemadam k={S.galeri6[0]} /><div className="row" style={{ marginTop: 10 }}><SalinPemadam k={S.galeri6[0]} /></div></>
+              : <p className="muted">Sketsa tangga dan laporan regu Tangga Pemadam muncul di sini setelah misi Pulau 6 selesai.</p>}
           </div>
         </div>
         <div className="card">

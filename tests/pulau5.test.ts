@@ -360,10 +360,7 @@ test('tes penempatan lima pulau: kelas 8 mulai di Pulau 5', () => {
     for (let i = 0; i < 300; i++) { const r = sim(1 + (i % 8), z.id, () => Math.random() < 0.5); assert.ok(r.t.n <= r.t.maks && r.h.mulai >= 1 && r.h.mulai <= T.length + 1); }
   }
   assert.deepEqual([1, 2, 3, 4, 5].map((k) => E.tesBaru(k, 'geo').level), [1, 2, 5, 6, 9], 'titik mulai kelas 1–5 tidak berubah');
-  assert.equal(E.pulauKelas(8), 5); assert.equal(E.PULAU_ISI.length, 5);
-  // Kelas 9 belum punya pulau, jadi mulai di awal pulau terakhir yang ada (Pulau 5).
-  const L4 = E.ZONA.filter((x) => x.elemen === 'aljabar' && x.pulau <= 4).reduce((s, x) => s + x.main.length, 0);
-  assert.equal(E.tesBaru(9, 'aljabar').level, L4 + 1);
+  assert.equal(E.pulauKelas(8), 5);
 });
 
 test('aturan buka Pulau 5: gerbang, tes penempatan, misi, dan lencana', async () => {
@@ -395,7 +392,7 @@ test('aturan buka Pulau 5: gerbang, tes penempatan, misi, dan lencana', async ()
   assert.ok(St.misiSelesai(S, 5) && St.misiSelesai(S, 4) && St.misiSelesai(S, 1));
   St.cekLencana(S);
   for (const k of ['bilangan5', 'aljabar5', 'ukur5', 'geo5', 'data5', 'paket', 'pulau5']) assert.ok(S.lencana.includes(k), k);
-  assert.equal(St.posisi(S).id, 'gerbang6');
+  assert.equal(St.posisi(S).id, 'gerbang'); assert.equal(St.posisi(S).pulau, 5);
   assert.match(St.posisi(S).nama, /Kota Pythagoras/);
   for (const k of Object.keys(St.LENCANA)) { const s = G.lencana(k, 40); assert.ok(s.startsWith('<svg') && !/NaN|undefined/.test(s), k); }
 });

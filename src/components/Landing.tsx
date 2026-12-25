@@ -12,6 +12,7 @@ const MISI = [
   { n: 'Taman Sekolah', p: 'Pulau 3', t: 'Merancang taman, menghitung luas, keliling, dan biayanya.' },
   { n: 'Peta Harta Karun', p: 'Pulau 4', t: 'Membaca koordinat dan skala untuk menemukan harta.' },
   { n: 'Paket Data Termurah', p: 'Pulau 5', t: 'Membandingkan dua grafik, lalu memberi saran ke keluarga.' },
+  { n: 'Tangga Pemadam', p: 'Pulau 6', t: 'Menghitung jarak ke jendela, memilih tangga, dan memeriksa isi tangki.' },
 ];
 
 interface Contoh { tab: string; pulau: string; tanya: string; pilihan: [string, string?][]; benar: number; petunjuk: string[]; gambar: string }
@@ -108,7 +109,7 @@ export function Landing({ onMulai, pemain }: { onMulai: (m: 'lanjut' | 'pemain' 
         </header>
         <div className="kata">
           <h1>Belajar matematika <span>sambil berlayar</span></h1>
-          <p>Dari berhitung di kelas 1 sampai kalkulus di SMA. Kelas 1–8 sudah bisa dimainkan, tanpa akun.</p>
+          <p>Dari berhitung di kelas 1 sampai kalkulus di SMA. Kelas 1–9 sudah bisa dimainkan, tanpa akun.</p>
           <div className="aksi">
             <button className="btn besar" onClick={mulai}><span className="potong">{ajakan}</span> <Svg html={A.icon('next', 22)} /></button>
             {ada
@@ -143,7 +144,7 @@ export function Landing({ onMulai, pemain }: { onMulai: (m: 'lanjut' | 'pemain' 
         <section id="misi" className="pita putih">
           <div className="isi">
             <div className="jdl"><h2>Di setiap pulau ada misi nyata</h2><p>Yang sudah dipelajari dipakai untuk membuat sesuatu, dan hasilnya tersimpan di galeri.</p></div>
-            <ul className="poster" tabIndex={0} aria-label="Lima misi proyek">
+            <ul className="poster" tabIndex={0} aria-label="Enam misi proyek">
               {MISI.map((m, i) => <li key={m.n} className={'m' + (i + 1)}><Svg html={A.posterMisi(i)} /><div><span>{m.p}</span><h3>{m.n}</h3><p>{m.t}</p></div></li>)}
             </ul>
           </div>
@@ -156,7 +157,7 @@ export function Landing({ onMulai, pemain }: { onMulai: (m: 'lanjut' | 'pemain' 
               <p>Bagian orang tua menunjukkan keterampilan yang sudah dikuasai, yang masih sulit, dan satu kegiatan singkat untuk dicoba di rumah.</p>
               <dl className="fakta">
                 <div><dt>Kurikulum Merdeka</dt><dd>Zona mengikuti elemen Capaian Pembelajaran, fase A sampai D.</dd></div>
-                <div><dt>Cambridge</dt><dd>Acuan Primary Stage 1–6 dan Lower Secondary Stage 7–8, dengan level bonus.</dd></div>
+                <div><dt>Cambridge</dt><dd>Acuan Primary Stage 1–6 dan Lower Secondary Stage 7–9, dengan level bonus.</dd></div>
                 <div><dt>Waktu belajar</dt><dd>Target harian 10 menit, supaya jadi kebiasaan.</dd></div>
                 <div><dt>Penyimpanan</dt><dd>Kemajuan tersimpan di browser perangkat ini. Tidak perlu akun.</dd></div>
               </dl>

@@ -104,16 +104,19 @@ test('kelas 1 sampai 9 di ketiga kurikulum: anak dibawa ke pulau yang sesuai, ti
   }
 });
 
-test('hasil sempurna kelas 8 gabungan langsung ke Gunung Fungsi, dan pulau sebelumnya tetap bisa dimainkan', () => {
-  const S = pemain(8); U.terapkanUji(S, kerjakan(8, POLA.benar));
-  assert.ok(bonusWajib(S)); assert.equal(posisi(S).pulau, 5); assert.equal(E.faseKelas(8), 'Fase D');
+test('hasil sempurna kelas 9 gabungan langsung ke Kota Pythagoras, dan pulau sebelumnya tetap bisa dimainkan', () => {
+  const S = pemain(9); U.terapkanUji(S, kerjakan(9, POLA.benar));
+  assert.ok(bonusWajib(S)); assert.equal(posisi(S).pulau, 6); assert.equal(E.faseKelas(9), 'Fase D');
+  // Kelas 8: melewati uji mulai di Gunung Fungsi, dan hasil sempurna boleh melaju satu pulau.
+  const S8 = pemain(8); lewatiUji(S8); assert.equal(posisi(S8).pulau, 5);
+  const T8 = pemain(8); U.terapkanUji(T8, kerjakan(8, POLA.benar)); assert.ok(posisi(T8).pulau >= 5);
   assert.ok(E.ZONA.every((z) => zonaTerbuka(S, z)));
   assert.ok(E.ZONA_BY.bilangan.bonus.every((id) => terbuka(S, id)));
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(E.faseKelas).join(), 'Fase A,Fase A,Fase B,Fase B,Fase C,Fase C,Fase D,Fase D,Fase D,Fase E,Fase F,Fase F');
 });
 
 test('bidang yang mulai lebih awal dilanjutkan sesudah pulau anak, sebelum gerbang, dan tidak pernah buntu', () => {
-  for (let ulang = 0; ulang < 6; ulang++) for (const kelas of [4, 6, 8]) {
+  for (let ulang = 0; ulang < 6; ulang++) for (const kelas of [4, 6, 8, 9]) {
     const S = pemain(kelas); U.terapkanUji(S, kerjakan(kelas, timpang));
     const bekal = U.ringkasUji(S)!.bidang.filter((b) => b.pulau < posisi(S).pulau).length;
     let langkah = 0, turun = false;
