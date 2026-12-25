@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>muat</title><body style="margin:0;background:#888">
+<iframe id="f" title="HP" style="border:0;display:block;margin:0 auto"></iframe>
+<script>
+const P=new URLSearchParams(location.hash.slice(1)),f=document.getElementById('f'),K='alsyams-math-quest-v1',KL='alsyams-math-quest-pemain',L=P.get('l')||'awal',W=+P.get('w')||390,H=+P.get('h')||844;
+f.style.width=W+'px';f.style.height=H+'px';
+const T=(m)=>new Promise(r=>setTimeout(r,m)),D=()=>f.contentDocument,tb=(t)=>[...D().querySelectorAll('button')].find(b=>!b.disabled&&(b.textContent.includes(t)||(b.getAttribute('aria-label')||'').includes(t)));
+const klik=async(t)=>{for(let k=0;k<80;k++){const b=tb(t);if(b){b.click();await T(60);return}await T(50)}document.title='macet '+t;throw t};
+const soal=()=>{const b=D().querySelector('.card.q .ch');if(!b)return;for(let x=b[Object.keys(b).find(k=>k.startsWith('__reactFiber$'))];x;x=x.return)if(x.memoizedProps?.q)return x.memoizedProps.q};
+const jawab=(ok)=>{const q=soal(),i=q.choices.findIndex(c=>String(c.v)===String(q.answer));D().querySelectorAll('.card.q .ch')[ok?i:(i+1)%q.choices.length].click()};
+const pm=(id,nama,kelas,xp)=>({v:1,id,profil:{nama,kelas,mode:'gabungan',minat:'seni'},tes:{mulai:1,lewat:true},nodes:{n1:{bintang:3,tes:false,main:1},n2:{bintang:3,tes:false,main:1}},xp,lencana:['langkah'],streak:{n:1,last:'2026-12-24',shieldWeek:null},waktu:{'2026-12-25':250},galeri:[],misi:{selesai:false},set:{bacakan:false,ujiBuka:false},stat:{}});
+(async()=>{localStorage.clear();if(L!=='baru'){localStorage.setItem(K,JSON.stringify(pm('utama','Aisyah',5,240)));localStorage.setItem(KL,JSON.stringify({p1:pm('p1','Umar',2,90)}))}
+f.src='index.html';await new Promise(r=>f.onload=r);await T(500);if(P.get('t'))D().documentElement.dataset.theme=P.get('t');
+if(L==='pemain')await klik('Ganti pemain');
+if(['peta','tes','kembang','hasil','bahas','ortu'].includes(L))await klik('Lanjut sebagai');
+if(['tes','kembang','hasil','bahas','ortu'].includes(L)){await klik('Ikuti uji awal');if(L==='intro')return;await klik('Mulai tes');await T(200);
+ const n=L==='tes'?+(P.get('n')||8):L==='kembang'?+(P.get('n')||3):99;for(let i=0;i<n&&D().querySelector('.card.q');i++){const ok=L==='kembang'||L==='tes'?true:(i*7)%10<7;if(i===n-1){await T(1200);document.title='siap';await T(P.get('jeda')||0);window.go=()=>jawab(ok);if(P.get('auto'))jawab(ok);break}jawab(ok);await T(50);await klik(tb('Lihat hasil')?'Lihat hasil':'Lanjut')}}
+if(L==='bahas'){await T(300);const x=[...D().querySelectorAll('.bahas summary')].filter(s=>s.querySelector('.no'));x[+(P.get('n')||0)].click();await T(200);x[+(P.get('n')||0)].scrollIntoView()}
+if(L==='ortu'){await klik('Lihat peta');await klik('Untuk orang tua');const m=D().querySelector('label[for=kunciOrtu]').textContent.match(/(\d+) × (\d+)/),i=D().getElementById('kunciOrtu');Object.getOwnPropertyDescriptor(f.contentWindow.HTMLInputElement.prototype,'value').set.call(i,String(m[1]*m[2]));i.dispatchEvent(new f.contentWindow.Event('input',{bubbles:true}));await T(100);await klik('Masuk');await T(200);D().querySelector('.ujiringkas').scrollIntoView({block:'center'})}
+if(P.get('y')){f.contentWindow.scrollTo({top:+P.get('y'),behavior:'instant'})}
+document.title='siap'})();
+</script></body></html>
