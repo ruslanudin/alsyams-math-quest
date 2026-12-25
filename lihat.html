@@ -15,7 +15,7 @@ const M=(ids)=>Object.fromEntries(ids.map(i=>[i,{bintang:3,tes:false}]));
 const MAJU={tes:{mulai:1,zona:{bilangan:22,aljabar:12,ukur:15,geo:12,data:11},tanggal:'2026-12-20'},nodes:M(['n1','n2','n3','n4','n5','n6','bonus','a1','a2','a3','ab','u1','u2','u3','u4','g1','g2','g3','g4','d1','d2','d3','b21','b22','b23','b24','b25','b26','b27','b28','b2n','a21','a22','a23','a24','u21','u22','u23','u24','u25','g21','g22','g23','g24','d21','d22','d23','d24','b31','b32','b33','b34','u31','u32','u41','u42','b41'])};
 Object.assign(ADEGAN,{
 kur:{s:P(7,MAJU),k:['Lanjut sebagai','Dua kurikulum']},
-kurukur:{s:P(7,MAJU),k:['Lanjut sebagai','Dua kurikulum','Pengukuran','Keliling lingkaran'],g:560},
+kurukur:{s:P(7,MAJU),k:['Lanjut sebagai','Dua kurikulum','Kelas 7, ','Pengukuran','Keliling lingkaran'],g:560},
 pulau4:{s:P(7,MAJU),k:['Lanjut sebagai','4. Lembah Bilangan Bulat'].slice(0,1).concat(['Lembah Bilangan Bulat'])},
 ortukur:{s:P(7,MAJU),k:[...ADEGAN.ortupola.k.slice(0,4),async(d)=>{[...d.querySelectorAll('h2')].find(h=>/dua kurikulum/.test(h.textContent)).scrollIntoView()}]},
 });
@@ -23,7 +23,7 @@ ortukur:{s:P(7,MAJU),k:[...ADEGAN.ortupola.k.slice(0,4),async(d)=>{[...d.querySe
 const [tema,lebar,tinggi,daftar]=decodeURIComponent(location.hash.slice(1)).split(';');
 const tidur=(ms)=>new Promise(r=>setTimeout(r,ms));
 (async()=>{for(const n of daftar.split(',')){const a=ADEGAN[n];localStorage.clear();if(a.s)localStorage.setItem(K,JSON.stringify(a.s));if(a.lain)for(const k in a.lain)localStorage.setItem(k,a.lain[k]);
-const f=document.createElement('iframe');f.style.cssText='width:'+lebar+'px;height:'+tinggi+'px';f.setAttribute('aria-hidden','true');f.src='index.html';document.body.append(f);await new Promise(r=>f.onload=r);const d=f.contentDocument;if(tema!=='-')d.documentElement.dataset.theme=tema;
+const f=document.createElement('iframe');f.style.cssText='width:'+lebar+'px;height:'+tinggi+'px';f.setAttribute('aria-hidden','true');f.src='index.html';document.body.append(f);await new Promise(r=>f.onload=r);const d=f.contentDocument;d.body.setAttribute('aria-hidden','true');if(tema!=='-')d.documentElement.dataset.theme=tema;
 for(const t of a.k||[]){if(typeof t==='function'){await t(d,f.contentWindow);await tidur(60);continue}let b;for(let i=0;i<80&&!b;i++){b=[...d.querySelectorAll('button,summary')].find(x=>!x.disabled&&((x.textContent||'').includes(t)||(x.getAttribute('aria-label')||'').includes(t)));if(!b)await tidur(50)}if(!b){d.body.prepend('TIDAK ADA: '+t);break}b.click();await tidur(80)}
 if(a.g)f.contentWindow.scrollTo(0,a.g);}document.title='siap'})();
 </script></body></html>
