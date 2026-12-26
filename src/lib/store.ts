@@ -79,6 +79,8 @@ export interface State {
   harian?: Record<string, HariRapor>;
   /** Simulasi TKA: yang sedang berjalan, hasil terakhir, dan riwayat singkat (lihat tka.ts). */
   tka?: CatatanTka;
+  /** Bekal Kapten yang sudah pernah dibuka, supaya tidak muncul sendiri lagi. */
+  bekal?: Partial<Record<NodeId, true>>;
   /** Kampung Nusantara: pilihan anak dan tahap yang sudah pernah dilihat. Besarnya dihitung dari level (lihat kampung.ts). */
   kampung?: { kapal?: string; layar?: number; lihat?: Partial<Record<string, number>> };
 }

@@ -8,7 +8,7 @@ import { Svg } from './Gambar.tsx';
 export type Layar =
   | 'sambut' | 'pemain' | 'kenalan' | 'minat' | 'tesIntro' | 'tes' | 'tesHasil'
   | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu' | 'gerbang' | 'pesta' | 'taman' | 'harta' | 'paket' | 'pemadam'
-  | 'detektif' | 'latihan' | 'kurikulum' | 'kampung' | 'rapor' | 'tka';
+  | 'detektif' | 'latihan' | 'kurikulum' | 'kampung' | 'rapor' | 'tka' | 'bekal';
 
 export interface Ctx {
   S: State;
@@ -63,7 +63,7 @@ export function Kembali({ ke, judul, kanan }: { ke: () => void; judul: string; k
   );
 }
 
-export function Mentor({ pesan, label, mood, children }: { pesan: string; label?: string; mood?: string; children?: ReactNode }) {
+export function Mentor({ pesan, label, mood, children }: { pesan: ReactNode; label?: string; mood?: string; children?: ReactNode }) {
   return (
     <div className="mentor"><div className="mentor-isi">
       <Svg className="tokoh" html={G.syamsi(76, mood)} />
