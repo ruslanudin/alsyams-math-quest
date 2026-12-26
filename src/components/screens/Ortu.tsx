@@ -73,10 +73,10 @@ export function Ortu() {
   const pulauIni = E.PULAU_ISI[pos.pulau - 1] ?? E.PULAU_ISI[0];
   const persenPulau = (p: number) => {
     const zs = E.zonaPulau(p);
-    const t = zs.reduce((x, z) => x + z.main.length, 0), k = zs.reduce((x, z) => x + z.main.filter((id) => kuasai(S, id)).length, 0);
+    const t = zs.reduce((x, z) => x + E.wajibZona(z).length, 0), k = zs.reduce((x, z) => x + E.wajibZona(z).filter((id) => kuasai(S, id)).length, 0);
     return Math.round((k / t) * 100);
   };
-  const utama = E.ZONA.flatMap((z) => z.main), semuaLevel = utama.length, dikuasai = utama.filter((id) => kuasai(S, id)).length;
+  const utama = E.ZONA.flatMap(E.wajibZona), semuaLevel = utama.length, dikuasai = utama.filter((id) => kuasai(S, id)).length;
   const bintang = Object.values(S.nodes).reduce((x, n) => x + (n?.bintang ?? 0), 0);
   const gerbang = E.PULAU_ISI.slice(1).map((p) => ({ no: p.no, g: S.gerbang?.[p.no] }));
   return (

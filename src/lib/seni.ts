@@ -79,7 +79,7 @@ export interface InfoPulau { n: string; k: string; jenjang: 'SD' | 'SMP' | 'SMA'
 /** Pulau 1 sampai JUMLAH_JADI sudah bisa dimainkan. Pulau setelahnya masih dibangun. */
 export const JUMLAH_JADI = 6;
 /** Banyak level di pulau yang sudah jadi (dijaga oleh tests/seni.test.ts supaya sama dengan mesin soal). */
-export const JUMLAH_LEVEL = 200;
+export const JUMLAH_LEVEL = 207;
 export const PULAU: InfoPulau[] = [
   { n: 'Pulau Hitung', k: 'Kelas 1–2', jenjang: 'SD', isi: 'Bilangan sampai 100, tambah, kurang, dan pola' },
   { n: 'Kepulauan Kali-Bagi', k: 'Kelas 3–4', jenjang: 'SD', isi: 'Perkalian, pembagian, pecahan awal, dan luas' },
