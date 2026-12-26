@@ -23,7 +23,7 @@ export type VisualP1b =
 
 const besar1 = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// ---------- Urutan ke-1 sampai ke-10 ----------
+// ---------- Urutan dalam antrean ----------
 export const ANTRE = ['Ani', 'Budi', 'Cici', 'Dedi', 'Eka', 'Fajar', 'Gita', 'Hadi', 'Intan', 'Joko'];
 function genUrutan(): Soal {
   const r = Math.random();
@@ -382,7 +382,7 @@ function genPutaran(): Soal {
   const S = (derajat: number, siku = false): Visual => ({ type: 'sudut1', derajat, siku });
   if (Math.random() < 0.5) {
     const d = pick([30, 45, 90, 90, 130, 150]), ans = d === 90 ? 'sama' : d < 90 ? 'kecil' : 'besar';
-    const L: Record<string, string> = { sama: 'Sama dengan seperempat putaran', kecil: 'Lebih kecil', besar: 'Lebih besar' };
+    const L: Record<string, string> = { sama: 'Sama besar', kecil: 'Lebih kecil', besar: 'Lebih besar' };
     return {
       node: 'gp', kind: 'bandingSiku', prompt: 'Bandingkan sudut ini dengan seperempat putaran.', visual: S(d), answer: ans,
       choices: susunP({ v: ans, label: L[ans], why: null }, ['kecil', 'sama', 'besar'].filter((x) => x !== ans).map((x) => ({ v: x, label: L[x], why: x === 'sama' ? 'Seperempat putaran membentuk pojok tegak seperti pojok buku.' : x === 'kecil' ? 'Lebih kecil berarti lebih sempit dari pojok buku.' : 'Lebih besar berarti lebih lebar dari pojok buku.' }))),
@@ -404,7 +404,7 @@ function genPutaran(): Soal {
 
 const N = (id: NodeId, zona: InfoNode['zona'], title: string, short: string, gen: () => Soal, bonus: boolean, cp: string, bisa: string, rumah: string): InfoNode => ({ id, zona, title, short, gen, ...(bonus ? { bonus } : {}), cp, bisa, rumah });
 export const NODES1B: InfoNode[] = [
-  N('nu', 'bilangan', 'Urutan ke-1 sampai ke-10', 'Urutan', genUrutan, true, 'Bilangan urutan, pengayaan', 'Menyebutkan urutan seseorang dalam antrean, dari depan maupun dari belakang', 'Saat antre atau naik tangga, tanyakan: kita di urutan atau anak tangga ke berapa? Berapa orang di depan kita?'),
+  N('nu', 'bilangan', 'Urutan dalam antrean', 'Urutan', genUrutan, true, 'Bilangan urutan, pengayaan', 'Menyebutkan urutan seseorang dalam antrean, dari depan maupun dari belakang', 'Saat antre atau naik tangga, tanyakan: kita di urutan atau anak tangga ke berapa? Berapa orang di depan kita?'),
   N('nt', 'bilangan', 'Menaksir', 'Taksir', genTaksir, true, 'Menaksir banyak benda dan puluhan terdekat, pengayaan', 'Menebak banyak benda dengan alasan, dan memilih puluhan yang paling dekat', 'Ambil segenggam kacang. Setiap orang menaksir banyaknya, lalu hitung per 10. Siapa yang paling dekat?'),
   N('np', 'bilangan', 'Pasangan 10, 20, dan 100', 'Pasangan', genPasangan, true, 'Pasangan bilangan dan penjumlahan puluhan sampai 100, pengayaan', 'Menemukan pasangan yang menggenapkan 10, 20, atau 100, dan menambah puluhan', 'Main kartu 1 sampai 9: bergantian mencari dua kartu yang jumlahnya 10.'),
   N('ng', 'bilangan', 'Ganjil, genap, dan dobel', 'Genap', genGanjilGenap, true, 'Bilangan ganjil dan genap, pengayaan', 'Membedakan ganjil dan genap dengan memasangkan, lalu menghitung dobelnya', 'Lihat nomor rumah di jalan. Sisi kiri ganjil atau genap? Lalu hitung dobel dari umur anak.'),

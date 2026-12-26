@@ -8,7 +8,7 @@ Versi ini berisi enam pulau, masing-masing dengan lima zona sesuai elemen CP.
 
 | Zona | Level wajib | Level tambahan (Jalur Dunia) |
 | --- | --- | --- |
-| Bilangan | Bilangan sampai 20, sampai 100, nilai tempat, membandingkan, tambah dan kurang sampai 20, setengah dan seperempat | Urutan ke-1 sampai ke-10, lompat 2, 5, 10, menaksir, pasangan 10, 20, dan 100, ganjil, genap, dan dobel |
+| Bilangan | Bilangan sampai 20, sampai 100, nilai tempat, membandingkan, tambah dan kurang sampai 20, setengah dan seperempat | Urutan dalam antrean, lompat 2, 5, 10, menaksir, pasangan 10, 20, dan 100, ganjil, genap, dan dobel |
 | Aljabar | Pola gambar dan warna, pola bunyi dan gerak, makna tanda sama dengan | Kali 2, 5, 10 |
 | Pengukuran | Panjang dan tinggi, berat dan isi, mengukur dengan klip, lama waktu dan hari | Uang rupiah, membaca jam, kalender |
 | Geometri | Bangun datar, bangun ruang, menyusun dan mengurai bangun, posisi benda | Simetri cermin, putaran |
