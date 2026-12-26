@@ -1,6 +1,6 @@
-/* Alsyams Math Quest: mesin soal Pulau 6, Kota Pythagoras (kelas 9, Kurikulum Merdeka fase D bagian akhir,
-   Cambridge Lower Secondary Stage 9). Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang,
-   ditambah level bonus Cambridge dan misi Tangga Pemadam. Polanya sama dengan Pulau 1 sampai 5: kunci, pengecoh dengan penjelasan,
+/* Alsyams Math Quest: mesin soal Pulau 6, Kota Pythagoras (kelas 9, Kurikulum Merdeka fase D bagian akhir).
+   Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang,
+   ditambah level tambahan dan misi Tangga Pemadam. Polanya sama dengan Pulau 1 sampai 5: kunci, pengecoh dengan penjelasan,
    lima tingkat petunjuk (petunjuk 1 sampai 4 tidak menyebut jawaban), dan gambar bantu. Tanpa DOM, supaya bisa diuji dengan Node. */
 import { pick, ri, shuffle, susun as susunA, susunP as susunPA } from './acak.ts';
 import type { Calon as CalonE, InfoNode, Nilai, NodeId, Pilihan, Soal, Visual } from './engine.ts';
@@ -327,7 +327,7 @@ function genB65(): Soal {
     kartu('Kali terpisah', [K.a + ' × ' + b, 'angka depan'], ['10' + sup(K.e1) + ' × 10' + sup(e2), 'pangkat dijumlah']));
 }
 
-// Bonus Cambridge: persen majemuk (9Nf.05)
+// Tambahan: persen majemuk
 function genB6M(): Soal {
   const r = Math.random();
   if (r < 0.7) {
@@ -350,7 +350,7 @@ function genB6M(): Soal {
     kartu('Dua pengali', ['× ' + des(100 + a, 2), 'perubahan pertama'], ['× ' + des(100 + b, 2), 'perubahan kedua']));
 }
 
-// Bonus Cambridge: batas atas dan batas bawah (9Np.02)
+// Tambahan: batas atas dan batas bawah
 function genB6B(): Soal {
   const r = Math.random();
   const J = pick([{ ke: 'cm terdekat', u: 'cm', st: 100, benda: 'Panjang pita' }, { ke: 'kg terdekat', u: 'kg', st: 100, benda: 'Massa karung beras' }, { ke: '10 orang terdekat', u: 'orang', st: 1000, benda: 'Banyak penonton' }, { ke: 'satu angka di belakang koma', u: 'm', st: 10, benda: 'Tinggi pohon' }, { ke: '10 m terdekat', u: 'm', st: 1000, benda: 'Panjang jalan setapak' }]);
@@ -601,7 +601,7 @@ function genA65(): Soal {
     kartu('(a + b)(a − b) = a² − b²', [String(P), 'a'], [String(d), 'b']));
 }
 
-// Bonus Cambridge: pecahan aljabar (9Ae.02, 9Ae.05)
+// Tambahan: pecahan aljabar
 /** Pecahan aljabar paling sederhana: pecA(6, 9) = "2x/3". */
 export function pecA(n: number, d: number, v = 'x'): string { const g = fpb(Math.abs(n), Math.abs(d)); n /= g; d /= g; return suku(n, v) + (d === 1 ? '' : '/' + d); }
 function genA6P(): Soal {
@@ -637,7 +637,7 @@ function genA6P(): Soal {
     kartu('Cari penyebutnya', [String(N), 'pembilang'], [String(h), 'hasil bagi']));
 }
 
-// Bonus Cambridge: barisan kuadrat (9As.01, 9As.02)
+// Tambahan: barisan kuadrat
 const rumusN = (a: number) => 'n²' + (a ? (a > 0 ? ' + ' : ' − ') + Math.abs(a) : '');
 function genA6K(): Soal {
   const r = Math.random(), a = ri(-1, 9), U = (n: number) => n * n + a, titik = (n: number): Visual => (a >= 0 ? { type: 'kuadratTitik', n, a } : kartu('Barisan bilangan kuadrat', ['1, 4, 9, 16', 'n²'], [String(Math.abs(a)), 'dikurangkan']));
@@ -667,7 +667,7 @@ function genA6K(): Soal {
     kartu('Lihat selisihnya', ['tetap', 'barisan linear'], ['bertambah tetap', 'barisan kuadrat']));
 }
 
-// Bonus Cambridge: grafik kuadrat y = x² ± a (9As.05)
+// Tambahan: grafik kuadrat y = x² ± a
 const rumusY = (a: number) => 'y = ' + poli(1, 0, a);
 function genA6G(): Soal {
   const r = Math.random(), a = ri(-6, 5), Y = (x: number) => x * x + a;
@@ -849,7 +849,7 @@ function genU65(): Soal {
     ['Hitung hanya bidang yang terlihat dari luar.', 'Kubusnya menyumbang 5 persegi, karena sisi atasnya tertutup.', 'Lihat gambar: 5 persegi dan 4 segitiga.', 'Hitung 5 × ' + s + ' × ' + s + ' + 4 × 1/2 × ' + s + ' × ' + m + '.', 'Contoh: rusuk 2 cm, tinggi segitiga 3 cm: 5 × 4 + 4 × 3 = 32 cm².'], vis);
 }
 
-// Bonus Cambridge: luas dan keliling bangun datar gabungan (9Gg.03)
+// Tambahan: luas dan keliling bangun datar gabungan
 function genU6G(): Soal {
   const j = pick(['atap', 'arsir', 'stadionK', 'stadionL']);
   const o = cariPi((pi) => {
@@ -883,7 +883,7 @@ function genU6G(): Soal {
     ['Bagi bangun menjadi persegi panjang dan dua setengah lingkaran.', 'Dua setengah lingkaran sama dengan satu lingkaran penuh, jari-jarinya ' + l / 2 + ' m.', 'Lihat gambar: bagian tengah dan kedua ujungnya.', 'Hitung ' + P + ' × ' + l + ' + ' + pi + ' × ' + l / 2 + ' × ' + l / 2 + '.', 'Contoh: 10 m × 14 m dengan π = 22/7: 140 + 154 = 294 m².'], vis);
 }
 
-// Bonus Cambridge: satuan sangat besar dan sangat kecil (9Gg.02)
+// Tambahan: satuan sangat besar dan sangat kecil
 export const SATUAN6: { besar: string; kecil: string; k: number }[] = [
   { besar: 'kilometer', kecil: 'meter', k: 1000 }, { besar: 'milimeter', kecil: 'mikrometer', k: 1000 }, { besar: 'mikrometer', kecil: 'nanometer', k: 1000 }, { besar: 'gram', kecil: 'miligram', k: 1000 }, { besar: 'miligram', kecil: 'mikrogram', k: 1000 },
   { besar: 'ton', kecil: 'kilogram', k: 1000 }, { besar: 'megaliter', kecil: 'liter', k: 1000000 }, { besar: 'megaliter', kecil: 'kiloliter', k: 1000 }, { besar: 'meter', kecil: 'mikrometer', k: 1000000 }, { besar: 'megawatt', kecil: 'kilowatt', k: 1000 },
@@ -1147,7 +1147,7 @@ function genG66(): Soal {
     ['Sisi selimut itu melingkari alas tabung satu putaran penuh.', 'Panjangnya sama dengan keliling lingkaran alas.', 'Lihat jaring-jaringnya: sisi atas persegi panjang menempel pada lingkaran.', 'Hitung 2 × ' + o.pi + ' × ' + o.q + '.', 'Contoh: r = 35 cm, π = 22/7: 2 × 22/7 × 35 = 220 cm.'], { type: 'jaring6', jenis: 'tabung' });
 }
 
-// Bonus Cambridge: gabungan transformasi (9Gp.03, 9Gp.04, 9Gp.05)
+// Tambahan: gabungan transformasi
 type Trans = { n: string; f: (t: Titik) => Titik };
 const daftarTrans = (): Trans[] => { const a = nonNol(-4, 4), b = nonNol(-4, 4); return [{ n: 'dicerminkan terhadap sumbu x', f: ([x, y]) => [x, -y] }, { n: 'dicerminkan terhadap sumbu y', f: ([x, y]) => [-x, y] }, { n: 'dicerminkan terhadap garis y = x', f: ([x, y]) => [y, x] }, { n: 'diputar 180° dengan pusat O', f: ([x, y]) => [-x, -y] }, { n: 'diputar 90° berlawanan arah jarum jam dengan pusat O', f: ([x, y]) => [-y, x] }, { n: 'digeser dengan ' + vekL(a, b), f: ([x, y]) => [x + a, y + b] }]; };
 function genG6T(): Soal {
@@ -1178,7 +1178,7 @@ function genG6T(): Soal {
     kartu('Apa yang berubah?', ['cermin, putar, geser', 'letaknya saja'], ['dilatasi', 'letak dan ukurannya']));
 }
 
-// Bonus Cambridge: sudut luar segi banyak (9Gg.07, 9Gg.08)
+// Tambahan: sudut luar segi banyak
 const SEGI_BAGI = [3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36];
 const segiL = (n: number) => NAMA_SEGI[n] ?? 'segi-' + n;
 function genG6L(): Soal {
@@ -1368,7 +1368,7 @@ function genD65(): Soal {
     ['Periksa sumbu tegaknya sebelum membandingkan tinggi batang.', 'Pertama, lihat angka paling bawah. Apakah 0?', 'Kedua, lihat angka-angkanya. Apakah naik dengan jumlah yang sama di setiap garis?', 'Kalau kedua pemeriksaan itu lolos, diagramnya jujur.', 'Contoh: sumbu 0, 10, 20, 50, 100 dengan jarak garis yang sama membuat perbedaan besar tampak kecil.'], vis);
 }
 
-// Bonus Cambridge: kejadian saling lepas (9Sp.01)
+// Tambahan: kejadian saling lepas
 function genD6L(): Soal {
   const r = Math.random();
   if (r < 0.4) {
@@ -1392,7 +1392,7 @@ function genD6L(): Soal {
     kartu('Dua daftar', [A.join(', '), a[0]], [B.join(', '), b[0]]));
 }
 
-// Bonus Cambridge: kejadian saling bebas dan diagram pohon (9Sp.02, 9Sp.03)
+// Tambahan: kejadian saling bebas dan diagram pohon
 function genD6B(): Soal {
   const r = Math.random();
   if (r < 0.42) {
@@ -1427,119 +1427,119 @@ function genD6B(): Soal {
 export const NODES6: InfoNode[] = [
   // ---------- Bilangan ----------
   { id: 'b61', zona: 'bilangan6', title: 'Rasional dan irasional', short: 'Irasional', gen: genB61,
-    cp: 'CP fase D Bilangan: membaca, menulis, dan membandingkan bilangan rasional dan irasional', cam: 'Cambridge 9Ni.01: difference between rational and irrational numbers',
+    cp: 'CP fase D Bilangan: membaca, menulis, dan membandingkan bilangan rasional dan irasional', bisa: 'Membedakan bilangan yang bisa dan tidak bisa ditulis sebagai pecahan',
     rumah: 'Hitung keliling piring dibagi diameternya dengan kalkulator. Mengapa hasilnya mendekati π, tetapi tidak pernah tepat?' },
   { id: 'b62', zona: 'bilangan6', title: 'Bentuk akar', short: 'Akar', gen: genB62,
-    cp: 'CP fase D Bilangan: bilangan bentuk akar dan operasinya', cam: 'Cambridge 9Ni.04 (surds, estimasi); menyederhanakan bentuk akar mengikuti CP dan lebih dalam di IGCSE',
+    cp: 'CP fase D Bilangan: bilangan bentuk akar dan operasinya', bisa: 'Menyederhanakan dan menghitung bentuk akar',
     rumah: 'Gambar persegi 1 cm × 1 cm dan ukur diagonalnya. Berapa kali lebih panjang diagonal persegi 3 cm × 3 cm?' },
   { id: 'b63', zona: 'bilangan6', title: 'Pangkat negatif', short: 'Pangkat −', gen: genB63,
-    cp: 'CP fase D Bilangan: bilangan berpangkat bulat, termasuk pangkat negatif', cam: 'Cambridge 9Ni.02: positive, negative and zero indices, index laws',
+    cp: 'CP fase D Bilangan: bilangan berpangkat bulat, termasuk pangkat negatif', bisa: 'Membaca pangkat negatif sebagai pecahan',
     rumah: 'Lipat dua selembar kertas terus-menerus. Tulis luas setiap lipatan sebagai pangkat 2 yang negatif.' },
   { id: 'b64', zona: 'bilangan6', title: 'Memperkirakan nilai akar', short: 'Kira akar', gen: genB64,
-    cp: 'CP fase D Bilangan: estimasi dan membandingkan bilangan irasional', cam: 'Cambridge 9Ni.04: use knowledge of square and cube roots to estimate surds',
+    cp: 'CP fase D Bilangan: estimasi dan membandingkan bilangan irasional', bisa: 'Memperkirakan nilai akar tanpa kalkulator',
     rumah: 'Ukur luas lantai kamar yang hampir persegi, lalu perkirakan panjang sisinya tanpa kalkulator.' },
   { id: 'b65', zona: 'bilangan6', title: 'Hitungan notasi ilmiah', short: 'Op. ilmiah', gen: genB65,
-    cp: 'CP fase D Bilangan: operasi dengan notasi ilmiah', cam: 'Cambridge 9Ni.03 (standard form) dan 9Np.01 (multiply and divide by powers of 10)',
+    cp: 'CP fase D Bilangan: operasi dengan notasi ilmiah', bisa: 'Menghitung dengan bilangan yang sangat besar dan sangat kecil',
     rumah: 'Cari jarak Bumi ke Matahari, lalu hitung berapa detik cahaya menempuhnya.' },
   { id: 'b6m', zona: 'bilangan6', title: 'Persen majemuk', short: 'Majemuk', gen: genB6M, bonus: true,
-    cp: 'Literasi finansial (persen berulang)', cam: 'Cambridge 9Nf.05: understand compound percentages',
+    cp: 'Literasi finansial (persen berulang)', bisa: 'Menghitung perubahan persen yang terjadi berkali-kali',
     rumah: 'Bandingkan tabungan yang naik 10% setahun selama 3 tahun dengan tabungan yang langsung naik 30%.' },
   { id: 'b6b', zona: 'bilangan6', title: 'Batas atas dan batas bawah', short: 'Batas', gen: genB6B, bonus: true,
-    cp: 'Pembulatan dan ketelitian pengukuran', cam: 'Cambridge 9Np.02: upper and lower limits of rounded numbers',
+    cp: 'Pembulatan dan ketelitian pengukuran', bisa: 'Menentukan rentang ukuran asli dari ukuran yang dibulatkan',
     rumah: 'Ukur meja sampai cm terdekat. Berapa panjang terkecil yang mungkin?' },
   // ---------- Aljabar ----------
   { id: 'a61', zona: 'aljabar6', title: 'Persamaan dua variabel', short: 'PLDV', gen: genA61,
-    cp: 'CP fase D Aljabar: persamaan linear dua variabel', cam: 'Cambridge 9As.04 (ax + by = c dari kalimat) dan 9Ae.04 (rearranging formulae)',
+    cp: 'CP fase D Aljabar: persamaan linear dua variabel', bisa: 'Mencari pasangan bilangan yang memenuhi satu persamaan',
     rumah: 'Tulis persamaan untuk belanja 2 roti dan 3 susu. Coba beberapa pasangan harga yang cocok.' },
   { id: 'a62', zona: 'aljabar6', title: 'Substitusi dan eliminasi', short: 'SPLDV', gen: genA62,
-    cp: 'CP fase D Aljabar: menyelesaikan sistem persamaan linear dua variabel dengan beberapa cara', cam: 'Cambridge 9Ae.06: solve simultaneous linear equations algebraically',
+    cp: 'CP fase D Aljabar: menyelesaikan sistem persamaan linear dua variabel dengan beberapa cara', bisa: 'Menghilangkan satu huruf supaya huruf lainnya bisa dihitung',
     rumah: 'Buat teka-teki: jumlah dua bilangan dan selisihnya. Minta keluarga menebak kedua bilangan itu.' },
   { id: 'a63', zona: 'aljabar6', title: 'SPLDV pada grafik', short: 'Titik potong', gen: genA63,
-    cp: 'CP fase D Aljabar: menyelesaikan sistem persamaan linear dua variabel dengan grafik', cam: 'Cambridge 9Ae.06 (point of intersection) dan 9As.05 (graphs of ax + by = c)',
+    cp: 'CP fase D Aljabar: menyelesaikan sistem persamaan linear dua variabel dengan grafik', bisa: 'Membaca penyelesaian dari titik potong dua garis',
     rumah: 'Gambar dua garis di kertas berpetak dan baca titik potongnya. Periksa dengan hitungan.' },
   { id: 'a64', zona: 'aljabar6', title: 'Soal cerita SPLDV', short: 'Cerita', gen: genA64,
-    cp: 'CP fase D Aljabar: menyelesaikan masalah dengan sistem persamaan linear dua variabel', cam: 'Cambridge 9Ae.06: simultaneous equations in context',
+    cp: 'CP fase D Aljabar: menyelesaikan masalah dengan sistem persamaan linear dua variabel', bisa: 'Mengubah cerita dengan dua hal yang belum diketahui menjadi dua persamaan',
     rumah: 'Kumpulkan dua struk belanja dengan dua barang yang sama, lalu cari harga satuannya.' },
   { id: 'a65', zona: 'aljabar6', title: 'Mengalikan dua kurung', short: '( )( )', gen: genA65,
-    cp: 'CP fase D Aljabar: bentuk aljabar yang ekuivalen dengan sifat distributif', cam: 'Cambridge 9Ae.02: expand the product of two algebraic expressions',
+    cp: 'CP fase D Aljabar: bentuk aljabar yang ekuivalen dengan sifat distributif', bisa: 'Mengalikan dua kurung dan memakainya untuk hitung cepat',
     rumah: 'Hitung 31 × 29 di luar kepala dengan (30 + 1)(30 − 1).' },
   { id: 'a6p', zona: 'aljabar6', title: 'Pecahan aljabar', short: 'Pec. aljabar', gen: genA6P, bonus: true,
-    cp: 'Bentuk aljabar yang ekuivalen', cam: 'Cambridge 9Ae.02 (simplify algebraic fractions) dan 9Ae.05 (unknown in the denominator)',
+    cp: 'Bentuk aljabar yang ekuivalen', bisa: 'Menyederhanakan pecahan yang memuat huruf',
     rumah: 'Periksa x/2 + x/3 = 5x/6 dengan mengganti x dengan 6, lalu dengan 12.' },
   { id: 'a6k', zona: 'aljabar6', title: 'Barisan kuadrat', short: 'n² ± a', gen: genA6K, bonus: true,
-    cp: 'Pola bilangan dan generalisasinya', cam: 'Cambridge 9As.01 (quadratic sequences) dan 9As.02 (nth term n² ± a)',
+    cp: 'Pola bilangan dan generalisasinya', bisa: 'Menemukan rumus barisan yang selisihnya terus berubah',
     rumah: 'Susun kancing menjadi persegi 1, 4, 9, 16. Berapa kancing yang ditambahkan setiap kali?' },
   { id: 'a6g', zona: 'aljabar6', title: 'Grafik kuadrat', short: 'y = x² ± a', gen: genA6G, bonus: true,
-    cp: 'Fungsi tak linear dan grafiknya', cam: 'Cambridge 9As.05: plot graphs of quadratic functions y = x² ± a',
+    cp: 'Fungsi tak linear dan grafiknya', bisa: 'Mengenali bentuk dan titik terendah kurva kuadrat',
     rumah: 'Amati lengkungan air mancur atau lemparan bola. Di mana titik puncaknya?' },
   // ---------- Pengukuran ----------
   { id: 'u61', zona: 'ukur6', title: 'Busur dan juring', short: 'Juring', gen: genU61,
-    cp: 'CP fase D Pengukuran: luas lingkaran, panjang busur, dan luas juring', cam: 'Cambridge 9Gg.01 (area and circumference of a circle); busur dan juring mengikuti CP dan lebih dalam di IGCSE',
+    cp: 'CP fase D Pengukuran: luas lingkaran, panjang busur, dan luas juring', bisa: 'Menghitung sepotong lingkaran dari besar sudutnya',
     rumah: 'Ukur jari-jari piza atau martabak, lalu hitung luas satu potongnya.' },
   { id: 'u62', zona: 'ukur6', title: 'Limas', short: 'Limas', gen: genU62,
-    cp: 'CP fase D Pengukuran: luas permukaan dan volume limas', cam: 'Cambridge 9Gg.05 (surface area of pyramids); volume limas mengikuti CP dan ada di IGCSE',
+    cp: 'CP fase D Pengukuran: luas permukaan dan volume limas', bisa: 'Menghitung isi dan luas permukaan limas',
     rumah: 'Buat limas dan prisma kertas dengan alas dan tinggi sama. Isi dengan beras: berapa limas untuk mengisi satu prisma?' },
   { id: 'u63', zona: 'ukur6', title: 'Kerucut', short: 'Kerucut', gen: genU63,
-    cp: 'CP fase D Pengukuran: luas permukaan dan volume kerucut', cam: 'Kerucut mengikuti CP kelas 9; di Cambridge ada di IGCSE 0580 (kode tidak dicek)',
+    cp: 'CP fase D Pengukuran: luas permukaan dan volume kerucut', bisa: 'Menghitung isi dan luas permukaan kerucut',
     rumah: 'Ukur jari-jari dan tinggi topi ulang tahun atau tumpeng kecil, lalu hitung volumenya.' },
   { id: 'u64', zona: 'ukur6', title: 'Bola', short: 'Bola', gen: genU64,
-    cp: 'CP fase D Pengukuran: luas permukaan dan volume bola', cam: 'Bola mengikuti CP kelas 9; di Cambridge ada di IGCSE 0580 (kode tidak dicek)',
+    cp: 'CP fase D Pengukuran: luas permukaan dan volume bola', bisa: 'Menghitung isi dan luas permukaan bola',
     rumah: 'Ukur keliling bola dengan tali, cari jari-jarinya, lalu hitung volumenya.' },
   { id: 'u65', zona: 'ukur6', title: 'Bangun ruang gabungan', short: 'Gabungan', gen: genU65,
-    cp: 'CP fase D Pengukuran: menyelesaikan masalah luas permukaan dan volume bangun ruang', cam: 'Cambridge 9Gg.04 dan 9Gg.05: volume and surface area in context; kerucut dan bola mengikuti CP',
+    cp: 'CP fase D Pengukuran: menyelesaikan masalah luas permukaan dan volume bangun ruang', bisa: 'Memecah benda nyata menjadi beberapa bangun ruang',
     rumah: 'Cari benda di rumah yang tersusun dari dua bangun ruang, misalnya pensil atau menara masjid.' },
   { id: 'u6g', zona: 'ukur6', title: 'Bangun datar dengan lengkungan', short: 'Lengkung', gen: genU6G, bonus: true,
-    cp: 'Luas dan keliling bangun datar gabungan', cam: 'Cambridge 9Gg.03: areas of compound 2D shapes made from rectangles, triangles and circles',
+    cp: 'Luas dan keliling bangun datar gabungan', bisa: 'Menghitung luas dan keliling bangun yang sebagian sisinya melengkung',
     rumah: 'Gambar rencana lapangan lari di kertas, lalu hitung keliling dan luasnya.' },
   { id: 'u6s', zona: 'ukur6', title: 'Satuan mega sampai nano', short: 'Mega-nano', gen: genU6S, bonus: true,
-    cp: 'Satuan baku dan konversinya', cam: 'Cambridge 9Gg.02: very small and very large units of length, capacity and mass',
+    cp: 'Satuan baku dan konversinya', bisa: 'Memilih satuan yang tepat dari virus sampai waduk',
     rumah: 'Baca label obat atau vitamin. Mana yang memakai miligram, mana yang mikrogram?' },
   // ---------- Geometri ----------
   { id: 'g61', zona: 'geo6', title: 'Teorema Pythagoras', short: 'Pythagoras', gen: genG61,
-    cp: 'CP fase D Geometri: menunjukkan kebenaran teorema Pythagoras dan menggunakannya', cam: 'Cambridge 9Gg.10: know and use Pythagoras’ theorem',
+    cp: 'CP fase D Geometri: menunjukkan kebenaran teorema Pythagoras dan menggunakannya', bisa: 'Mencari sisi segitiga siku-siku dari luas persegi pada sisinya',
     rumah: 'Bentuk segitiga dari tali dengan simpul 3, 4, dan 5 jarak yang sama. Periksa sudut siku-sikunya dengan buku.' },
   { id: 'g62', zona: 'geo6', title: 'Pythagoras di sekitar kita', short: 'Terapan', gen: genG62,
-    cp: 'CP fase D Geometri: menyelesaikan masalah dengan teorema Pythagoras', cam: 'Cambridge 9Gg.10: Pythagoras’ theorem in context',
+    cp: 'CP fase D Geometri: menyelesaikan masalah dengan teorema Pythagoras', bisa: 'Memakai teorema Pythagoras untuk tangga, layar, dan ruangan',
     rumah: 'Ukur panjang dan lebar layar televisi, hitung diagonalnya, lalu cocokkan dengan ukuran inci di kotaknya.' },
   { id: 'g63', zona: 'geo6', title: 'Jarak dua titik', short: 'Jarak', gen: genG63,
-    cp: 'CP fase D Geometri: jarak antara dua titik pada bidang koordinat Kartesius', cam: 'Cambridge 9Gg.10 (Pythagoras) dan 9Gp.02 (points on a line segment)',
+    cp: 'CP fase D Geometri: jarak antara dua titik pada bidang koordinat Kartesius', bisa: 'Menghitung jarak lurus antara dua titik koordinat',
     rumah: 'Letakkan kertas berpetak di atas peta. Hitung jarak lurus dari rumah ke sekolah.' },
   { id: 'g64', zona: 'geo6', title: 'Refleksi dan translasi', short: 'Refleksi', gen: genG64,
-    cp: 'CP fase D Geometri: refleksi dan translasi titik, garis, dan bangun datar pada bidang Kartesius', cam: 'Cambridge 9Gp.03 dan 9Gp.04: reflections and translations',
+    cp: 'CP fase D Geometri: refleksi dan translasi titik, garis, dan bangun datar pada bidang Kartesius', bisa: 'Menentukan bayangan dan garis cerminnya',
     rumah: 'Berdiri di depan cermin dan mundur satu langkah. Ke mana bayanganmu bergerak?' },
   { id: 'g65', zona: 'geo6', title: 'Rotasi dan dilatasi', short: 'Rotasi', gen: genG65,
-    cp: 'CP fase D Geometri: rotasi dan dilatasi titik, garis, dan bangun datar pada bidang Kartesius', cam: 'Cambridge 9Gp.03 (rotations) dan 9Gp.06 (enlargement); faktor skala negatif dan pecahan mengikuti CP',
+    cp: 'CP fase D Geometri: rotasi dan dilatasi titik, garis, dan bangun datar pada bidang Kartesius', bisa: 'Menentukan bayangan setelah putaran dan perbesaran',
     rumah: 'Pasang paku payung di sudut kertas dan putar kertasnya 90°. Amati letak setiap titik.' },
   { id: 'g66', zona: 'geo6', title: 'Jaring-jaring limas, kerucut, tabung', short: 'Jaring', gen: genG66,
-    cp: 'CP fase D Geometri: membuat jaring-jaring prisma, tabung, limas, dan kerucut', cam: 'Cambridge 9Gg.05: surface area from nets; jaring-jaring kerucut mengikuti CP',
+    cp: 'CP fase D Geometri: membuat jaring-jaring prisma, tabung, limas, dan kerucut', bisa: 'Membayangkan bangun ruang yang dibuka menjadi bidang datar',
     rumah: 'Buka bungkus topi ulang tahun atau kaleng kertas menjadi jaring-jaring, lalu rakit lagi.' },
   { id: 'g6t', zona: 'geo6', title: 'Gabungan transformasi', short: 'Gabung', gen: genG6T, bonus: true,
-    cp: 'Transformasi pada bidang Kartesius', cam: 'Cambridge 9Gp.03, 9Gp.04, dan 9Gp.05: combinations of transformations and congruence',
+    cp: 'Transformasi pada bidang Kartesius', bisa: 'Melacak beberapa perpindahan yang dilakukan berurutan',
     rumah: 'Amati motif batik atau ubin. Transformasi apa yang membuat motifnya berulang?' },
   { id: 'g6l', zona: 'geo6', title: 'Sudut luar segi banyak', short: 'Luar 360°', gen: genG6L, bonus: true,
-    cp: 'Hubungan antarsudut', cam: 'Cambridge 9Gg.07 (interior angles) dan 9Gg.08 (exterior angles sum to 360°)',
+    cp: 'Hubungan antarsudut', bisa: 'Mencari banyak sisi dari sudut luarnya',
     rumah: 'Gambar segi lima di lantai dengan kapur dan berjalan mengelilinginya. Berapa derajat kamu berputar seluruhnya?' },
   // ---------- Data ----------
   { id: 'd61', zona: 'data6', title: 'Rata-rata yang berubah', short: 'Rata² baru', gen: genD61,
-    cp: 'CP fase D Analisis Data: menyelidiki pengaruh perubahan data terhadap ukuran pemusatan', cam: 'Cambridge 9Ss.04: use mode, median, mean and range',
+    cp: 'CP fase D Analisis Data: menyelidiki pengaruh perubahan data terhadap ukuran pemusatan', bisa: 'Meramalkan rata-rata ketika data ditambah atau dikurangi',
     rumah: 'Hitung rata-rata nilai ulanganmu. Berapa nilai berikutnya supaya rata-ratanya naik 1?' },
   { id: 'd62', zona: 'data6', title: 'Data pencilan', short: 'Pencilan', gen: genD62,
-    cp: 'CP fase D Analisis Data: menyelidiki pengaruh perubahan data terhadap rata-rata, median, dan modus', cam: 'Cambridge 9Ss.04 dan 9Ss.05: compare distributions and interpret data',
+    cp: 'CP fase D Analisis Data: menyelidiki pengaruh perubahan data terhadap rata-rata, median, dan modus', bisa: 'Menilai pengaruh satu data yang jauh berbeda',
     rumah: 'Catat waktu perjalanan ke sekolah selama seminggu. Apa yang terjadi pada rata-ratanya kalau sekali kena macet?' },
   { id: 'd63', zona: 'data6', title: 'Rata-rata dari tabel frekuensi', short: 'Tabel frek.', gen: genD63,
-    cp: 'CP fase D Analisis Data: menentukan dan menafsirkan rata-rata, median, dan modus', cam: 'Cambridge 9Ss.04: averages from frequency tables, including grouped data',
+    cp: 'CP fase D Analisis Data: menentukan dan menafsirkan rata-rata, median, dan modus', bisa: 'Menghitung rata-rata dan median dari tabel',
     rumah: 'Tanya 15 teman berapa saudara mereka, buat tabel frekuensi, lalu hitung rata-ratanya.' },
   { id: 'd64', zona: 'data6', title: 'Frekuensi harapan', short: 'Harapan', gen: genD64,
-    cp: 'CP fase D Peluang: frekuensi relatif dan frekuensi harapan', cam: 'Cambridge 9Sp.04: calculate expected frequencies and compare with observed outcomes',
+    cp: 'CP fase D Peluang: frekuensi relatif dan frekuensi harapan', bisa: 'Meramalkan berapa kali sebuah kejadian akan muncul',
     rumah: 'Lempar dadu 60 kali. Bandingkan banyak angka 6 yang muncul dengan harapannya.' },
   { id: 'd65', zona: 'data6', title: 'Diagram yang menyesatkan', short: 'Cek diagram', gen: genD65,
-    cp: 'CP fase D Analisis Data: menafsirkan data dan membuat kesimpulan yang benar', cam: 'Cambridge 9Ss.05: identify wrong or misleading information',
+    cp: 'CP fase D Analisis Data: menafsirkan data dan membuat kesimpulan yang benar', bisa: 'Menemukan bagian diagram yang membuat pembaca salah paham',
     rumah: 'Cari diagram batang di berita atau iklan. Apakah sumbu tegaknya mulai dari 0?' },
   { id: 'd6l', zona: 'data6', title: 'Kejadian saling lepas', short: 'Saling lepas', gen: genD6L, bonus: true,
-    cp: 'Peluang kejadian', cam: 'Cambridge 9Sp.01: probabilities of mutually exclusive events sum to 1',
+    cp: 'Peluang kejadian', bisa: 'Menjumlahkan peluang kejadian yang tidak bisa terjadi bersama',
     rumah: 'Sebutkan dua kejadian pada lemparan dadu yang tidak mungkin terjadi bersamaan.' },
   { id: 'd6b', zona: 'data6', title: 'Kejadian saling bebas', short: 'Saling bebas', gen: genD6B, bonus: true,
-    cp: 'Peluang kejadian majemuk', cam: 'Cambridge 9Sp.02 (independent and dependent events) dan 9Sp.03 (combined events)',
+    cp: 'Peluang kejadian majemuk', bisa: 'Menghitung peluang dua kejadian yang berurutan',
     rumah: 'Gambar diagram pohon untuk melempar koin dua kali. Berapa peluang gambar dua kali?' },
 ];
 

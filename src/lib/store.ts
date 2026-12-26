@@ -17,7 +17,8 @@ export { KEY };
 export const SOAL_PER_LEVEL = 5;
 export const TARGET_DETIK = 600;
 
-export type Mode = 'nasional' | 'cambridge' | 'gabungan';
+import { rapikanMode, type Mode } from './jalur.ts';
+export type { Mode };
 export interface Profil { nama: string; kelas: number; mode: Mode; minat: string }
 export interface NodeState { bintang: number; tes: boolean; main: number }
 export interface Karya { tanggal: string; harga: Harga; daftar: Pembeli[]; terlaris: string }
@@ -194,6 +195,7 @@ export function lewatiUji(S: State) {
 }
 /** Kemajuan dari versi sebelumnya: anak kelas atas yang tidak lulus satu level pun (atau melewati uji awal dan belum bermain) dulu selalu ditaruh di Pulau 1. */
 export function perbaikiLama(S: State): State {
+  if (S.profil) S.profil.mode = rapikanMode(S.profil.mode);
   const p = S.profil ? pulauMain(S.profil.kelas) : 1;
   if (p === 1 || !S.tes || S.hasilUji) return S;
   if (S.tes.lewat) { if (!S.tes.zona && !Object.keys(S.nodes).length && !S.gerbang) lewatiUji(S); return S; }

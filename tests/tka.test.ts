@@ -68,7 +68,7 @@ test('penilaian: penuh hanya kalau semua bagian tepat, kosong tidak dihitung tep
   }
 });
 test('selesai: hasil, riwayat, dan rapor mingguan terisi, simulasi yang berjalan ditutup', () => {
-  const S: State = baru(); S.profil = { nama: 'A', kelas: 6, mode: 'gabungan', minat: 'game' };
+  const S: State = baru(); S.profil = { nama: 'A', kelas: 6, mode: 'dunia', minat: 'game' };
   S.tka = { jalan: mulaiTka('sd', 'penuh', true) }; const J = S.tka.jalan!; J.jawab = J.soal.map(kunci); J.jawab[0] = kosongkan(J.soal[0]); J.sisa = 75 * 60 - 1800;
   selesaiTka(S, '2026-12-26');
   assert.equal(S.tka!.jalan, undefined); assert.equal(S.tka!.riwayat![0].penuh, 29); assert.equal(S.tka!.hasil!.pakai, 1800);

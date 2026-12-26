@@ -1,6 +1,6 @@
-/* Alsyams Math Quest: mesin soal Pulau 5, Gunung Fungsi (kelas 8, Kurikulum Merdeka fase D bagian tengah,
-   Cambridge Lower Secondary Stage 8). Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang,
-   ditambah level bonus Cambridge dan misi Paket Data Termurah. Polanya sama dengan Pulau 1 sampai 4: kunci, pengecoh dengan penjelasan,
+/* Alsyams Math Quest: mesin soal Pulau 5, Gunung Fungsi (kelas 8, Kurikulum Merdeka fase D bagian tengah).
+   Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang,
+   ditambah level tambahan dan misi Paket Data Termurah. Polanya sama dengan Pulau 1 sampai 4: kunci, pengecoh dengan penjelasan,
    lima tingkat petunjuk (petunjuk 1 sampai 4 tidak menyebut jawaban), dan gambar bantu. Tanpa DOM, supaya bisa diuji dengan Node. */
 import { pick, ri, shuffle, susun as susunA, susunP as susunPA } from './acak.ts';
 import type { Calon as CalonE, InfoNode, Nilai, Pilihan, Soal } from './engine.ts';
@@ -374,7 +374,7 @@ function genB56(): Soal {
   };
 }
 
-// Bonus Cambridge: pembulatan angka penting (8Np.02)
+// Tambahan: pembulatan angka penting
 function genB5S(): Soal {
   if (Math.random() < 0.55) {
     let N = 0, ap = 0, ans = 0;
@@ -399,7 +399,7 @@ function genB5S(): Soal {
   };
 }
 
-// Bonus Cambridge: desimal berulang dan pecahan (8Nf.01)
+// Tambahan: desimal berulang dan pecahan
 /** Desimal n/d sampai k angka di belakang koma (dipotong): ulang(1, 3, 6) = "0,333333". */
 export function ulang(n: number, d: number, k: number): string {
   let s = Math.floor(n / d) + ',', r = n % d;
@@ -705,7 +705,7 @@ function genA55(): Soal {
   };
 }
 
-// Bonus Cambridge: menjabarkan dan memfaktorkan (8Ae.03)
+// Tambahan: menjabarkan dan memfaktorkan
 function genA5F(): Soal {
   const r = Math.random();
   if (r < 0.35) {
@@ -750,7 +750,7 @@ function genA5F(): Soal {
   };
 }
 
-// Bonus Cambridge: rumus y = mx + c dari situasi dan grafik dengan beberapa garis (8As.04, 8As.07)
+// Tambahan: rumus y = mx + c dari situasi dan grafik dengan beberapa garis
 const CERITA_LIN = [
   { k: 'Tarif taksi: biaya buka pintu {B} lalu {P} per km.', x: 'km', B: [6000, 7000, 8000, 10000], P: [3000, 4000, 4500, 5000], turun: false },
   { k: 'Sewa sepeda: biaya awal {B} lalu {P} per jam.', x: 'jam', B: [5000, 10000, 15000], P: [3000, 5000, 8000], turun: false },
@@ -938,7 +938,7 @@ function genU55(): Soal {
   };
 }
 
-// Bonus Cambridge: mil dan kilometer (8Gg.03)
+// Tambahan: mil dan kilometer
 const PASANG_MIL: [string, string][] = [['0', '0'], ['8', '5'], ['16', '10'], ['24', '15'], ['32', '20']];
 function genU5M(): Soal {
   const r = Math.random(), vis = { type: 'garisGanda' as const, atas: 'km', bawah: 'mil', pasang: PASANG_MIL };
@@ -970,7 +970,7 @@ function genU5M(): Soal {
   };
 }
 
-// Bonus Cambridge: rumus Euler untuk bangun ruang sisi datar (8Gg.05)
+// Tambahan: rumus Euler untuk bangun ruang sisi datar
 export const unsurBangun = (jenis: 'prisma' | 'limas', n: number) => (jenis === 'prisma' ? { S: n + 2, T: 2 * n, R: 3 * n } : { S: n + 1, T: n + 1, R: 2 * n });
 const NAMA_N: Record<number, string> = { 3: 'segitiga', 4: 'segi empat', 5: 'segi lima', 6: 'segi enam', 7: 'segi tujuh', 8: 'segi delapan', 9: 'segi sembilan', 10: 'segi sepuluh' };
 function genU5E(): Soal {
@@ -1188,7 +1188,7 @@ function genG54(): Soal {
   };
 }
 
-// Bonus Cambridge: arah tiga angka (bearing) (8Gp.01)
+// Tambahan: arah tiga angka (bearing)
 export const bearingL = (d: number) => String(((d % 360) + 360) % 360).padStart(3, '0') + '°';
 const MATA_ANGIN: [string, number][] = [['utara', 0], ['timur laut', 45], ['timur', 90], ['tenggara', 135], ['selatan', 180], ['barat daya', 225], ['barat', 270], ['barat laut', 315]];
 function genG5B(): Soal {
@@ -1223,7 +1223,7 @@ function genG5B(): Soal {
   };
 }
 
-// Bonus Cambridge: translasi dengan vektor (8Gp.03)
+// Tambahan: translasi dengan vektor
 export const vekL = (a: number, b: number) => 'T(' + Z(a) + ', ' + Z(b) + ')';
 function genG5V(): Soal {
   const r = Math.random(), M = 6;
@@ -1481,7 +1481,7 @@ function genD55(): Soal {
   };
 }
 
-// Bonus Cambridge: diagram batang-daun (8Ss.03)
+// Tambahan: diagram batang-daun
 function dataBD(): number[] {
   for (;;) {
     const n = pick([9, 11, 13, 15]), xs = Array.from({ length: n }, () => ri(12, 58)).sort((a, b) => a - b);
@@ -1541,7 +1541,7 @@ function genD5B(): Soal {
   };
 }
 
-// Bonus Cambridge: kejadian komplemen (8Sp.01)
+// Tambahan: kejadian komplemen
 function genD5K(): Soal {
   const r = Math.random();
   if (r < 0.3) {
@@ -1588,113 +1588,113 @@ function genD5K(): Soal {
 export const NODES5: InfoNode[] = [
   // ---------- Bilangan ----------
   { id: 'b51', zona: 'bilangan5', title: 'Notasi ilmiah', short: 'Ilmiah', gen: genB51,
-    cp: 'CP fase D Bilangan: membaca, menulis, dan membandingkan bilangan dalam notasi ilmiah', cam: 'Cambridge 8Ni.05 (indeks) dan 8Np.01 (nilai tempat); notasi ilmiah penuh ada di Stage 9 (kode tidak dicek)',
+    cp: 'CP fase D Bilangan: membaca, menulis, dan membandingkan bilangan dalam notasi ilmiah', bisa: 'Menulis bilangan yang sangat besar dengan ringkas',
     rumah: 'Cari jarak Bumi ke Matahari atau jumlah penduduk Indonesia, lalu tulis dalam notasi ilmiah.' },
   { id: 'b52', zona: 'bilangan5', title: 'Sifat-sifat pangkat', short: 'Pangkat', gen: genB52,
-    cp: 'CP fase D Bilangan: bilangan berpangkat bulat dan sifat-sifatnya', cam: 'Cambridge 8Ni.05 (index laws for multiplying and dividing, zero index) dan 8Ae.02 (squares and cubes in algebra)',
+    cp: 'CP fase D Bilangan: bilangan berpangkat bulat dan sifat-sifatnya', bisa: 'Menggabungkan pangkat tanpa menghitung semua perkaliannya',
     rumah: 'Lipat selembar kertas berkali-kali. Berapa lapis setelah 5 lipatan? Tulis sebagai pangkat 2.' },
   { id: 'b53', zona: 'bilangan5', title: 'Persen naik dan turun', short: 'Persen', gen: genB53,
-    cp: 'CP fase D Bilangan: menyelesaikan masalah persentase, termasuk dalam konteks keuangan', cam: 'Cambridge 8Nf.05: percentage increase and decrease, absolute change',
+    cp: 'CP fase D Bilangan: menyelesaikan masalah persentase, termasuk dalam konteks keuangan', bisa: 'Menghitung kenaikan dan penurunan dalam persen',
     rumah: 'Catat harga cabai atau telur di pasar selama dua minggu, lalu hitung persen kenaikan atau penurunannya.' },
   { id: 'b54', zona: 'bilangan5', title: 'Diskon, pajak, untung, rugi', short: 'Belanja', gen: genB54,
-    cp: 'CP fase D Bilangan: literasi finansial (diskon, pajak, untung dan rugi)', cam: 'Cambridge 8Nf.05: percentages in context (literasi finansial lebih luas di CP)',
+    cp: 'CP fase D Bilangan: literasi finansial (diskon, pajak, untung dan rugi)', bisa: 'Menghitung harga setelah diskon dan pajak, serta untung dan rugi',
     rumah: 'Bandingkan dua toko: satu diskon 30%, satu diskon 20% lalu 10%. Mana yang lebih murah?' },
   { id: 'b55', zona: 'bilangan5', title: 'Bunga, anggaran, cicilan', short: 'Keuangan', gen: genB55,
-    cp: 'CP fase D Bilangan: literasi finansial (bunga tunggal, anggaran, cicilan)', cam: 'Cambridge 8Nf.05: percentages in context (kode tidak dicek untuk bunga tunggal)',
+    cp: 'CP fase D Bilangan: literasi finansial (bunga tunggal, anggaran, cicilan)', bisa: 'Merencanakan tabungan, anggaran, dan cicilan',
     rumah: 'Susun anggaran uang saku sebulan bersama orang tua, lalu tentukan persen untuk ditabung.' },
   { id: 'b56', zona: 'bilangan5', title: 'Perbandingan berbalik nilai', short: 'Berbalik', gen: genB56,
-    cp: 'CP fase D Bilangan: proporsi dan laju perubahan', cam: 'Cambridge 8Nf.09: ratio and direct proportion (berbalik nilai tidak ada di Stage 8)',
+    cp: 'CP fase D Bilangan: proporsi dan laju perubahan', bisa: 'Mengenali hal yang turun ketika pasangannya naik',
     rumah: 'Hitung berapa hari sekantong beras habis bila dimakan 4 orang, lalu bila dimakan 6 orang.' },
   { id: 'b5s', zona: 'bilangan5', title: 'Angka penting', short: 'Ang. penting', gen: genB5S, bonus: true,
-    cp: 'Pembulatan dan estimasi (fase D)', cam: 'Cambridge 8Np.02: round numbers to a given number of significant figures',
+    cp: 'Pembulatan dan estimasi (fase D)', bisa: 'Membulatkan bilangan menurut angka yang paling berarti',
     rumah: 'Bulatkan jumlah penonton sepak bola di berita sampai 2 angka penting.' },
   { id: 'b5d', zona: 'bilangan5', title: 'Desimal berulang', short: 'Berulang', gen: genB5D, bonus: true,
-    cp: 'Bilangan rasional dan desimal', cam: 'Cambridge 8Nf.01: fractions that are equivalent to recurring decimals',
+    cp: 'Bilangan rasional dan desimal', bisa: 'Mengubah pecahan menjadi desimal yang berulang, dan sebaliknya',
     rumah: 'Hitung 1 : 3, 1 : 7, dan 1 : 11 dengan kalkulator. Angka mana yang berulang?' },
   // ---------- Aljabar ----------
   { id: 'a51', zona: 'aljabar5', title: 'Relasi dan fungsi', short: 'Fungsi', gen: genA51,
-    cp: 'CP fase D Aljabar: relasi dan fungsi (domain, kodomain, range) dengan diagram, tabel, dan pasangan berurutan', cam: 'Cambridge 8As.03: functions with inputs and outputs (domain dan range lebih luas di CP)',
+    cp: 'CP fase D Aljabar: relasi dan fungsi (domain, kodomain, range) dengan diagram, tabel, dan pasangan berurutan', bisa: 'Membedakan fungsi dari hubungan yang bukan fungsi',
     rumah: 'Gambar diagram panah "anggota keluarga ke warna kesukaan". Apakah itu fungsi?' },
   { id: 'a52', zona: 'aljabar5', title: 'Nilai dan tabel fungsi', short: 'Nilai f(x)', gen: genA52,
-    cp: 'CP fase D Aljabar: menyajikan fungsi dengan rumus dan tabel', cam: 'Cambridge 8As.03 (outputs and inputs) dan 8As.05 (table of values)',
+    cp: 'CP fase D Aljabar: menyajikan fungsi dengan rumus dan tabel', bisa: 'Berpindah antara rumus, tabel, dan nilai fungsi',
     rumah: 'Buat tabel biaya parkir f(x) = 2.000x + 3.000 untuk x = 1 sampai 5 jam.' },
   { id: 'a53', zona: 'aljabar5', title: 'Grafik garis lurus', short: 'Gradien', gen: genA53,
-    cp: 'CP fase D Aljabar: menyajikan fungsi linear dalam grafik', cam: 'Cambridge 8As.05 (plot y = mx + c) dan 8As.06 (gradient and y-intercept)',
+    cp: 'CP fase D Aljabar: menyajikan fungsi linear dalam grafik', bisa: 'Membaca kemiringan dan titik potong sebuah garis',
     rumah: 'Ukur tinggi air di gelas setiap kali ditambah satu sendok air, lalu gambar grafiknya.' },
   { id: 'a54', zona: 'aljabar5', title: 'Linear dan tak linear', short: 'Tak linear', gen: genA54,
-    cp: 'CP fase D Aljabar: membedakan fungsi linear dan fungsi tak linear', cam: 'Cambridge 8As.07: interpret graphs (fungsi tak linear lebih dalam di Stage 9, kode tidak dicek)',
+    cp: 'CP fase D Aljabar: membedakan fungsi linear dan fungsi tak linear', bisa: 'Mengenali perubahan yang tetap dan yang tidak tetap',
     rumah: 'Bandingkan tabungan yang bertambah Rp5.000 setiap minggu dengan tabungan yang berlipat dua setiap minggu.' },
   { id: 'a55', zona: 'aljabar5', title: 'Pertidaksamaan linear', short: 'Ptd. linear', gen: genA55,
-    cp: 'CP fase D Aljabar: menyelesaikan pertidaksamaan linear satu variabel', cam: 'Cambridge 8Ae.07: represent intervals with letters and inequality symbols',
+    cp: 'CP fase D Aljabar: menyelesaikan pertidaksamaan linear satu variabel', bisa: 'Mencari semua bilangan yang memenuhi sebuah syarat',
     rumah: 'Uangmu Rp50.000. Satu buku Rp12.000. Tulis pertidaksamaan banyak buku yang bisa dibeli.' },
   { id: 'a5f', zona: 'aljabar5', title: 'Menjabarkan dan memfaktorkan', short: 'Faktor', gen: genA5F, bonus: true,
-    cp: 'Bentuk aljabar yang setara', cam: 'Cambridge 8Ae.03: expand a single term over brackets and factorise by taking out the HCF',
+    cp: 'Bentuk aljabar yang setara', bisa: 'Membuka kurung, lalu mengeluarkan faktor yang sama',
     rumah: 'Tulis keliling persegi panjang 2p + 2l sebagai 2(p + l). Periksa dengan bilangan.' },
   { id: 'a5m', zona: 'aljabar5', title: 'Rumus y = mx + c', short: 'mx + c', gen: genA5M, bonus: true,
-    cp: 'Fungsi linear dalam situasi nyata', cam: 'Cambridge 8As.04 (linear functions y = mx + c from words) dan 8As.07 (meaning of intersections)',
+    cp: 'Fungsi linear dalam situasi nyata', bisa: 'Membaca arti kemiringan dan nilai awal dalam cerita biaya',
     rumah: 'Buat rumus biaya les: Rp50.000 pendaftaran dan Rp75.000 per bulan, lalu gambar grafiknya.' },
   // ---------- Pengukuran ----------
   { id: 'u51', zona: 'ukur5', title: 'Luas permukaan prisma', short: 'L. prisma', gen: genU51,
-    cp: 'CP fase D Pengukuran: luas permukaan prisma', cam: 'Cambridge 8Gg.08: surface area of triangular prisms',
+    cp: 'CP fase D Pengukuran: luas permukaan prisma', bisa: 'Menghitung luas semua sisi prisma dari jaring-jaringnya',
     rumah: 'Buka kotak cokelat berbentuk prisma segitiga menjadi jaring-jaring, lalu hitung luas kartonnya.' },
   { id: 'u52', zona: 'ukur5', title: 'Volume prisma', short: 'V. prisma', gen: genU52,
-    cp: 'CP fase D Pengukuran: volume prisma', cam: 'Cambridge 8Gg.06: volume of a triangular prism',
+    cp: 'CP fase D Pengukuran: volume prisma', bisa: 'Menghitung isi prisma dari luas alas dan tingginya',
     rumah: 'Ukur tenda berbentuk prisma di buku atau foto, lalu perkirakan volume udaranya.' },
   { id: 'u53', zona: 'ukur5', title: 'Luas permukaan tabung', short: 'L. tabung', gen: genU53,
-    cp: 'CP fase D Pengukuran: luas permukaan tabung', cam: 'Tabung ada di Cambridge Stage 9 (9Gg), di sini mengikuti CP kelas 8 (kode tidak dicek)',
+    cp: 'CP fase D Pengukuran: luas permukaan tabung', bisa: 'Membuka tabung menjadi persegi panjang dan dua lingkaran',
     rumah: 'Ukur kaleng susu, lalu hitung luas kertas labelnya (selimut tabung).' },
   { id: 'u54', zona: 'ukur5', title: 'Volume tabung', short: 'V. tabung', gen: genU54,
-    cp: 'CP fase D Pengukuran: volume tabung', cam: 'Tabung ada di Cambridge Stage 9 (9Gg), di sini mengikuti CP kelas 8 (kode tidak dicek)',
+    cp: 'CP fase D Pengukuran: volume tabung', bisa: 'Menghitung isi tangki berbentuk tabung dalam liter',
     rumah: 'Ukur gelas berbentuk tabung, hitung volumenya, lalu periksa dengan gelas ukur.' },
   { id: 'u55', zona: 'ukur5', title: 'Diperbesar, berubah berapa?', short: 'Skala ukur', gen: genU55,
-    cp: 'CP fase D Pengukuran: pengaruh perubahan ukuran secara proporsional terhadap panjang, luas, dan volume', cam: 'Cambridge 8Gp.06 (enlargement) dan 8Nf.09 (proportion)',
+    cp: 'CP fase D Pengukuran: pengaruh perubahan ukuran secara proporsional terhadap panjang, luas, dan volume', bisa: 'Meramalkan perubahan luas dan volume saat ukuran diperbesar',
     rumah: 'Susun kubus kecil (misalnya gula batu) menjadi kubus 2 × 2 × 2 dan 3 × 3 × 3. Berapa banyak yang dipakai?' },
   { id: 'u5m', zona: 'ukur5', title: 'Mil dan kilometer', short: 'Mil-km', gen: genU5M, bonus: true,
-    cp: 'Konversi satuan panjang', cam: 'Cambridge 8Gg.03: miles and kilometres, 5 miles is about 8 km',
+    cp: 'Konversi satuan panjang', bisa: 'Menukar mil dan kilometer dengan perkiraan',
     rumah: 'Cari jarak lari maraton dalam mil, lalu ubah ke km.' },
   { id: 'u5e', zona: 'ukur5', title: 'Rumus Euler', short: 'Euler', gen: genU5E, bonus: true,
-    cp: 'Unsur-unsur bangun ruang sisi datar', cam: 'Cambridge 8Gg.05: Euler’s formula for faces, edges, and vertices',
+    cp: 'Unsur-unsur bangun ruang sisi datar', bisa: 'Menemukan hubungan antara sisi, titik sudut, dan rusuk',
     rumah: 'Buat kerangka prisma dari sedotan dan lilin mainan. Hitung sisi, titik sudut, dan rusuknya.' },
   // ---------- Geometri ----------
   { id: 'g51', zona: 'geo5', title: 'Bangun yang sebangun', short: 'Sebangun', gen: genG51,
-    cp: 'CP fase D Geometri: kesebangunan bangun datar', cam: 'Cambridge 8Gp.06: enlargement and scale factor',
+    cp: 'CP fase D Geometri: kesebangunan bangun datar', bisa: 'Memeriksa apakah dua bangun sebanding, lalu mencari sisi yang hilang',
     rumah: 'Bandingkan foto ukuran 3R dan 4R. Apakah keduanya sebangun?' },
   { id: 'g52', zona: 'geo5', title: 'Segitiga sebangun', short: 'Seg. sebangun', gen: genG52,
-    cp: 'CP fase D Geometri: kesebangunan segitiga dan penerapannya', cam: 'Cambridge 8Gp.06 (scale factor); segitiga sebangun lebih dalam di Stage 9 (kode tidak dicek)',
+    cp: 'CP fase D Geometri: kesebangunan segitiga dan penerapannya', bisa: 'Mengukur tinggi pohon dari bayangannya',
     rumah: 'Ukur tinggi tiang bendera sekolah dengan bayangan tongkat pada siang hari.' },
   { id: 'g53', zona: 'geo5', title: 'Segitiga kongruen', short: 'Kongruen', gen: genG53,
-    cp: 'CP fase D Geometri: kekongruenan segitiga', cam: 'Cambridge 8Gp.03 (translated image is congruent); syarat kongruen sesuai CP (kode tidak dicek)',
+    cp: 'CP fase D Geometri: kekongruenan segitiga', bisa: 'Memutuskan apakah dua segitiga pasti kembar',
     rumah: 'Gunting dua segitiga dengan tiga sisi sama. Apakah selalu bisa ditumpuk tepat?' },
   { id: 'g54', zona: 'geo5', title: 'Sudut luar segitiga', short: 'Sudut luar', gen: genG54,
-    cp: 'CP fase D Geometri: jumlah sudut segitiga dan hubungan antarsudut', cam: 'Cambridge 8Gg.10: exterior angle of a triangle equals the sum of the two interior opposite angles',
+    cp: 'CP fase D Geometri: jumlah sudut segitiga dan hubungan antarsudut', bisa: 'Memakai sudut luar untuk mencari sudut segitiga',
     rumah: 'Gambar segitiga, perpanjang satu sisinya, lalu ukur sudut luarnya dengan busur.' },
   { id: 'g5b', zona: 'geo5', title: 'Arah tiga angka (bearing)', short: 'Bearing', gen: genG5B, bonus: true,
-    cp: 'Arah dan posisi', cam: 'Cambridge 8Gp.01: use bearings (angles measured clockwise from north)',
+    cp: 'Arah dan posisi', bisa: 'Menunjukkan arah dengan tiga angka dari utara',
     rumah: 'Pakai aplikasi kompas di ponsel. Berapa bearing masjid atau sekolah dari rumahmu?' },
   { id: 'g5v', zona: 'geo5', title: 'Translasi dengan vektor', short: 'Vektor', gen: genG5V, bonus: true,
-    cp: 'Translasi pada bidang Kartesius', cam: 'Cambridge 8Gp.03: translate points and shapes using vectors',
+    cp: 'Translasi pada bidang Kartesius', bisa: 'Menuliskan perpindahan sebagai pasangan bilangan',
     rumah: 'Gambar sebuah perahu di kertas berpetak, lalu geser dengan T(4, −2).' },
   // ---------- Data ----------
   { id: 'd51', zona: 'data5', title: 'Populasi dan sampel', short: 'Sampel', gen: genD51,
-    cp: 'CP fase D Analisis Data: mengambil sampel yang mewakili populasi', cam: 'Cambridge 8Ss.01 (sampling methods) dan 8Ss.02 (advantages and disadvantages of sampling methods)',
+    cp: 'CP fase D Analisis Data: mengambil sampel yang mewakili populasi', bisa: 'Menilai apakah sebuah sampel mewakili semua orang',
     rumah: 'Tanyakan makanan favorit pada 10 orang yang dipilih acak di keluarga besar, lalu bandingkan dengan semua anggota.' },
   { id: 'd52', zona: 'data5', title: 'Membuat diagram lingkaran', short: 'Juring', gen: genD52,
-    cp: 'CP fase D Analisis Data: menyajikan data dengan diagram batang dan diagram lingkaran', cam: 'Cambridge 8Ss.03: choose and draw representations, including pie charts',
+    cp: 'CP fase D Analisis Data: menyajikan data dengan diagram batang dan diagram lingkaran', bisa: 'Mengubah data menjadi sudut juring',
     rumah: 'Catat cara teman sekelas berangkat sekolah, lalu gambar diagram lingkarannya dengan busur.' },
   { id: 'd53', zona: 'data5', title: 'Membandingkan dua data', short: 'Banding', gen: genD53,
-    cp: 'CP fase D Analisis Data: menafsirkan rata-rata, median, modus, dan jangkauan', cam: 'Cambridge 8Ss.04: compare two distributions using centre and spread',
+    cp: 'CP fase D Analisis Data: menafsirkan rata-rata, median, modus, dan jangkauan', bisa: 'Membandingkan dua kelompok dari pusat dan sebarannya',
     rumah: 'Catat waktu tidur dua anggota keluarga selama seminggu. Siapa yang lebih teratur?' },
   { id: 'd54', zona: 'data5', title: 'Frekuensi relatif dan harapan', short: 'Frek. relatif', gen: genD54,
-    cp: 'CP fase D Peluang: frekuensi relatif dan frekuensi harapan', cam: 'Cambridge 8Sp.04: experimental and theoretical probabilities',
+    cp: 'CP fase D Peluang: frekuensi relatif dan frekuensi harapan', bisa: 'Membandingkan hasil percobaan dengan harapan',
     rumah: 'Lempar tutup botol 50 kali, hitung frekuensi relatifnya, lalu perkirakan hasil 200 lemparan.' },
   { id: 'd55', zona: 'data5', title: 'Ruang sampel majemuk', short: 'Majemuk', gen: genD55,
-    cp: 'CP fase D Peluang: ruang sampel dan peluang kejadian', cam: 'Cambridge 8Sp.02 (outcomes of combined events) dan 8Sp.03 (theoretical probabilities of combined events)',
+    cp: 'CP fase D Peluang: ruang sampel dan peluang kejadian', bisa: 'Mendaftar semua hasil dari dua kejadian sekaligus',
     rumah: 'Buat tabel 6 × 6 jumlah dua dadu. Jumlah berapa yang paling sering muncul?' },
   { id: 'd5b', zona: 'data5', title: 'Diagram batang-daun', short: 'Batang-daun', gen: genD5B, bonus: true,
-    cp: 'Penyajian data numerik', cam: 'Cambridge 8Ss.03: represent data, termasuk diagram batang-daun (kode tidak dicek)',
+    cp: 'Penyajian data numerik', bisa: 'Membaca data yang disusun menurut puluhan dan satuan',
     rumah: 'Catat nilai kuis teman sekelas, lalu susun diagram batang-daunnya.' },
   { id: 'd5k', zona: 'data5', title: 'Peluang komplemen', short: 'Komplemen', gen: genD5K, bonus: true,
-    cp: 'Peluang kejadian dan komplemennya', cam: 'Cambridge 8Sp.01: complementary events have probabilities that sum to 1',
+    cp: 'Peluang kejadian dan komplemennya', bisa: 'Menghitung peluang sesuatu tidak terjadi',
     rumah: 'Ramalan cuaca: peluang hujan 70%. Berapa peluang tidak hujan?' },
 ];
 

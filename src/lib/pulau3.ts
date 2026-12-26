@@ -1,5 +1,5 @@
-/* Alsyams Math Quest: mesin soal Pulau 3, Benteng Pecahan (kelas 5–6, Kurikulum Merdeka fase C, Cambridge Primary Stage 5–6).
-   Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang, ditambah level bonus Cambridge
+/* Alsyams Math Quest: mesin soal Pulau 3, Benteng Pecahan (kelas 5–6, Kurikulum Merdeka fase C).
+   Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang, ditambah level tambahan
    dan misi Taman Sekolah. Polanya sama dengan Pulau 1 dan 2: kunci, pengecoh dengan penjelasan, lima tingkat petunjuk
    (petunjuk 1 sampai 4 tidak menyebut jawaban), dan gambar bantu. Tanpa DOM, supaya bisa diuji dengan Node. */
 import { pick, ri, shuffle, susun as susunA, susunP as susunPA } from './acak.ts';
@@ -585,7 +585,7 @@ function genB38(): Soal {
   };
 }
 
-// Bonus Cambridge: bilangan prima, kuadrat, kubik (5Ni.06, 5Ni.08, 6Ni.08)
+// Tambahan: bilangan prima, kuadrat, kubik
 export const prima = (n: number) => n > 1 && faktorDari(n).length === 2;
 const KOMPOSIT_GANJIL = [9, 15, 21, 25, 27, 33, 35, 39, 45, 49, 51, 55, 57];
 function genB3P(): Soal {
@@ -619,7 +619,7 @@ function genB3P(): Soal {
   };
 }
 
-// Bonus Cambridge: urutan operasi hitung (5Ni.03, 6Ni.03)
+// Tambahan: urutan operasi hitung
 function genB3O(): Soal {
   const r = Math.random();
   let token: string[] = [], ans = 0, kiri = 0, sorot: number[] = [];
@@ -819,7 +819,7 @@ function genA34(): Soal {
   };
 }
 
-// Bonus Cambridge: aturan suku ke-n dan huruf (6Nc.02, 6Nc.03, 6Nc.04)
+// Tambahan: aturan suku ke-n dan huruf
 function genA3N(): Soal {
   const r = Math.random();
   if (r < 0.35) {
@@ -1070,7 +1070,7 @@ function genU35(): Soal {
     hintVisual: { type: 'sudutPotong', arah, tahu: 0, tanya, nilai: x, bantu: true },
   };
 }
-// Bonus Cambridge: sudut dalam segitiga (6Gg.10)
+// Tambahan: sudut dalam segitiga
 /** Segitiga dari dua sudut alas (derajat), alas panjang 10. */
 export function segitigaSudut(A: number, B: number): Titik[] {
   const a = (A * Math.PI) / 180, b = (B * Math.PI) / 180, x = (10 * Math.tan(b)) / (Math.tan(a) + Math.tan(b));
@@ -1251,7 +1251,7 @@ function genG34(): Soal {
     hintVisual: { type: 'ruang3', b: ans === 'limas3' ? 'prisma' : 'limas3' },
   };
 }
-// Bonus Cambridge: koordinat empat kuadran (6Gp.01)
+// Tambahan: koordinat empat kuadran
 const HURUF4 = ['A', 'B', 'C', 'D', 'P', 'Q', 'R', 'S'];
 export const kuadran = (x: number, y: number) => (x > 0 && y > 0 ? 'I' : x < 0 && y > 0 ? 'II' : x < 0 && y < 0 ? 'III' : x > 0 && y < 0 ? 'IV' : 'sumbu');
 const fmtK = (x: number, y: number) => '(' + fmtN(x) + ', ' + fmtN(y) + ')';
@@ -1290,7 +1290,7 @@ function genG3K(): Soal {
     hintVisual: { type: 'koord4', titik: [{ n: '?', x: t.x, y: t.y }], maks: 5 },
   };
 }
-// Bonus Cambridge: transformasi (5Gp.03, 5Gp.04, 6Gp.03, 6Gp.04, 6Gp.05)
+// Tambahan: transformasi
 const BENTUK_SEL: Sel[][] = [[[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [2, 0], [0, 1]], [[0, 0], [1, 0], [1, 1], [1, 2]], [[0, 0], [0, 1], [1, 1], [2, 1]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[0, 0], [1, 0], [1, 1], [2, 1]]];
 export const geserSel = (s: Sel[], dx: number, dy: number): Sel[] => s.map(([x, y]) => [x + dx, y + dy]);
 export const cerminX = (s: Sel[], gx: number): Sel[] => s.map(([x, y]) => [2 * gx - x - 1, y]);
@@ -1485,7 +1485,7 @@ function genD34(): Soal {
     hintVisual: { type: 'kantong', isi },
   };
 }
-// Bonus Cambridge: rata-rata, median, modus, jangkauan (5Ss.03, 6Ss.03)
+// Tambahan: rata-rata, median, modus, jangkauan
 function genD3M(): Soal {
   const r = Math.random();
   const n = pick([5, 7]);
@@ -1530,7 +1530,7 @@ function genD3M(): Soal {
     hintVisual: { type: 'dataMentah', judul: 'Suhu (urut)', nilai: data.slice().sort((a, b) => a - b), urut: true },
   };
 }
-// Bonus Cambridge: diagram lingkaran (6Ss.02, 6Nf.07)
+// Tambahan: diagram lingkaran
 const KONTEKS_LINGKARAN = [{ judul: 'Olahraga kesukaan', label: ['Sepak bola', 'Bulu tangkis', 'Renang', 'Basket'] }, { judul: 'Cara ke sekolah', label: ['Jalan kaki', 'Sepeda', 'Motor', 'Bus'] }, { judul: 'Buah kesukaan', label: ['Mangga', 'Pisang', 'Jeruk', 'Apel'] }];
 const POLA_LINGKARAN = [[1, 2, 1, 1, 4, 1, 8, 1, 8], [1, 4, 1, 4, 1, 4, 1, 4], [1, 2, 1, 4, 1, 4], [3, 8, 1, 4, 1, 4, 1, 8], [1, 2, 1, 8, 1, 8, 1, 4]];
 function genD3L(): Soal {
@@ -1565,107 +1565,107 @@ function genD3L(): Soal {
 // =====================================================================
 export const NODES3: InfoNode[] = [
   { id: 'b31', zona: 'bilangan3', title: 'Bilangan sampai 1.000.000', short: 'Jutaan', gen: genB31,
-    cp: 'CP fase C Bilangan: number sense bilangan cacah sampai 1.000.000', cam: 'Cambridge Stage 5 to 6: place value of whole numbers (kode tidak dicek)',
+    cp: 'CP fase C Bilangan: number sense bilangan cacah sampai 1.000.000', bisa: 'Membaca nilai setiap angka pada bilangan sampai satu juta',
     rumah: 'Baca harga motor atau rumah di iklan, lalu sebut nilai setiap angkanya.' },
   { id: 'b32', zona: 'bilangan3', title: 'Operasi hitung sampai 100.000', short: '4 operasi', gen: genB32,
-    cp: 'CP fase C Bilangan: penjumlahan, pengurangan, perkalian, dan pembagian bilangan cacah sampai 100.000', cam: 'Cambridge 5Ni.04, 5Ni.05, 6Ni.04, 6Ni.05: multiply and divide whole numbers',
+    cp: 'CP fase C Bilangan: penjumlahan, pengurangan, perkalian, dan pembagian bilangan cacah sampai 100.000', bisa: 'Menghitung keempat operasi pada bilangan besar dan memeriksa kewajaran hasilnya',
     rumah: 'Hitung belanja bulanan keluarga dengan cara bersusun, lalu periksa dengan kalkulator.' },
   { id: 'b33', zona: 'bilangan3', title: 'Uang', short: 'Uang', gen: genB33,
-    cp: 'CP fase C Bilangan: menyelesaikan masalah yang berkaitan dengan uang', cam: 'Cambridge Stage 5 to 6: money in calculations (kode tidak dicek)',
+    cp: 'CP fase C Bilangan: menyelesaikan masalah yang berkaitan dengan uang', bisa: 'Menghitung belanja, kembalian, dan harga beberapa barang',
     rumah: 'Biarkan anak menghitung total belanja dan kembalian saat ke warung atau pasar.' },
   { id: 'b34', zona: 'bilangan3', title: 'KPK dan FPB', short: 'KPK FPB', gen: genB34,
-    cp: 'CP fase C Bilangan: menyelesaikan masalah yang berkaitan dengan KPK dan FPB', cam: 'Cambridge 6Ni.06: common multiples and common factors',
+    cp: 'CP fase C Bilangan: menyelesaikan masalah yang berkaitan dengan KPK dan FPB', bisa: 'Mencari kapan dua kejadian bertemu lagi, dan cara membagi rata sebanyak mungkin',
     rumah: 'Hitung kapan dua jadwal (misalnya les setiap 3 hari dan renang setiap 4 hari) jatuh di hari yang sama.' },
   { id: 'b35', zona: 'bilangan3', title: 'Pecahan dan pecahan campuran', short: 'Campuran', gen: genB35,
-    cp: 'CP fase C Bilangan: membandingkan dan mengurutkan pecahan termasuk pecahan campuran, mengubah bentuk pecahan', cam: 'Cambridge 5Nf.03 (improper and mixed), 6Nf.03 (simplest form), 6Nf.08 (compare fractions)',
+    cp: 'CP fase C Bilangan: membandingkan dan mengurutkan pecahan termasuk pecahan campuran, mengubah bentuk pecahan', bisa: 'Menukar bentuk pecahan dan membandingkan pecahan yang penyebutnya berbeda',
     rumah: 'Potong 2 roti menjadi 4 bagian masing-masing, lalu tulis 7 potong sebagai 7/4 dan 1 3/4.' },
   { id: 'b36', zona: 'bilangan3', title: 'Tambah dan kurang pecahan', short: '+ − pecahan', gen: genB36,
-    cp: 'CP fase C Bilangan: penjumlahan dan pengurangan pecahan', cam: 'Cambridge 5Nf.05 dan 6Nf.05: add and subtract fractions with different denominators',
+    cp: 'CP fase C Bilangan: penjumlahan dan pengurangan pecahan', bisa: 'Menyamakan ukuran potongan sebelum menjumlah atau mengurang pecahan',
     rumah: 'Pakai gelas takar saat memasak: 1/2 gelas ditambah 1/4 gelas jadi berapa?' },
   { id: 'b37', zona: 'bilangan3', title: 'Kali dan bagi pecahan', short: '× : pecahan', gen: genB37,
-    cp: 'CP fase C Bilangan: perkalian dan pembagian pecahan dengan bilangan asli', cam: 'Cambridge 5Nf.02, 5Nf.06, 6Nf.06: fractions as operators, multiply and divide by whole numbers',
+    cp: 'CP fase C Bilangan: perkalian dan pembagian pecahan dengan bilangan asli', bisa: 'Mengambil sebagian dari sebuah jumlah, dan membagi pecahan untuk beberapa anak',
     rumah: 'Hitung 3/4 dari 20 kelereng dengan membaginya menjadi 4 kelompok.' },
   { id: 'b38', zona: 'bilangan3', title: 'Desimal', short: 'Desimal', gen: genB38,
-    cp: 'CP fase C Bilangan: membandingkan dan mengurutkan bilangan desimal satu angka di belakang koma', cam: 'Cambridge 5Np.01, 5Nf.04, 5Nf.08: tenths, equivalence with fractions, compare and order',
+    cp: 'CP fase C Bilangan: membandingkan dan mengurutkan bilangan desimal satu angka di belakang koma', bisa: 'Menaruh desimal di garis bilangan dan membandingkannya',
     rumah: 'Baca berat badan atau suhu badan di termometer digital yang memakai koma.' },
   { id: 'b3p', zona: 'bilangan3', title: 'Prima, kuadrat, kubik', short: 'Prima', gen: genB3P, bonus: true,
-    cp: 'Bilangan prima, kuadrat, dan kubik (fase D, dikenalkan lebih awal)', cam: 'Cambridge 5Ni.06 (prime and composite), 5Ni.08 (square numbers), 6Ni.08 (cube numbers)',
+    cp: 'Bilangan prima, kuadrat, dan kubik (fase D, dikenalkan lebih awal)', bisa: 'Memilah bilangan prima, dan mengenali bilangan kuadrat serta kubik',
     rumah: 'Susun 12 dan 13 kancing menjadi persegi panjang dengan semua cara: mana yang hanya bisa satu baris?' },
   { id: 'b3o', zona: 'bilangan3', title: 'Urutan operasi hitung', short: 'Urutan', gen: genB3O, bonus: true,
-    cp: 'Urutan operasi hitung (dikenalkan lebih awal)', cam: 'Cambridge 5Ni.03 (order of operations) dan 6Ni.03 (brackets)',
+    cp: 'Urutan operasi hitung (dikenalkan lebih awal)', bisa: 'Menentukan bagian mana yang dihitung lebih dulu',
     rumah: 'Tulis 4 + 3 × 5 di kertas. Tanya hasilnya, lalu bahas mengapa perkalian dikerjakan dulu.' },
   // ---------- Aljabar ----------
   { id: 'a31', zona: 'aljabar3', title: 'Kotak misteri empat operasi', short: 'Misteri', gen: genA31,
-    cp: 'CP fase C Aljabar: menemukan nilai yang belum diketahui dalam kalimat matematika empat operasi sampai 1.000', cam: 'Cambridge 5Nc.02: symbols for unknown quantities (kode tidak dicek untuk ×, :)',
+    cp: 'CP fase C Aljabar: menemukan nilai yang belum diketahui dalam kalimat matematika empat operasi sampai 1.000', bisa: 'Membalik operasi untuk menemukan bilangan yang disembunyikan',
     rumah: 'Main tebak bilangan: "Aku memikirkan bilangan, dikali 8 hasilnya 96. Bilangan apa?"' },
   { id: 'a32', zona: 'aljabar3', title: 'Pola kali dan bagi', short: 'Pola × :', gen: genA32,
-    cp: 'CP fase C Aljabar: pola bilangan membesar dan mengecil yang melibatkan perkalian dan pembagian', cam: 'Cambridge Stage 5 to 6: sequences (kode tidak dicek)',
+    cp: 'CP fase C Aljabar: pola bilangan membesar dan mengecil yang melibatkan perkalian dan pembagian', bisa: 'Menemukan pengali atau pembagi di balik sebuah pola',
     rumah: 'Hitung lipatan kertas: dilipat 1 kali jadi 2 lapis, 2 kali jadi 4 lapis. Berapa lapis kalau 5 kali?' },
   { id: 'a33', zona: 'aljabar3', title: 'Rasio', short: 'Rasio', gen: genA33,
-    cp: 'CP fase C Aljabar: bernalar secara proporsional dengan rasio', cam: 'Cambridge 5Nf.11 (ratio and proportion) dan 6Nf.13 (equivalent ratios)',
+    cp: 'CP fase C Aljabar: bernalar secara proporsional dengan rasio', bisa: 'Membandingkan dua jumlah dengan rasio paling sederhana',
     rumah: 'Bandingkan banyak kancing merah dan biru di toples, lalu tulis rasionya dalam bentuk paling sederhana.' },
   { id: 'a34', zona: 'aljabar3', title: 'Proporsi dan rasio satuan', short: 'Proporsi', gen: genA34,
-    cp: 'CP fase C Aljabar: menyelesaikan masalah sehari-hari dengan rasio satuan dan proporsi', cam: 'Cambridge 6Nf.12: direct proportion',
+    cp: 'CP fase C Aljabar: menyelesaikan masalah sehari-hari dengan rasio satuan dan proporsi', bisa: 'Mencari nilai satu dulu, lalu nilai banyak',
     rumah: 'Ubah resep kue untuk jumlah orang yang berbeda: kalau 12 kue perlu 3 gelas tepung, 18 kue perlu berapa?' },
   { id: 'a3n', zona: 'aljabar3', title: 'Aturan suku ke-n', short: 'Suku ke-n', gen: genA3N, bonus: true,
-    cp: 'Rumus suku dan huruf untuk bilangan (fase D, dikenalkan lebih awal)', cam: 'Cambridge 6Nc.02 (letters), 6Nc.03 (position-to-term rule), 6Nc.04 (square number sequences)',
+    cp: 'Rumus suku dan huruf untuk bilangan (fase D, dikenalkan lebih awal)', bisa: 'Menghitung suku yang jauh tanpa menulis semua suku sebelumnya',
     rumah: 'Susun pagar dari stik: 1 kotak perlu 4 stik, 2 kotak 7 stik. Cari aturan untuk 10 kotak.' },
   // ---------- Pengukuran ----------
   { id: 'u31', zona: 'ukur3', title: 'Keliling bangun datar', short: 'Keliling', gen: genU31,
-    cp: 'CP fase C Pengukuran: menentukan keliling segitiga, segiempat, dan segi banyak', cam: 'Cambridge 5Gg.02: estimate and measure perimeter',
+    cp: 'CP fase C Pengukuran: menentukan keliling segitiga, segiempat, dan segi banyak', bisa: 'Menjumlahkan semua sisi untuk mengetahui jarak mengelilingi bangun',
     rumah: 'Ukur keliling meja atau taman kecil dengan meteran, lalu bandingkan dengan perkiraan.' },
   { id: 'u32', zona: 'ukur3', title: 'Luas bangun datar', short: 'Luas', gen: genU32,
-    cp: 'CP fase C Pengukuran: menentukan luas segitiga dan segiempat', cam: 'Cambridge 5Gg.02 (area) dan 6Gg.03 (area of right-angled triangles)',
+    cp: 'CP fase C Pengukuran: menentukan luas segitiga dan segiempat', bisa: 'Menghitung luas persegi panjang, segitiga, dan jajar genjang',
     rumah: 'Hitung luas lantai kamar dari panjang dan lebarnya, lalu periksa dengan menghitung ubin.' },
   { id: 'u33', zona: 'ukur3', title: 'Bangun gabungan', short: 'Gabungan', gen: genU33,
-    cp: 'CP fase C Pengukuran: keliling dan luas bangun datar gabungan', cam: 'Cambridge 5Gg.03: compound shapes divided into rectangles',
+    cp: 'CP fase C Pengukuran: keliling dan luas bangun datar gabungan', bisa: 'Memotong bangun yang rumit menjadi bangun yang mudah dihitung',
     rumah: 'Gambar denah rumah berbentuk L di kertas berpetak, lalu hitung luasnya dengan memotong menjadi dua persegi panjang.' },
   { id: 'u34', zona: 'ukur3', title: 'Durasi waktu', short: 'Durasi', gen: genU34,
-    cp: 'CP fase C Pengukuran: menghitung durasi waktu', cam: 'Cambridge 5Gt.03: time intervals that bridge through 60',
+    cp: 'CP fase C Pengukuran: menghitung durasi waktu', bisa: 'Menghitung lama kegiatan yang melewati pergantian jam',
     rumah: 'Catat jam mulai dan selesai acara TV atau perjalanan, lalu hitung lamanya.' },
   { id: 'u35', zona: 'ukur3', title: 'Besar sudut', short: 'Sudut', gen: genU35,
-    cp: 'CP fase C Pengukuran: mengukur besar sudut pada bangun datar dan dari dua garis berpotongan', cam: 'Cambridge 5Gg.07 (classify angles), 5Gg.08 (angles on a straight line), 6Gg.09 (measure angles)',
+    cp: 'CP fase C Pengukuran: mengukur besar sudut pada bangun datar dan dari dua garis berpotongan', bisa: 'Membaca busur derajat dan menentukan jenis sudut',
     rumah: 'Ukur sudut jarum jam pada beberapa waktu dengan busur derajat.' },
   { id: 'u3t', zona: 'ukur3', title: 'Sudut dalam segitiga', short: 'Δ 180°', gen: genU3T, bonus: true,
-    cp: 'Jumlah sudut segitiga (fase D, dikenalkan lebih awal)', cam: 'Cambridge 6Gg.10: sum of the angles in a triangle is 180°',
+    cp: 'Jumlah sudut segitiga (fase D, dikenalkan lebih awal)', bisa: 'Mencari sudut segitiga yang belum diketahui dari dua sudut lain',
     rumah: 'Gunting segitiga dari kertas, sobek ketiga sudutnya, lalu susun berdampingan: jadi garis lurus.' },
   // ---------- Geometri ----------
   { id: 'g31', zona: 'geo3', title: 'Kubus dan balok gabungan', short: 'Kubus', gen: genG31,
-    cp: 'CP fase C Geometri: mengkonstruksi dan mengurai bangun ruang (kubus, balok, dan gabungannya)', cam: 'Cambridge 6Gg.04: compound 3D shapes',
+    cp: 'CP fase C Geometri: mengkonstruksi dan mengurai bangun ruang (kubus, balok, dan gabungannya)', bisa: 'Menghitung kubus pada susunan, termasuk yang tertutup',
     rumah: 'Susun dadu atau balok mainan menjadi bangunan, lalu hitung kubusnya termasuk yang tersembunyi.' },
   { id: 'g32', zona: 'geo3', title: 'Tampak depan, atas, samping', short: 'Tampak', gen: genG32,
-    cp: 'CP fase C Geometri: mengenali visualisasi spasial dari depan, atas, dan samping', cam: 'Cambridge 5Gg.04: 3D shapes in different orientations',
+    cp: 'CP fase C Geometri: mengenali visualisasi spasial dari depan, atas, dan samping', bisa: 'Menggambarkan sebuah susunan dari depan, atas, dan samping',
     rumah: 'Lihat tumpukan kotak dari depan, atas, dan samping, lalu gambar ketiganya di kertas berpetak.' },
   { id: 'g33', zona: 'geo3', title: 'Lokasi pada peta berpetak', short: 'Peta', gen: genG33,
-    cp: 'CP fase C Geometri: menentukan lokasi pada peta yang menggunakan sistem berpetak', cam: 'Cambridge 5Gp.01: relative position on a grid',
+    cp: 'CP fase C Geometri: menentukan lokasi pada peta yang menggunakan sistem berpetak', bisa: 'Membaca peta dengan huruf kolom dan angka baris',
     rumah: 'Buat peta lingkungan rumah di kertas berpetak dengan kolom A–F dan baris 1–6, lalu main petunjuk arah.' },
   { id: 'g34', zona: 'geo3', title: 'Membandingkan bangun ruang', short: 'Bangun ruang', gen: genG34,
-    cp: 'CP fase C Geometri: membandingkan karakteristik antarbangun ruang', cam: 'Cambridge 5Gg.04 dan 6Gg.06: describe 3D shapes and their nets',
+    cp: 'CP fase C Geometri: membandingkan karakteristik antarbangun ruang', bisa: 'Membandingkan bangun ruang dari sisi, rusuk, dan titik sudutnya',
     rumah: 'Hitung sisi, rusuk, dan titik sudut kardus susu atau tenda mainan.' },
   { id: 'g3k', zona: 'geo3', title: 'Koordinat empat kuadran', short: 'Kuadran', gen: genG3K, bonus: true,
-    cp: 'Bidang Kartesius (fase D, dikenalkan lebih awal)', cam: 'Cambridge 6Gp.01 dan 6Gp.02: coordinates in all four quadrants',
+    cp: 'Bidang Kartesius (fase D, dikenalkan lebih awal)', bisa: 'Membaca letak titik di keempat bagian bidang koordinat',
     rumah: 'Gambar sumbu x dan y di kertas berpetak, lalu main tebak titik dengan koordinat negatif.' },
   { id: 'g3t', zona: 'geo3', title: 'Geser, cermin, putar', short: 'Transformasi', gen: genG3T, bonus: true,
-    cp: 'Transformasi geometri (fase D, dikenalkan lebih awal)', cam: 'Cambridge 5Gp.03 dan 6Gp.03 (translation), 5Gp.04 dan 6Gp.04 (reflection), 6Gp.05 (rotation 90°)',
+    cp: 'Transformasi geometri (fase D, dikenalkan lebih awal)', bisa: 'Meramalkan letak bangun setelah digeser, dicerminkan, atau diputar',
     rumah: 'Geser, cerminkan, dan putar potongan kertas berbentuk L di atas kertas berpetak.' },
   // ---------- Data ----------
   { id: 'd31', zona: 'data3', title: 'Tabel frekuensi', short: 'Frekuensi', gen: genD31,
-    cp: 'CP fase C Analisis Data: menyajikan dan menganalisis data dalam tabel frekuensi', cam: 'Cambridge 5Ss.02: tally charts and frequency tables',
+    cp: 'CP fase C Analisis Data: menyajikan dan menganalisis data dalam tabel frekuensi', bisa: 'Meringkas data yang berantakan ke dalam tabel frekuensi',
     rumah: 'Catat nilai lempar dadu 20 kali, lalu buat tabel frekuensinya.' },
   { id: 'd32', zona: 'data3', title: 'Diagram batang berskala', short: 'Batang', gen: genD32,
-    cp: 'CP fase C Analisis Data: menganalisis data dalam diagram batang', cam: 'Cambridge 5Ss.02 dan 6Ss.02: bar charts with scales',
+    cp: 'CP fase C Analisis Data: menganalisis data dalam diagram batang', bisa: 'Membaca diagram batang yang skalanya bukan satu-satu',
     rumah: 'Gambar diagram batang uang jajan seminggu dengan skala 2.000 rupiah per garis.' },
   { id: 'd33', zona: 'data3', title: 'Data hasil pengukuran', short: 'Ukur data', gen: genD33,
-    cp: 'CP fase C Analisis Data: mengurutkan, membandingkan, dan menganalisis data hasil pengukuran', cam: 'Cambridge 5Ss.04: interpret data to answer statistical questions',
+    cp: 'CP fase C Analisis Data: mengurutkan, membandingkan, dan menganalisis data hasil pengukuran', bisa: 'Mengurutkan hasil pengukuran dan mencari selisihnya',
     rumah: 'Ukur tinggi semua anggota keluarga, lalu urutkan dan cari selisih yang tertinggi dan terendah.' },
   { id: 'd34', zona: 'data3', title: 'Lebih mungkin, kurang mungkin', short: 'Peluang', gen: genD34,
-    cp: 'CP fase C Peluang: menentukan kejadian dengan kemungkinan lebih besar atau lebih kecil dalam percobaan acak', cam: 'Cambridge 5Sp.01 dan 5Sp.02: likelihood, equally likely outcomes',
+    cp: 'CP fase C Peluang: menentukan kejadian dengan kemungkinan lebih besar atau lebih kecil dalam percobaan acak', bisa: 'Membandingkan kemungkinan dua kejadian tanpa harus mencobanya',
     rumah: 'Buat piringan putar dari karton dengan warna tidak sama banyak, lalu tebak dan coba.' },
   { id: 'd3m', zona: 'data3', title: 'Rata-rata, median, modus', short: 'Rata-rata', gen: genD3M, bonus: true,
-    cp: 'Ukuran pemusatan data (fase D, dikenalkan lebih awal)', cam: 'Cambridge 5Ss.03 (mode, median) dan 6Ss.03 (mean, range)',
+    cp: 'Ukuran pemusatan data (fase D, dikenalkan lebih awal)', bisa: 'Meringkas data dengan satu bilangan, dan tahu arti setiap ringkasan',
     rumah: 'Catat waktu belajar 5 hari, lalu cari rata-rata dan mediannya.' },
   { id: 'd3l', zona: 'data3', title: 'Diagram lingkaran', short: 'Lingkaran', gen: genD3L, bonus: true,
-    cp: 'Diagram lingkaran (fase D, dikenalkan lebih awal)', cam: 'Cambridge 6Ss.02 (pie charts) dan 6Nf.07 (percentages)',
+    cp: 'Diagram lingkaran (fase D, dikenalkan lebih awal)', bisa: 'Membaca bagian lingkaran sebagai persen dan banyak anak',
     rumah: 'Potong pizza atau martabak, lalu bahas berapa persen yang sudah dimakan.' },
 ];
 

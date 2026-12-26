@@ -300,7 +300,7 @@ test('Pulau 5: setiap zona punya level terdaftar dan syarat bonus yang benar', (
   assert.equal(new Set(E.NODES.map((n) => n.id)).size, E.NODES.length);
   assert.equal(NODES5.filter((n) => !n.bonus).length, 25);
   assert.equal(NODES5.filter((n) => n.bonus).length, 10);
-  for (const n of NODES5) { assert.match(n.cam, /Cambridge|Stage/, 'kode Cambridge ' + n.id); assert.match(n.cp, /\S/); assert.match(n.rumah, /\S/); }
+  for (const n of NODES5) { assert.match(n.cp, /\S/); assert.match(n.rumah, /\S/); }
   // Judul tidak mengulang judul level Pulau 4.
   const judul4 = new Set(E.NODES.filter((n) => E.ZONA_BY[n.zona].pulau === 4).map((n) => n.title));
   for (const n of NODES5) assert.ok(!judul4.has(n.title), 'judul sama dengan Pulau 4: ' + n.title);
@@ -366,7 +366,7 @@ test('tes penempatan lima pulau: kelas 8 mulai di Pulau 5', () => {
 test('aturan buka Pulau 5: gerbang, tes penempatan, misi, dan lencana', async () => {
   const St = await import('../src/lib/store.ts');
   const S = St.baru();
-  S.profil = { nama: 'Uji', kelas: 8, mode: 'gabungan', minat: 'game' };
+  S.profil = { nama: 'Uji', kelas: 8, mode: 'dunia', minat: 'game' };
   for (const z of ZONA5) assert.ok(!St.zonaTerbuka(S, z), z.id + ' tertutup');
   assert.ok(!St.pulauTerbuka(S, 5));
   const L4 = E.ZONA.filter((x) => x.elemen === 'data' && x.pulau <= 4).reduce((s, x) => s + x.main.length, 0);

@@ -1,5 +1,5 @@
-/* Alsyams Math Quest: mesin soal Pulau 2, Kepulauan Kali-Bagi (kelas 3–4, Kurikulum Merdeka fase B, Cambridge Primary Stage 3–4).
-   Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang, ditambah level bonus Cambridge
+/* Alsyams Math Quest: mesin soal Pulau 2, Kepulauan Kali-Bagi (kelas 3–4, Kurikulum Merdeka fase B).
+   Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang, ditambah level tambahan
    dan misi Pesta Kelas. Polanya sama dengan Pulau 1: kunci, pengecoh dengan penjelasan, lima tingkat petunjuk
    (petunjuk 1 sampai 4 tidak menyebut jawaban), dan gambar bantu. Tanpa DOM, supaya bisa diuji dengan Node. */
 import { pick, ri, shuffle, susun as susunA, susunP as susunPA } from './acak.ts';
@@ -596,7 +596,7 @@ function genB28(): Soal {
   };
 }
 
-// Bonus Cambridge: bilangan negatif (Stage 4)
+// Tambahan: bilangan negatif
 const derajat = (v: Nilai) => fmtN(Number(v)) + ' °C';
 function genB2N(): Soal {
   const r = Math.random();
@@ -800,7 +800,7 @@ function genA24(): Soal {
     hintVisual: bantu,
   };
 }
-// Bonus Cambridge: pola bilangan persegi (Stage 4)
+// Tambahan: pola bilangan persegi
 function genA2K(): Soal {
   const r = Math.random();
   if (r < 0.35) {
@@ -1102,7 +1102,7 @@ function genU25(): Soal {
     hintVisual: { type: 'menara', grup: [{ h: ha, label: 'A' }, { h: hb, label: 'B' }], bantu: true },
   };
 }
-// Bonus Cambridge: jam 12 dan jam 24 (Stage 4)
+// Tambahan: jam 12 dan jam 24
 export const BAGIAN_HARI = (h: number) => (h < 4 ? 'dini hari' : h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam');
 const j24 = (h: number, m: number) => String(h).padStart(2, '0') + '.' + String(m).padStart(2, '0');
 const j12 = (h: number, m: number) => ((h + 11) % 12 + 1) + '.' + String(m).padStart(2, '0') + ' ' + BAGIAN_HARI(h);
@@ -1433,7 +1433,7 @@ function genG24(): Soal {
     hintVisual: { type: 'keping', bagian: u.bagian, pisah: true },
   };
 }
-// Bonus Cambridge: jaring-jaring (Stage 4, 4Gg.06)
+// Tambahan: jaring-jaring
 /** Menggulingkan dadu di atas petak-petak. Jaring-jaring kubus bila keenam muka berbeda. */
 export function lipatKubus(sel: number[][]): boolean {
   if (sel.length !== 6) return false;
@@ -1503,7 +1503,7 @@ function genG2J(): Soal {
     hintVisual: { type: 'jaringBangun', b },
   };
 }
-// Bonus Cambridge: koordinat (Stage 4, 4Gp.02)
+// Tambahan: koordinat
 const kd = (x: number, y: number) => '(' + x + ', ' + y + ')';
 function titikKoord(): { n: string; x: number; y: number }[] {
   for (;;) {
@@ -1685,7 +1685,7 @@ function genD24(): Soal {
     hintVisual: { type: 'batang', judul: 'Hewan peliharaan', baris, maks: 12, bantu: true },
   };
 }
-// Bonus Cambridge: diagram titik (dot plot), Stage 4 4Ss.02
+// Tambahan: diagram titik (dot plot)
 function genD2D(): Soal {
   const r = Math.random(), lo = 0;
   let nilai: number[];
@@ -1718,7 +1718,7 @@ function genD2D(): Soal {
     hintVisual: { ...vis, satuan: 'nomor' },
   };
 }
-// Bonus Cambridge: bahasa peluang (Stage 3 3Sp.01, Stage 4 4Sp.01)
+// Tambahan: bahasa peluang
 export const WARNA_KELERENG = ['merah', 'biru', 'kuning', 'hijau'];
 export function kataPeluang(isi: Record<string, number>, w: string): string {
   const n = isi[w] || 0, total = Object.values(isi).reduce((s, x) => s + x, 0);
@@ -1761,104 +1761,104 @@ function genD2P(): Soal {
 // =====================================================================
 export const NODES2: InfoNode[] = [
   { id: 'b21', zona: 'bilangan2', title: 'Bilangan sampai 10.000', short: 'Ribuan', gen: genB21,
-    cp: 'CP fase B Bilangan: membaca, menulis, nilai tempat, menyusun dan mengurai bilangan cacah sampai 10.000', cam: 'Cambridge Stage 4 4Ni.01: read and write whole numbers greater than 1000',
+    cp: 'CP fase B Bilangan: membaca, menulis, nilai tempat, menyusun dan mengurai bilangan cacah sampai 10.000', bisa: 'Membongkar bilangan empat angka menjadi ribuan, ratusan, puluhan, dan satuan',
     rumah: 'Baca harga barang di struk belanja atau nomor halaman buku tebal, lalu sebut nilai setiap angkanya.' },
   { id: 'b22', zona: 'bilangan2', title: 'Membandingkan dan mengurutkan', short: 'Urutkan', gen: genB22,
-    cp: 'CP fase B Bilangan: membandingkan dan mengurutkan bilangan cacah sampai 10.000', cam: 'Cambridge Stage 3 to 4: compare and order whole numbers (kode tidak dicek)',
+    cp: 'CP fase B Bilangan: membandingkan dan mengurutkan bilangan cacah sampai 10.000', bisa: 'Menaruh bilangan sampai 10.000 di garis bilangan dan mengurutkannya',
     rumah: 'Bandingkan harga dua barang yang ribuan rupiah, lalu urutkan tiga harga dari yang termurah.' },
   { id: 'b23', zona: 'bilangan2', title: 'Tambah dan kurang sampai 1.000', short: 'Bersusun', gen: genB23,
-    cp: 'CP fase B Bilangan: penjumlahan dan pengurangan bilangan cacah sampai 1.000', cam: 'Cambridge Stage 3 to 4: addition and subtraction of whole numbers (kode tidak dicek)',
+    cp: 'CP fase B Bilangan: penjumlahan dan pengurangan bilangan cacah sampai 1.000', bisa: 'Menjumlah dan mengurang sampai 1.000 dengan menyimpan dan meminjam',
     rumah: 'Jumlahkan dua harga belanja dengan cara bersusun di kertas, lalu cek bersama.' },
   { id: 'b24', zona: 'bilangan2', title: 'Perkalian sampai 100', short: 'Kali', gen: genB24,
-    cp: 'CP fase B Bilangan: perkalian bilangan cacah sampai 100 dengan benda, gambar, dan simbol', cam: 'Cambridge Stage 3 3Ni.07 dan Stage 4 4Ni.04: times tables 1 to 10',
+    cp: 'CP fase B Bilangan: perkalian bilangan cacah sampai 100 dengan benda, gambar, dan simbol', bisa: 'Melihat perkalian sebagai baris dan kolom, lalu mengingat hasilnya',
     rumah: 'Hitung telur di wadah atau ubin lantai berbaris memakai perkalian, bukan satu per satu.' },
   { id: 'b25', zona: 'bilangan2', title: 'Pembagian sampai 100', short: 'Bagi', gen: genB25,
-    cp: 'CP fase B Bilangan: pembagian bilangan cacah sampai 100', cam: 'Cambridge 3Ni.05 (multiplication and division), 3Ni.09 dan 4Ni.06 (divide whole numbers up to 100)',
+    cp: 'CP fase B Bilangan: pembagian bilangan cacah sampai 100', bisa: 'Membagi rata, membuat kelompok, dan memeriksa hasilnya dengan perkalian',
     rumah: 'Bagi kue atau buah sama banyak untuk anggota keluarga, lalu tuliskan kalimat pembagiannya.' },
   { id: 'b26', zona: 'bilangan2', title: 'Faktor dan kelipatan', short: 'Faktor', gen: genB26,
-    cp: 'CP fase B Bilangan: mengenal faktor dan kelipatan', cam: 'Cambridge 3Ni.10 (multiples of 2, 5, 10) dan 4Ni.07 (multiples and factors)',
+    cp: 'CP fase B Bilangan: mengenal faktor dan kelipatan', bisa: 'Mencari bilangan yang membagi habis dan bilangan yang muncul saat berhitung lompat',
     rumah: 'Susun 24 kancing menjadi baris-baris sama panjang dengan semua cara yang mungkin.' },
   { id: 'b27', zona: 'bilangan2', title: 'Pecahan dan pecahan senilai', short: 'Pecahan', gen: genB27,
-    cp: 'CP fase B Bilangan: membandingkan pecahan satuan dan berpenyebut sama, pecahan senilai', cam: 'Cambridge 3Nf.06 dan 4Nf.04 (equivalent fractions), 4Nf.07 (compare and order proper fractions)',
+    cp: 'CP fase B Bilangan: membandingkan pecahan satuan dan berpenyebut sama, pecahan senilai', bisa: 'Mengenali dua pecahan yang tampak berbeda tetapi sama besar',
     rumah: 'Potong roti atau martabak menjadi 2, 4, dan 8 bagian, lalu tunjukkan bahwa 1/2 sama dengan 2/4 dan 4/8.' },
   { id: 'b28', zona: 'bilangan2', title: 'Pecahan, desimal, persen', short: 'Persen', gen: genB28,
-    cp: 'CP fase B Bilangan: menyatakan pecahan sebagai desimal dan persen', cam: 'Cambridge Stage 4 4Nf.06: percentage as parts in each hundred (desimal baru di Stage 5)',
+    cp: 'CP fase B Bilangan: menyatakan pecahan sebagai desimal dan persen', bisa: 'Menuliskan bagian yang sama sebagai pecahan, desimal, dan persen',
     rumah: 'Cari tulisan persen di kemasan atau label diskon, lalu bahas artinya per seratus.' },
   { id: 'b2n', zona: 'bilangan2', title: 'Bilangan negatif', short: 'Negatif', gen: genB2N, bonus: true,
-    cp: 'Bilangan bulat negatif (fase D, dikenalkan lebih awal)', cam: 'Cambridge Stage 4 4Nc.01, 4Ni.01, 4Np.04: numbers below zero, compare and order positive and negative numbers',
+    cp: 'Bilangan bulat negatif (fase D, dikenalkan lebih awal)', bisa: 'Membaca bilangan di bawah nol pada termometer',
     rumah: 'Lihat suhu di lemari pembeku atau ramalan cuaca kota dingin, lalu bandingkan mana yang lebih dingin.' },
   // ---------- Aljabar ----------
   { id: 'a21', zona: 'aljabar2', title: 'Kotak misteri penjumlahan', short: '+ misteri', gen: genA21,
-    cp: 'CP fase B Aljabar: nilai yang belum diketahui pada kalimat penjumlahan sampai 100', cam: 'Cambridge Stage 3 to 4: missing numbers in calculations (kode tidak dicek)',
+    cp: 'CP fase B Aljabar: nilai yang belum diketahui pada kalimat penjumlahan sampai 100', bisa: 'Menemukan bilangan yang tersembunyi dalam penjumlahan',
     rumah: 'Sembunyikan beberapa kelereng di bawah gelas: "Ada 30 semuanya, yang terlihat 18. Berapa yang tersembunyi?"' },
   { id: 'a22', zona: 'aljabar2', title: 'Kotak misteri pengurangan', short: '− misteri', gen: genA22,
-    cp: 'CP fase B Aljabar: nilai yang belum diketahui pada kalimat pengurangan sampai 100', cam: 'Cambridge Stage 3 to 4: missing numbers in calculations (kode tidak dicek)',
+    cp: 'CP fase B Aljabar: nilai yang belum diketahui pada kalimat pengurangan sampai 100', bisa: 'Menemukan bilangan awal atau bilangan yang diambil dalam pengurangan',
     rumah: 'Main tebak uang jajan: "Uangku tinggal 15 ribu setelah membeli buku 20 ribu. Berapa uangku tadi?"' },
   { id: 'a23', zona: 'aljabar2', title: 'Pola bilangan naik dan turun', short: 'Pola', gen: genA23,
-    cp: 'CP fase B Aljabar: pola bilangan membesar dan mengecil dengan penjumlahan dan pengurangan sampai 100', cam: 'Cambridge Stage 3 3Nc.05: linear sequences and term-to-term rule',
+    cp: 'CP fase B Aljabar: pola bilangan membesar dan mengecil dengan penjumlahan dan pengurangan sampai 100', bisa: 'Menyebutkan aturan sebuah pola bilangan dan mengisi bagian yang kosong',
     rumah: 'Hitung mundur bergantian dengan lompatan 7 dari 100, lalu tebak aturannya.' },
   { id: 'a24', zona: 'aljabar2', title: 'Pola gambar berkembang', short: 'Tumbuh', gen: genA24,
-    cp: 'CP fase B Aljabar: pola gambar atau objek sederhana yang berkembang', cam: 'Cambridge Stage 4 4Nc.04: linear and non-linear sequences, term-to-term rule',
+    cp: 'CP fase B Aljabar: pola gambar atau objek sederhana yang berkembang', bisa: 'Meramalkan gambar tahap berikutnya dari pertambahannya',
     rumah: 'Susun korek api atau stik menjadi pola yang bertambah, lalu tebak berapa stik di tahap berikutnya.' },
   { id: 'a2k', zona: 'aljabar2', title: 'Pola bilangan persegi', short: 'Persegi', gen: genA2K, bonus: true,
-    cp: 'Bilangan kuadrat (belum ada di CP fase B, dikenalkan lebih awal)', cam: 'Cambridge Stage 4 4Nc.05: spatial pattern of square numbers',
+    cp: 'Bilangan kuadrat (belum ada di CP fase B, dikenalkan lebih awal)', bisa: 'Melihat 1, 4, 9, 16 sebagai titik-titik yang membentuk persegi',
     rumah: 'Susun koin menjadi persegi 2 × 2, 3 × 3, dan 4 × 4, lalu hitung koinnya.' },
   // ---------- Pengukuran ----------
   { id: 'u21', zona: 'ukur2', title: 'Mengukur dengan penggaris', short: 'Penggaris', gen: genU21,
-    cp: 'CP fase B Pengukuran: mengukur panjang benda dengan satuan baku', cam: 'Cambridge Stage 3 3Gg.02: estimate and measure lengths in cm and m',
+    cp: 'CP fase B Pengukuran: mengukur panjang benda dengan satuan baku', bisa: 'Mengukur dengan penggaris dan menebak ukuran benda yang masuk akal',
     rumah: 'Ukur pensil, buku, dan sendok dengan penggaris. Tebak dulu sebelum mengukur.' },
   { id: 'u22', zona: 'ukur2', title: 'Sentimeter dan meter', short: 'cm dan m', gen: genU22,
-    cp: 'CP fase B Pengukuran: hubungan antarsatuan baku panjang (cm, m)', cam: 'Cambridge Stage 3 3Gg.02: lengths in centimetres, metres and kilometres',
+    cp: 'CP fase B Pengukuran: hubungan antarsatuan baku panjang (cm, m)', bisa: 'Menukar sentimeter dan meter sebelum membandingkan',
     rumah: 'Ukur tinggi badan dengan meteran, lalu tulis dalam meter dan sentimeter, juga dalam sentimeter saja.' },
   { id: 'u23', zona: 'ukur2', title: 'Gram dan kilogram', short: 'g dan kg', gen: genU23,
-    cp: 'CP fase B Pengukuran: mengukur berat dengan satuan baku, hubungan g dan kg', cam: 'Cambridge Stage 3 3Gg.06: estimate and measure mass in g and kg',
+    cp: 'CP fase B Pengukuran: mengukur berat dengan satuan baku, hubungan g dan kg', bisa: 'Membaca timbangan dan menukar gram dengan kilogram',
     rumah: 'Baca berat bersih di kemasan makanan, lalu timbang buah dengan timbangan dapur.' },
   { id: 'u24', zona: 'ukur2', title: 'Luas dengan petak', short: 'Luas', gen: genU24,
-    cp: 'CP fase B Pengukuran: mengukur dan mengestimasi luas dengan satuan tidak baku dan satuan baku', cam: 'Cambridge Stage 4 4Gg.02 dan 4Gg.04: area on a square grid, whole and part squares',
+    cp: 'CP fase B Pengukuran: mengukur dan mengestimasi luas dengan satuan tidak baku dan satuan baku', bisa: 'Menghitung petak untuk mengetahui luas, termasuk petak yang terpotong',
     rumah: 'Hitung ubin lantai kamar, atau tutup buku dengan kertas memo untuk mengukur luasnya.' },
   { id: 'u25', zona: 'ukur2', title: 'Volume dengan kubus', short: 'Volume', gen: genU25,
-    cp: 'CP fase B Pengukuran: mengukur dan mengestimasi volume dengan satuan tidak baku dan satuan baku', cam: 'Volume tidak ada di Cambridge Stage 3 to 4; level ini mengikuti jalur nasional',
+    cp: 'CP fase B Pengukuran: mengukur dan mengestimasi volume dengan satuan tidak baku dan satuan baku', bisa: 'Menghitung kubus satuan di dalam balok, juga yang tidak terlihat',
     rumah: 'Susun dadu atau kotak korek menjadi balok, lalu hitung berapa yang dipakai.' },
   { id: 'u2j', zona: 'ukur2', title: 'Jam 12 dan 24', short: 'Jam 24', gen: genU2J, bonus: true,
-    cp: 'Sistem 24 jam (belum disebut di CP fase B, dikenalkan lebih awal)', cam: 'Cambridge Stage 4 4Gt.02 dan 4Gt.03: 12- and 24-hour clock, timetables',
+    cp: 'Sistem 24 jam (belum disebut di CP fase B, dikenalkan lebih awal)', bisa: 'Menulis pukul dalam sistem 12 jam dan 24 jam, lalu menghitung lama perjalanan',
     rumah: 'Baca jadwal kereta atau jadwal salat yang memakai format 24 jam bersama-sama.' },
   // ---------- Geometri ----------
   { id: 'g21', zona: 'geo2', title: 'Ciri segitiga', short: 'Segitiga', gen: genG21,
-    cp: 'CP fase B Geometri: mendeskripsikan ciri segitiga', cam: 'Segitiga baru dibahas di Cambridge Stage 5 (5Gg.01); level ini mengikuti jalur nasional',
+    cp: 'CP fase B Geometri: mendeskripsikan ciri segitiga', bisa: 'Membedakan segitiga menurut sisi dan sudutnya',
     rumah: 'Lipat kertas persegi menjadi segitiga, lalu bandingkan panjang sisi-sisinya.' },
   { id: 'g22', zona: 'geo2', title: 'Ciri segiempat', short: 'Segiempat', gen: genG22,
-    cp: 'CP fase B Geometri: mendeskripsikan ciri segiempat', cam: 'Segiempat dibahas di Cambridge Stage 6 (6Gg.01); level ini mengikuti jalur nasional',
+    cp: 'CP fase B Geometri: mendeskripsikan ciri segiempat', bisa: 'Membedakan segiempat menurut sisi yang sejajar, sama panjang, dan siku-siku',
     rumah: 'Cari bentuk persegi panjang, belah ketupat, dan trapesium di rumah atau di jalan, misalnya ubin, layang-layang, dan atap.' },
   { id: 'g23', zona: 'geo2', title: 'Segi banyak', short: 'Segi banyak', gen: genG23,
-    cp: 'CP fase B Geometri: mendeskripsikan ciri segi banyak', cam: 'Cambridge Stage 3 3Gg.01: regular and irregular polygons',
+    cp: 'CP fase B Geometri: mendeskripsikan ciri segi banyak', bisa: 'Menamai segi banyak dan memeriksa apakah bentuknya beraturan',
     rumah: 'Amati rambu lalu lintas dan sarang lebah, lalu hitung sisinya.' },
   { id: 'g24', zona: 'geo2', title: 'Menyusun dan mengurai bangun', short: 'Susun', gen: genG24,
-    cp: 'CP fase B Geometri: menyusun dan mengurai bangun datar dengan lebih dari satu cara', cam: 'Cambridge Stage 4 4Gg.01: properties of 2D shapes, including tessellation',
+    cp: 'CP fase B Geometri: menyusun dan mengurai bangun datar dengan lebih dari satu cara', bisa: 'Menutup sebuah bangun dengan potongan kecil tanpa celah',
     rumah: 'Gunting kertas menjadi segitiga dan persegi, lalu susun menjadi bangun baru dengan beberapa cara.' },
   { id: 'g2j', zona: 'geo2', title: 'Jaring-jaring', short: 'Jaring', gen: genG2J, bonus: true,
-    cp: 'Jaring-jaring bangun ruang (fase C, dikenalkan lebih awal)', cam: 'Cambridge Stage 4 4Gg.06: match nets to their corresponding 3D shapes',
+    cp: 'Jaring-jaring bangun ruang (fase C, dikenalkan lebih awal)', bisa: 'Membayangkan kertas dilipat menjadi kubus atau bangun ruang lain',
     rumah: 'Buka kardus kemasan di sambungannya, lalu lihat jaring-jaringnya.' },
   { id: 'g2k', zona: 'geo2', title: 'Koordinat', short: 'Koordinat', gen: genG2K, bonus: true,
-    cp: 'Koordinat (peta berpetak di fase C, bidang Kartesius di fase D)', cam: 'Cambridge Stage 4 4Gp.02: position described using coordinate notation',
+    cp: 'Koordinat (peta berpetak di fase C, bidang Kartesius di fase D)', bisa: 'Menunjuk letak dengan dua bilangan: ke kanan dulu, lalu ke atas',
     rumah: 'Main tebak letak di kertas berpetak: "harta karun ada di (3, 5)".' },
   // ---------- Data ----------
   { id: 'd21', zona: 'data2', title: 'Membaca tabel', short: 'Tabel', gen: genD21,
-    cp: 'CP fase B Data: membaca dan menginterpretasi data dalam tabel', cam: 'Cambridge 3Ss.02 dan 4Ss.02: tally charts and frequency tables',
+    cp: 'CP fase B Data: membaca dan menginterpretasi data dalam tabel', bisa: 'Mencari jawaban di tabel dengan membaca baris dan kolom yang tepat',
     rumah: 'Buat tabel jadwal piket atau tabel uang jajan seminggu, lalu tanyakan isinya.' },
   { id: 'd22', zona: 'data2', title: 'Piktogram dengan kunci', short: 'Piktogram', gen: genD22,
-    cp: 'CP fase B Data: diagram gambar dan piktogram', cam: 'Cambridge 3Ss.02: pictograms and bar charts',
+    cp: 'CP fase B Data: diagram gambar dan piktogram', bisa: 'Membaca diagram gambar yang satu gambarnya mewakili beberapa anak',
     rumah: 'Buat piktogram buah kesukaan keluarga, satu gambar untuk dua orang.' },
   { id: 'd23', zona: 'data2', title: 'Diagram batang', short: 'Batang', gen: genD23,
-    cp: 'CP fase B Data: diagram batang dengan skala satu satuan', cam: 'Cambridge 3Ss.02 dan 4Ss.02: pictograms and bar charts',
+    cp: 'CP fase B Data: diagram batang dengan skala satu satuan', bisa: 'Membaca tinggi batang dan membandingkannya',
     rumah: 'Gambar diagram batang dari hasil bertanya hewan kesukaan teman-teman.' },
   { id: 'd24', zona: 'data2', title: 'Menyajikan data', short: 'Sajikan', gen: genD24,
-    cp: 'CP fase B Data: menyajikan data dalam tabel dan diagram batang', cam: 'Cambridge 3Ss.02: choose and explain which representation to use',
+    cp: 'CP fase B Data: menyajikan data dalam tabel dan diagram batang', bisa: 'Memilih diagram yang cocok dengan data yang sama',
     rumah: 'Ubah catatan turus menjadi diagram batang di kertas berpetak.' },
   { id: 'd2d', zona: 'data2', title: 'Diagram titik', short: 'Titik', gen: genD2D, bonus: true,
-    cp: 'Diagram titik (belum ada di CP fase B, dikenalkan lebih awal)', cam: 'Cambridge Stage 4 4Ss.02: dot plots (one dot per count)',
+    cp: 'Diagram titik (belum ada di CP fase B, dikenalkan lebih awal)', bisa: 'Membaca diagram titik, satu titik untuk satu anak',
     rumah: 'Tanyakan banyak saudara kepada teman, lalu gambar satu titik untuk setiap jawaban.' },
   { id: 'd2p', zona: 'data2', title: 'Kata peluang', short: 'Peluang', gen: genD2P, bonus: true,
-    cp: 'Peluang (fase C, dikenalkan lebih awal)', cam: 'Cambridge 3Sp.01 dan 4Sp.01: language of chance (maybe, likely, certain, impossible)',
+    cp: 'Peluang (fase C, dikenalkan lebih awal)', bisa: 'Memakai kata pasti, mungkin, dan mustahil dengan tepat',
     rumah: 'Masukkan kancing berwarna ke kantong, lalu tebak bersama: pasti, mungkin, atau mustahil?' },
 ];
 

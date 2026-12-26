@@ -148,7 +148,7 @@ function hitungUlang(q: Soal): number | string | null {
       const ok = (r: string) => ns.every((x, i) => fungsi(r, 'n')(i + 1) === x);
       assert.ok(ok(String(q.answer)), 'rumus tidak cocok: ' + p + ' ' + q.answer);
       for (const c of q.choices) if (c.v !== q.answer) assert.ok(!ok(String(c.v)), 'pengecoh juga cocok: ' + c.v);
-      assert.ok(/^\d+n$|^n [+−] \d+$/.test(String(q.answer)), 'bentuk Stage 7: ' + q.answer);
+      assert.ok(/^\d+n$|^n [+−] \d+$/.test(String(q.answer)), 'bentuk sederhana: ' + q.answer);
       return null;
     }
     case 'sukuKeK': { m = p.match(/adalah (.+)\. Berapa suku ke-(\d+)\?/)!; return fungsi(m[1], 'n')(+m[2]); }
@@ -335,7 +335,6 @@ test('Pulau 4: setiap zona punya level terdaftar dan syarat bonus yang benar', (
   assert.equal(new Set(E.NODES.map((n) => n.id)).size, E.NODES.length);
   assert.equal(NODES4.filter((n) => !n.bonus).length, 27);
   assert.equal(NODES4.filter((n) => n.bonus).length, 10);
-  for (const n of NODES4) assert.match(n.cam, /Cambridge \d/, 'kode Cambridge ' + n.id);
 });
 
 test('misi Peta Harta Karun: rute, skala, laju, dan petunjuk', () => {
@@ -400,7 +399,7 @@ test('tes penempatan empat pulau: kelas 7 mulai di Pulau 4', () => {
 test('aturan buka Pulau 4: gerbang, tes penempatan, misi, dan lencana', async () => {
   const St = await import('../src/lib/store.ts');
   const S = St.baru();
-  S.profil = { nama: 'Uji', kelas: 7, mode: 'gabungan', minat: 'game' };
+  S.profil = { nama: 'Uji', kelas: 7, mode: 'dunia', minat: 'game' };
   for (const z of ZONA4) assert.ok(!St.zonaTerbuka(S, z), z.id + ' tertutup');
   assert.ok(!St.pulauTerbuka(S, 4));
   const L123 = E.ZONA.filter((x) => x.elemen === 'aljabar' && x.pulau <= 3).reduce((s, x) => s + x.main.length, 0);

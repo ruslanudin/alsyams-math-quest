@@ -2,7 +2,8 @@
 import { useState, useSyncExternalStore } from 'react';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
-import { HARI, TARGET_DETIK, addDays, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, pulauTerbuka, rangkaian, today, type Mode } from '@/lib/store.ts';
+import { HARI, TARGET_DETIK, addDays, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, pulauTerbuka, rangkaian, today } from '@/lib/store.ts';
+import { JALUR_DUNIA, JALUR_MERDEKA, namaJalur, type Mode } from '@/lib/jalur.ts';
 import { ringkasUji } from '@/lib/ujiawal.ts';
 import { daftarKasus, tertangkap } from '@/lib/pola.ts';
 import { pulau } from '@/lib/seni.ts';
@@ -190,28 +191,28 @@ export function Ortu() {
           </div>
         </div>
         <div className="card">
-          <h2 className="h3">Kemajuan di dua kurikulum</h2>
-          <p className="small muted" style={{ margin: '4px 0 12px' }}>Persentase level di aplikasi ini yang sudah dikuasai, bukan nilai rapor atau penilaian resmi. St. adalah Stage.</p>
+          <h2 className="h3">Kemajuan di dua jalur</h2>
+          <p className="small muted" style={{ margin: '4px 0 12px' }}>Persentase level di aplikasi ini yang sudah dikuasai, bukan nilai rapor atau penilaian resmi. Kl. adalah kelas.</p>
           <DuaRel S={S} />
-          <button className="btn alt" style={{ margin: '14px 0' }} onClick={() => go('kurikulum', { dari: 'ortu' })}>Buka peta dua kurikulum</button>
-          <details className="lipat"><summary>Lihat {E.ZONA.reduce((x, z) => x + z.seq.length, 0)} level beserta capaiannya</summary><div className="scroll">
+          <button className="btn alt" style={{ margin: '14px 0' }} onClick={() => go('kurikulum', { dari: 'ortu' })}>Buka peta dua jalur</button>
+          <details className="lipat"><summary>Lihat {E.ZONA.reduce((x, z) => x + z.seq.length, 0)} level dan yang dilatih di setiap level</summary><div className="scroll">
             <table className="stack">
-              <thead><tr><th>Level</th><th>Kurikulum Merdeka</th><th>Cambridge</th></tr></thead>
+              <thead><tr><th>Level</th><th>Kurikulum Merdeka</th><th>Yang dilatih</th></tr></thead>
               <tbody>{E.ZONA.map((z) => [
                 <tr key={z.id}><th colSpan={3} className="zrow">{E.PULAU_ISI[z.pulau - 1].nama} · {z.nama}</th></tr>,
-                ...z.seq.map((id) => { const n = E.NODE[id]; return <tr key={n.id}><td data-l="Level">{n.title}{n.bonus ? ' (bonus)' : ''}</td><td data-l="Kurikulum Merdeka">{n.cp}</td><td data-l="Cambridge">{n.cam}</td></tr>; }),
+                ...z.seq.map((id) => { const n = E.NODE[id]; return <tr key={n.id}><td data-l="Level">{n.title}{n.bonus ? ' (tambahan)' : ''}</td><td data-l="Kurikulum Merdeka">{n.cp}</td><td data-l="Yang dilatih">{n.bisa}</td></tr>; }),
               ])}</tbody>
             </table>
           </div></details>
-          <p className="small muted" style={{ marginTop: 8 }}>Minat anak: {labelMinat(S.profil.minat)}. Mode: {S.profil.mode}.</p>
+          <p className="small muted" style={{ marginTop: 8 }}>Minat anak: {labelMinat(S.profil.minat)}. Jalur: {namaJalur(S.profil.mode)}.</p>
         </div>
         <KartuLuring />
         <div className="card">
           <h2 className="h3">Pengaturan</h2>
-          <label htmlFor="setMode" className="switch"><span>Mode kurikulum</span>
+          <label htmlFor="setMode" className="switch"><span>Jalur belajar</span>
             <select id="setMode" className="field" style={{ width: 'auto', minHeight: 44 }} value={S.profil.mode}
               onChange={(e) => ubah((S2) => { if (S2.profil) S2.profil.mode = e.target.value as Mode; cekLencana(S2); })}>
-              <option value="nasional">Nasional</option><option value="cambridge">Cambridge</option><option value="gabungan">Gabungan</option>
+              <option value="nasional">{JALUR_MERDEKA}</option><option value="dunia">{JALUR_DUNIA}</option>
             </select>
           </label>
           <label className="switch" htmlFor="setBaca"><span>Bacakan soal otomatis</span>

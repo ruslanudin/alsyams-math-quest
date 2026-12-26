@@ -59,7 +59,7 @@ export interface Soal {
   /** Pembahasan singkat dengan jawaban, ditampilkan setelah soal selesai. */
   bahas?: string;
 }
-export interface InfoNode { id: NodeId; zona: ZonaId; title: string; short: string; ikon?: string; gen: () => Soal; bonus?: boolean; cp: string; cam: string; rumah: string }
+export interface InfoNode { id: NodeId; zona: ZonaId; title: string; short: string; ikon?: string; gen: () => Soal; bonus?: boolean; cp: string; /** Yang dilatih di level ini, dengan kalimat sendiri. */ bisa: string; rumah: string }
 export interface Tes { zona: ZonaId; L: number; perlu: number; maks: number; maxBelok: number; maxSalahDasar: number; level: number; runtun: number; arah: number; belokan: number; n: number; lulus: Record<number, boolean>; riwayat: { level: number; benar: boolean }[]; selesai?: boolean; salahDasar?: number }
 export interface HasilSoal { pertamaBenar: boolean | null; petunjuk: number; selesai: boolean; xp?: number }
 export interface Barang { id: string; nama: string; harga: number[] }
@@ -481,7 +481,7 @@ export function jendela(x: number, y: number): { lo: number; hi: number } {
   return { lo, hi: lo + 12 };
 }
 
-// Bonus Cambridge: lompat 2, 5, 10
+// Tambahan: lompat 2, 5, 10
 function genBonus(): Soal {
   const step = pick([2, 5, 10]);
   const maxK = step === 2 ? 11 : step === 5 ? 15 : 6;
@@ -518,86 +518,86 @@ function genBonus(): Soal {
 
 const NODES1: InfoNode[] = [
   { id: 'n1', zona: 'bilangan', title: 'Bilangan sampai 20', short: 'Sampai 20', gen: genN1,
-    cp: 'CP fase A Bilangan: membilang dan membaca bilangan cacah', cam: 'Cambridge Stage 1 Number: count, read and write numbers to 20',
+    cp: 'CP fase A Bilangan: membilang dan membaca bilangan cacah', bisa: 'Menghitung benda satu per satu dan tahu bilangan tetangganya sampai 20',
     rumah: 'Hitung barang di rumah bersama, misalnya sendok atau sandal, lalu kelompokkan per 10.' },
   { id: 'n2', zona: 'bilangan', title: 'Bilangan sampai 100', short: 'Sampai 100', gen: genN2,
-    cp: 'CP fase A Bilangan: bilangan cacah sampai 100', cam: 'Cambridge Stage 2 Number: numbers to 100',
+    cp: 'CP fase A Bilangan: bilangan cacah sampai 100', bisa: 'Membaca angka dari namanya, dan mencari tetangga setiap bilangan sampai 100',
     rumah: 'Sebut bilangan bergantian sampai 100 dan cari nomor rumah atau halaman buku.' },
   { id: 'n3', zona: 'bilangan', title: 'Nilai tempat', short: 'Nilai tempat', gen: genN3,
-    cp: 'CP fase A Bilangan: nilai tempat puluhan dan satuan', cam: 'Cambridge Stage 2 Number: place value (tens and ones)',
+    cp: 'CP fase A Bilangan: nilai tempat puluhan dan satuan', bisa: 'Tahu bahwa 47 berisi 4 ikat puluhan dan 7 satuan',
     rumah: 'Ikat stik es krim per 10, lalu buat bilangan dengan ikatan dan stik lepas.' },
   { id: 'n4', zona: 'bilangan', title: 'Membandingkan', short: 'Bandingkan', gen: genN4,
-    cp: 'CP fase A Bilangan: membandingkan dan mengurutkan bilangan', cam: 'Cambridge Stage 2 Number: compare and order, < > =',
+    cp: 'CP fase A Bilangan: membandingkan dan mengurutkan bilangan', bisa: 'Memilih tanda <, >, atau = untuk dua bilangan dan menjelaskan mana yang lebih banyak',
     rumah: 'Bandingkan harga dua barang di warung: mana yang lebih mahal?' },
   { id: 'n5', zona: 'bilangan', title: 'Tambah sampai 20', short: 'Tambah', gen: genN5,
-    cp: 'CP fase A Bilangan: penjumlahan sampai 20', cam: 'Cambridge Stage 1 Number: addition within 20',
+    cp: 'CP fase A Bilangan: penjumlahan sampai 20', bisa: 'Menggabungkan dua kumpulan benda dan menghitung jumlahnya sampai 20',
     rumah: 'Main dadu dua buah dan jumlahkan matanya, mulai dari angka yang lebih besar.' },
   { id: 'n6', zona: 'bilangan', title: 'Kurang sampai 20', short: 'Kurang', gen: genN6,
-    cp: 'CP fase A Bilangan: pengurangan sampai 20', cam: 'Cambridge Stage 1 Number: subtraction within 20',
+    cp: 'CP fase A Bilangan: pengurangan sampai 20', bisa: 'Mencari sisa setelah sebagian benda diambil, sampai 20',
     rumah: 'Hitung kembalian saat belanja kecil, dengan menghitung maju dari harga ke uang bayar.' },
   { id: 'bonus', zona: 'bilangan', title: 'Lompat 2, 5, 10', short: 'Lompat', gen: genBonus, bonus: true,
-    cp: 'Pola bilangan (fase A Aljabar, dikenalkan lebih awal)', cam: 'Cambridge Stage 1 to 2 Number: count on in steps of 2, 5 and 10',
+    cp: 'Pola bilangan (fase A Aljabar, dikenalkan lebih awal)', bisa: 'Melompat 2, 5, atau 10 langkah sekaligus di garis bilangan',
     rumah: 'Hitung sepasang-sepasang kaus kaki (2), jari tangan (5), dan uang Rp10.000-an (10).' },
   // ---------- Aljabar ----------
   { id: 'a1', zona: 'aljabar', title: 'Pola gambar dan warna', short: 'Pola gambar', gen: genA1,
-    cp: 'CP fase A Aljabar: mengenali, meniru, dan melanjutkan pola bukan bilangan (gambar, warna)', cam: 'Cambridge Stage 1 1Nc.06: describe sequences of objects',
+    cp: 'CP fase A Aljabar: mengenali, meniru, dan melanjutkan pola bukan bilangan (gambar, warna)', bisa: 'Menebak gambar berikutnya dengan menemukan bagian yang berulang',
     rumah: 'Susun kancing atau tutup botol berpola warna, lalu minta anak melanjutkannya.' },
   { id: 'a2', zona: 'aljabar', title: 'Pola bunyi dan gerak', short: 'Pola gerak', gen: genA2,
-    cp: 'CP fase A Aljabar: pola bukan bilangan (suara dan gerak)', cam: 'Cambridge Stage 1 1Nc.06: describe sequences; Stage 2 2Sp.01: regular pattern',
+    cp: 'CP fase A Aljabar: pola bukan bilangan (suara dan gerak)', bisa: 'Mengikuti irama tepuk dan gerak, lalu menemukan bagian yang hilang',
     rumah: 'Main tepuk-hentak: orang tua membuat pola tepuk tangan dan hentak kaki, anak menirukan dan melanjutkan.' },
   { id: 'a3', zona: 'aljabar', title: 'Makna tanda sama dengan', short: 'Tanda =', gen: genA3,
-    cp: 'CP fase A Aljabar: makna simbol = pada kalimat matematika penjumlahan dan pengurangan sampai 20 dengan gambar', cam: 'Cambridge Stage 1 to 2 Number: kalimat penjumlahan dan pengurangan sampai 20 (kode tidak dicek)',
+    cp: 'CP fase A Aljabar: makna simbol = pada kalimat matematika penjumlahan dan pengurangan sampai 20 dengan gambar', bisa: 'Tahu bahwa kedua sisi tanda sama dengan harus seimbang seperti timbangan',
     rumah: 'Pakai timbangan mainan atau gantungan baju: 5 jepit di kiri, 3 jepit di kanan. Berapa jepit lagi supaya seimbang?' },
   { id: 'ab', zona: 'aljabar', title: 'Kali 2, 5, 10', short: 'Kali', gen: genAB, bonus: true,
-    cp: 'Perkalian sebagai penjumlahan berulang (fase B Bilangan, dikenalkan lebih awal)', cam: 'Cambridge Stage 2 2Ni.05 dan 2Ni.07: multiplication as repeated addition and arrays; 1, 2, 5 and 10 times tables',
+    cp: 'Perkalian sebagai penjumlahan berulang (fase B Bilangan, dikenalkan lebih awal)', bisa: 'Mengubah penjumlahan yang berulang menjadi perkalian 2, 5, dan 10',
     rumah: 'Hitung sandal berpasangan (kali 2), jari tangan sekeluarga (kali 5), dan uang Rp10.000-an (kali 10).' },
   // ---------- Pengukuran ----------
   { id: 'u1', zona: 'ukur', title: 'Panjang dan tinggi', short: 'Panjang', gen: genU1,
-    cp: 'CP fase A Pengukuran: membandingkan panjang benda secara langsung', cam: 'Cambridge Stage 1 1Gg.02: language of length (long, short, tall)',
+    cp: 'CP fase A Pengukuran: membandingkan panjang benda secara langsung', bisa: 'Membandingkan panjang dan tinggi dengan melihat ujung-ujungnya',
     rumah: 'Jajarkan sendok, garpu, dan sedotan di meja dari satu garis, lalu bandingkan panjangnya.' },
   { id: 'u2', zona: 'ukur', title: 'Berat dan isi', short: 'Berat', gen: genU2,
-    cp: 'CP fase A Pengukuran: membandingkan berat benda secara langsung', cam: 'Cambridge Stage 1 1Gg.04 (mass) dan 1Gg.05 (capacity)',
+    cp: 'CP fase A Pengukuran: membandingkan berat benda secara langsung', bisa: 'Menebak mana yang lebih berat, dan melihat gelas mana yang airnya lebih banyak',
     rumah: 'Angkat dua benda di kedua tangan, tebak mana yang lebih berat, lalu cek dengan gantungan baju sebagai timbangan.' },
   { id: 'u3', zona: 'ukur', title: 'Mengukur dengan klip', short: 'Klip', gen: genU3,
-    cp: 'CP fase A Pengukuran: mengukur dan mengestimasi panjang dengan satuan tidak baku', cam: 'Cambridge Stage 2 2Gg.03: estimate and measure lengths using non-standard units',
+    cp: 'CP fase A Pengukuran: mengukur dan mengestimasi panjang dengan satuan tidak baku', bisa: 'Mengukur benda dengan klip atau kubus yang disusun rapat',
     rumah: 'Ukur buku dan meja dengan klip kertas atau jengkal, tebak dulu sebelum mengukur.' },
   { id: 'u4', zona: 'ukur', title: 'Lama waktu dan hari', short: 'Waktu', gen: genU4,
-    cp: 'CP fase A Pengukuran: membandingkan durasi waktu', cam: 'Cambridge Stage 1 1Gt.01, 1Gt.02 (days of the week) dan Stage 2 2Gt.01 (order units of time)',
+    cp: 'CP fase A Pengukuran: membandingkan durasi waktu', bisa: 'Mengurutkan hari dan memilih kegiatan yang lebih lama',
     rumah: 'Tanyakan setiap pagi: hari ini hari apa, besok hari apa? Bandingkan lama kegiatan sehari-hari.' },
   { id: 'uu', zona: 'ukur', title: 'Uang rupiah', short: 'Uang', gen: genUU, bonus: true,
-    cp: 'Nilai uang (fase C Bilangan, dikenalkan lebih awal)', cam: 'Cambridge Stage 1 1Nm.01 dan Stage 2 2Nm.01, 2Nm.02: value of money, compare combinations of notes and coins',
+    cp: 'Nilai uang (fase C Bilangan, dikenalkan lebih awal)', bisa: 'Menjumlahkan uang kertas dan koin rupiah',
     rumah: 'Ajak anak membayar belanja kecil dengan beberapa lembar uang dan menghitung jumlahnya dalam ribuan.' },
   { id: 'uj', zona: 'ukur', title: 'Membaca jam', short: 'Jam', gen: genUJ, bonus: true,
-    cp: 'Membaca jam (fase B Pengukuran, dikenalkan lebih awal)', cam: 'Cambridge Stage 1 1Gt.03 (hour, half hour) dan Stage 2 2Gt.02 (five minutes)',
+    cp: 'Membaca jam (fase B Pengukuran, dikenalkan lebih awal)', bisa: 'Membaca jam jarum sampai lompatan lima menit',
     rumah: 'Tunjukkan jam dinding saat waktu salat, makan, dan tidur, lalu minta anak membacanya.' },
   // ---------- Geometri ----------
   { id: 'g1', zona: 'geo', title: 'Bangun datar', short: 'Datar', gen: genG1,
-    cp: 'CP fase A Geometri: mengenal bangun datar (segitiga, segiempat, segibanyak, lingkaran)', cam: 'Cambridge Stage 1 1Gg.01 dan Stage 2 2Gg.01: identify, describe, sort and name 2D shapes',
+    cp: 'CP fase A Geometri: mengenal bangun datar (segitiga, segiempat, segibanyak, lingkaran)', bisa: 'Mengenali bangun datar dari banyak sisi dan sudutnya',
     rumah: 'Berburu bentuk di rumah: jam dinding (lingkaran), pintu (persegi panjang), ubin (persegi).' },
   { id: 'g2', zona: 'geo', title: 'Bangun ruang', short: 'Ruang', gen: genG2,
-    cp: 'CP fase A Geometri: mengenal bangun ruang (balok, kubus, kerucut, bola)', cam: 'Cambridge Stage 1 1Gg.03, 1Gg.06 dan Stage 2 2Gg.05, 2Gg.08: 3D shapes in familiar objects',
+    cp: 'CP fase A Geometri: mengenal bangun ruang (balok, kubus, kerucut, bola)', bisa: 'Menemukan kubus, balok, bola, tabung, dan kerucut pada benda sehari-hari',
     rumah: 'Kumpulkan kardus, kaleng, bola, dan dadu, lalu kelompokkan menurut bentuknya.' },
   { id: 'g3', zona: 'geo', title: 'Menyusun dan mengurai bangun', short: 'Susun', gen: genG3,
-    cp: 'CP fase A Geometri: menyusun dan mengurai bangun datar', cam: 'Cambridge Stage 1 to 2: 2D shapes (menyusun bangun tidak disebut sebagai tujuan tersendiri)',
+    cp: 'CP fase A Geometri: menyusun dan mengurai bangun datar', bisa: 'Menyusun beberapa potongan menjadi bangun baru, dan sebaliknya',
     rumah: 'Lipat dan gunting kertas persegi menjadi segitiga, lalu susun kembali menjadi bentuk lain.' },
   { id: 'g4', zona: 'geo', title: 'Posisi benda', short: 'Posisi', gen: genG4,
-    cp: 'CP fase A Geometri: menentukan posisi benda terhadap benda lain (kanan, kiri, atas, bawah)', cam: 'Cambridge Stage 1 1Gp.01 dan Stage 2 2Gp.01: position and direction',
+    cp: 'CP fase A Geometri: menentukan posisi benda terhadap benda lain (kanan, kiri, atas, bawah)', bisa: 'Menyebutkan letak benda: di atas, di bawah, di kiri, atau di kanan',
     rumah: 'Main petunjuk harta karun: "ambil benda di sebelah kanan vas" atau "di bawah meja".' },
   { id: 'gs', zona: 'geo', title: 'Simetri cermin', short: 'Simetri', gen: genGS, bonus: true,
-    cp: 'Simetri (fase D Geometri, dikenalkan lebih awal)', cam: 'Cambridge Stage 2 2Gg.09: horizontal or vertical line of symmetry',
+    cp: 'Simetri (fase D Geometri, dikenalkan lebih awal)', bisa: 'Menemukan garis lipat yang membuat dua sisi gambar saling menutup',
     rumah: 'Lipat kertas, gunting setengah bentuk di lipatannya, lalu buka untuk melihat bentuk simetris.' },
   // ---------- Analisis Data dan Peluang ----------
   { id: 'd1', zona: 'data', title: 'Menyortir benda', short: 'Sortir', gen: genD1,
-    cp: 'CP fase A Data: mengurutkan, menyortir, mengelompokkan, dan membandingkan data', cam: 'Cambridge Stage 1 1Ss.02, 1Ss.03: sort and describe data (more, less, most)',
+    cp: 'CP fase A Data: mengurutkan, menyortir, mengelompokkan, dan membandingkan data', bisa: 'Mengelompokkan benda menurut warna atau bentuk, lalu membandingkan banyaknya',
     rumah: 'Sortir cucian bersih atau mainan menurut warna atau jenis, lalu hitung setiap kelompok.' },
   { id: 'd2', zona: 'data', title: 'Turus', short: 'Turus', gen: genD2,
-    cp: 'CP fase A Data: menyajikan data dengan turus (paling banyak 4 kategori)', cam: 'Cambridge Stage 2 2Ss.02: tally charts',
+    cp: 'CP fase A Data: menyajikan data dengan turus (paling banyak 4 kategori)', bisa: 'Mencatat hitungan dengan turus dan membacanya kembali',
     rumah: 'Catat dengan turus mobil merah, putih, dan hitam yang lewat depan rumah selama 5 menit.' },
   { id: 'd3', zona: 'data', title: 'Piktogram', short: 'Piktogram', gen: genD3,
-    cp: 'CP fase A Data: menyajikan dan membaca data dengan piktogram (paling banyak 4 kategori)', cam: 'Cambridge Stage 1 1Ss.02, 1Ss.03: pictograms; more, less, most, least',
+    cp: 'CP fase A Data: menyajikan dan membaca data dengan piktogram (paling banyak 4 kategori)', bisa: 'Membaca diagram gambar, termasuk selisih dua pilihan',
     rumah: 'Gambar piktogram buah kesukaan anggota keluarga, satu gambar untuk satu orang.' },
   { id: 'dp', zona: 'data', title: 'Lempar koin', short: 'Peluang', gen: genDP, bonus: true,
-    cp: 'Peluang (fase C, dikenalkan lebih awal)', cam: 'Cambridge Stage 2 2Sp.01, 2Sp.02: regular and random patterns; chance experiments with two outcomes',
+    cp: 'Peluang (fase C, dikenalkan lebih awal)', bisa: 'Membedakan hal yang teratur dari hal yang kebetulan, dengan koin dan roda putar',
     rumah: 'Lempar koin 10 kali bersama, catat dengan turus, lalu bandingkan gambar dan angka.' },
 ];
 export const NODES: InfoNode[] = [...NODES1, ...NODES2, ...NODES3, ...NODES4, ...NODES5, ...NODES6];
@@ -643,12 +643,12 @@ export const ZONA: InfoZona[] = [
 ];
 /** Pulau yang sudah dibangun. */
 export const PULAU_ISI = [
-  { no: 1, nama: 'Pulau Hitung', kelas: 'Kelas 1–2', fase: 'Fase A', cam: 'Cambridge Stage 1–2', misi: 'Misi Warung Mini' },
-  { no: 2, nama: 'Kepulauan Kali-Bagi', kelas: 'Kelas 3–4', fase: 'Fase B', cam: 'Cambridge Stage 3–4', misi: 'Misi Pesta Kelas' },
-  { no: 3, nama: 'Benteng Pecahan', kelas: 'Kelas 5–6', fase: 'Fase C', cam: 'Cambridge Stage 5–6', misi: 'Misi Taman Sekolah' },
-  { no: 4, nama: 'Lembah Bilangan Bulat', kelas: 'Kelas 7', fase: 'Fase D awal', cam: 'Cambridge Lower Secondary Stage 7', misi: 'Misi Peta Harta Karun' },
-  { no: 5, nama: 'Gunung Fungsi', kelas: 'Kelas 8', fase: 'Fase D tengah', cam: 'Cambridge Lower Secondary Stage 8', misi: 'Misi Paket Data Termurah' },
-  { no: 6, nama: 'Kota Pythagoras', kelas: 'Kelas 9', fase: 'Fase D akhir', cam: 'Cambridge Lower Secondary Stage 9', misi: 'Misi Tangga Pemadam' },
+  { no: 1, nama: 'Pulau Hitung', kelas: 'Kelas 1–2', fase: 'Fase A', misi: 'Misi Warung Mini' },
+  { no: 2, nama: 'Kepulauan Kali-Bagi', kelas: 'Kelas 3–4', fase: 'Fase B', misi: 'Misi Pesta Kelas' },
+  { no: 3, nama: 'Benteng Pecahan', kelas: 'Kelas 5–6', fase: 'Fase C', misi: 'Misi Taman Sekolah' },
+  { no: 4, nama: 'Lembah Bilangan Bulat', kelas: 'Kelas 7', fase: 'Fase D awal', misi: 'Misi Peta Harta Karun' },
+  { no: 5, nama: 'Gunung Fungsi', kelas: 'Kelas 8', fase: 'Fase D tengah', misi: 'Misi Paket Data Termurah' },
+  { no: 6, nama: 'Kota Pythagoras', kelas: 'Kelas 9', fase: 'Fase D akhir', misi: 'Misi Tangga Pemadam' },
 ];
 /** Pulau yang cocok untuk satu kelas: SD dua kelas per pulau, SMP satu kelas per pulau (kelas 7 Pulau 4, kelas 8 Pulau 5, kelas 9 Pulau 6). */
 export const pulauKelas = (kelas: number) => (kelas <= 6 ? Math.max(1, Math.ceil(kelas / 2)) : kelas - 3);
@@ -1037,7 +1037,7 @@ function genA3(): Soal {
   };
 }
 
-// Bonus Cambridge: kelompok sama banyak, kali 2, 5, 10
+// Tambahan: kelompok sama banyak, kali 2, 5, 10
 function genAB(): Soal {
   const g = pick([2, 5, 10]);
   const n = g === 2 ? ri(2, 10) : g === 5 ? ri(2, 6) : ri(2, 5);
@@ -1188,7 +1188,7 @@ function genU2(): Soal {
       hintVisual: { type: 'timbangan', t, panah: true },
     };
   }
-  // Isi gelas (Cambridge: capacity)
+  // Isi gelas
   let isi: number[];
   do { isi = [ri(1, 9), ri(1, 9), ri(1, 9)]; } while (new Set(isi).size < 3 || Math.max(...isi) - Math.min(...isi) < 3);
   const banyak = Math.random() < 0.6;
@@ -1360,7 +1360,7 @@ function genU4(): Soal {
   };
 }
 
-// Bonus Cambridge: membaca jam
+// Tambahan: membaca jam
 const fmtJam = (h: number, m: number) => h + '.' + String(m).padStart(2, '0');
 function genUJ(): Soal {
   const h = ri(1, 12);
@@ -1390,7 +1390,7 @@ function genUJ(): Soal {
   };
 }
 
-// Bonus Cambridge: uang rupiah
+// Tambahan: uang rupiah
 export const UANG = [1000, 2000, 5000, 10000];
 export const rupiah = (n: number) => 'Rp' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 function genUU(): Soal {
@@ -1708,7 +1708,7 @@ function genG4(): Soal {
   };
 }
 
-// Bonus Cambridge: simetri cermin. Titik sudut pada petak 0..4 (x ke kanan, y ke bawah).
+// Tambahan: simetri cermin. Titik sudut pada petak 0..4 (x ke kanan, y ke bawah).
 export const SIMETRI: Record<string, { nama: string; titik: number[][]; v: boolean; h: boolean }> = {
   rumah: { nama: 'rumah', titik: [[0, 2], [2, 0], [4, 2], [4, 5], [0, 5]], v: true, h: false },
   persegiPanjang: { nama: 'persegi panjang', titik: [[0, 1], [4, 1], [4, 4], [0, 4]], v: true, h: true },
@@ -1958,7 +1958,7 @@ function genD3(): Soal {
   };
 }
 
-// Bonus Cambridge: percobaan dengan dua kemungkinan
+// Tambahan: percobaan dengan dua kemungkinan
 function genDP(): Soal {
   const r = Math.random();
   if (r < 0.3) {
@@ -2016,7 +2016,7 @@ function genDP(): Soal {
       hintVisual: { type: 'koin', hasil, bantu: true },
     };
   }
-  // Pola teratur atau acak (Cambridge 2Sp.01)
+  // Pola teratur atau acak
   const [w1, w2] = shuffle(WARNA).slice(0, 2);
   const teratur = Math.random() < 0.5;
   let seq: Tok[];

@@ -3,6 +3,7 @@ import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { LENCANA, SYARAT_MISI, TARGET_DETIK, bonusWajib, gerbangLulus, kuasai, misiSelesai, misiTerbuka, pelindungAda, persenZona, posisi, pulauAwal, posisiZona, pulauSelesai, pulauTerbuka, terbuka, today, zonaSelesai, zonaTerbuka } from '@/lib/store.ts';
+import { JALUR_DUNIA, namaJalur } from '@/lib/jalur.ts';
 import { daftarKasus } from '@/lib/pola.ts';
 import { flushSync } from 'react-dom';
 import { Kaki, Svg, TopBar, useGame } from '../ui.tsx';
@@ -39,7 +40,7 @@ export function Dunia() {
             <img className="tokoh" src={KAPTEN} alt="" width={96} height={96} />
             <div className="kt">
               <h1>Halo, {S.profil?.nama || 'Petualang'}!</h1>
-              {S.profil ? <p className="kelasku"><span>Kelas {S.profil.kelas}</span><span>{E.faseKelas(S.profil.kelas)}</span><span>Kurikulum {S.profil.mode}</span></p> : null}
+              {S.profil ? <p className="kelasku"><span>Kelas {S.profil.kelas}</span><span>{E.faseKelas(S.profil.kelas)}</span><span>{namaJalur(S.profil.mode)}</span></p> : null}
               <p>{level ? <>Berikutnya: <b>{level.title}</b> di {E.PULAU_ISI[kini - 1].nama}.</> : <>Berikutnya: <b>{pos.nama}</b>.</>}</p>
               <div className="goal"><span className="small">Hari ini {Math.floor(det / 60)} dari {TARGET_DETIK / 60} menit</span><div className="bar"><i style={{ width: Math.min(100, Math.round((det / TARGET_DETIK) * 100)) + '%' }} /></div></div>
             </div>
@@ -47,7 +48,7 @@ export function Dunia() {
             <div className="pintas">
               {S.hasilUji || S.tes?.zona ? <button className="link" onClick={() => go('tesHasil')}>Hasil uji awal</button>
                 : <button className="link" onClick={() => go('tesIntro')}>{S.ujiJalan?.catatan.length ? 'Lanjutkan uji awal' : 'Ikuti uji awal'}</button>}
-              <button className="link" onClick={() => go('kurikulum')}>Dua kurikulum</button>
+              <button className="link" onClick={() => go('kurikulum')}>Dua jalur</button>
               <button className="link" onClick={() => go('detektif')}>Kantor Detektif</button>
               {(S.profil?.kelas ?? 1) >= 5 || S.tka ? <button className="link" onClick={() => go('tka')}>Simulasi TKA</button> : null}
               <button className="link" onClick={() => go('pemain')}>Ganti pemain</button>
@@ -117,7 +118,7 @@ export function Pulau() {
   };
   for (const id of zona.seq) {
     const N = E.NODE[id], n = S.nodes[id], open = terbuka(S, id), ok = kuasai(S, id), b = n?.bintang ?? 0;
-    const tag = N.bonus ? 'Bonus Cambridge' + (bonusWajib(S) && no >= awal ? ', wajib' : ', pilihan') : n?.tes && !n.bintang ? 'Lulus tes' : '';
+    const tag = N.bonus ? JALUR_DUNIA + (bonusWajib(S) && no >= awal ? ', wajib' : ', pilihan') : n?.tes && !n.bintang ? 'Lulus tes' : '';
     taruh({ tutup: !open, jadi: ok, kini: pos === id && buka },
       !open ? <Svg html={G.icon('lock', 28)} /> : N.bonus ? <span style={{ fontSize: id === 'bonus' ? 19 : N.short.length > 8 ? 13 : 17 }}>{id === 'bonus' ? '2·5·10' : N.short}</span> : zona.main.indexOf(id) + 1,
       <>
@@ -145,7 +146,7 @@ export function Pulau() {
         <div className={s3.kepalaIsi}>
           <div className={s3.kt}>
             <h1>{P.nama}</h1>
-            <p className="chips"><span className="chip">{P.kelas}</span><span className="chip">{P.fase}</span><span className="chip">{P.cam}</span><button className="chip tekan" onClick={() => go('kurikulum', { pulau: no, elemen: zona.elemen, dari: 'pulau' })}>Lihat dua kurikulum</button></p>
+            <p className="chips"><span className="chip">{P.kelas}</span><span className="chip">{P.fase}</span><button className="chip tekan" onClick={() => go('kurikulum', { pulau: no, elemen: zona.elemen, dari: 'pulau' })}>Lihat dua jalur</button></p>
           </div>
           <img className={s3.foto} src={PULAU3D[no - 1]} alt="" width={476} height={482} style={{ viewTransitionName: 'pulau' }} />
         </div>

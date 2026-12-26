@@ -18,7 +18,7 @@ test('setiap bagian punya 7 tahap dan 7 cerita, dan levelnya cukup untuk tahap a
 });
 test('kampung mulai kosong, juga untuk anak yang langsung mulai di kelas 9', () => {
   const S = baru();
-  S.profil = { nama: 'A', kelas: 9, mode: 'gabungan', minat: 'game' };
+  S.profil = { nama: 'A', kelas: 9, mode: 'dunia', minat: 'game' };
   S.tes = { mulai: 1, zona: mulaiDiPulau(6), tanggal: '2026-12-25' };
   for (const n of NODES) if (ZONA_BY[n.zona].pulau < 6) S.nodes[n.id] = { bintang: 0, tes: true, main: 0 };
   assert.deepEqual(Object.values(tahapKampung(S)), [0, 0, 0, 0, 0]);

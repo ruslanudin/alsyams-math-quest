@@ -4,7 +4,7 @@ import * as E from '../src/lib/engine.ts';
 import * as U from '../src/lib/ujiawal.ts';
 import { baru, bonusWajib, lewatiUji, perbaikiLama, posisi, posisiZona, pulauAwal, terbuka, zonaTerbuka, type State } from '../src/lib/store.ts';
 
-const pemain = (kelas: number): State => ({ ...baru(), id: 'x', profil: { nama: 'Dina', kelas, mode: 'gabungan', minat: 'game' } });
+const pemain = (kelas: number): State => ({ ...baru(), id: 'x', profil: { nama: 'Dina', kelas, mode: 'dunia', minat: 'game' } });
 type Pola = (n: number, q: E.Soal) => boolean;
 const kerjakan = (kelas: number, pola: Pola, tiap?: (u: U.UjiAwal, sebelum: U.UjiAwal) => void) => {
   let u = U.mulaiUji(kelas), n = 0;
@@ -77,12 +77,12 @@ test('perkiraan tingkat: semua salah tidak dinamai kelas tertentu, semua benar t
   }
 });
 
-const MODE = ['nasional', 'cambridge', 'gabungan'] as const;
+const MODE = ['nasional', 'dunia'] as const;
 const campur = (benarPeluang: number): Pola => () => Math.random() < benarPeluang;
 /** Lemah di dua bidang, kuat di tiga bidang lain. */
 const timpang: Pola = (_, q) => !['bilangan', 'geo'].includes(E.ZONA_BY[E.NODE[q.node].zona].elemen);
 
-test('kelas 1 sampai 9 di ketiga kurikulum: anak dibawa ke pulau yang sesuai, tidak ditahan bonus atau misi pulau sebelumnya', () => {
+test('kelas 1 sampai 9 di kedua jalur: anak dibawa ke pulau yang sesuai, tidak ditahan bonus atau misi pulau sebelumnya', () => {
   for (let kelas = 1; kelas <= 9; kelas++) for (const mode of MODE) for (const [nama, pola] of Object.entries({ ...POLA, lemah: campur(0.25), kuat: campur(0.9), timpang })) for (let ulang = 0; ulang < 2; ulang++) {
     const S = pemain(kelas); S.profil!.mode = mode;
     U.terapkanUji(S, kerjakan(kelas, pola));
@@ -104,7 +104,7 @@ test('kelas 1 sampai 9 di ketiga kurikulum: anak dibawa ke pulau yang sesuai, ti
   }
 });
 
-test('hasil sempurna kelas 9 gabungan langsung ke Kota Pythagoras, dan pulau sebelumnya tetap bisa dimainkan', () => {
+test('hasil sempurna kelas 9 Jalur Dunia langsung ke Kota Pythagoras, dan pulau sebelumnya tetap bisa dimainkan', () => {
   const S = pemain(9); U.terapkanUji(S, kerjakan(9, POLA.benar));
   assert.ok(bonusWajib(S)); assert.equal(posisi(S).pulau, 6); assert.equal(E.faseKelas(9), 'Fase D');
   // Kelas 8: melewati uji mulai di Gunung Fungsi, dan hasil sempurna boleh melaju satu pulau.
