@@ -1515,7 +1515,7 @@ function genD3M(): Soal {
     do { data = shuffle([m, m, m, ...Array.from({ length: n - 3 }, () => ri(1, 10))]); } while (data.filter((x) => x === m).length <= Math.max(...[...new Set(data)].filter((x) => x !== m).map((x) => data.filter((y) => y === x).length), 0));
     const lain = [...new Set(data)].filter((x) => x !== m);
     return {
-      node: 'd3m', kind: 'modus', prompt: 'Ukuran sepatu ' + n + ' anak: ' + data.join(', ') + '. Berapa modusnya?', visual: { type: 'dataMentah', judul: 'Ukuran sepatu', nilai: data.map((x) => x + 30) }, answer: m + 30,
+      node: 'd3m', kind: 'modus', prompt: 'Ukuran sepatu ' + n + ' anak: ' + data.map((x) => x + 30).join(', ') + '. Berapa modusnya?', visual: { type: 'dataMentah', judul: 'Ukuran sepatu', nilai: data.map((x) => x + 30) }, answer: m + 30,
       choices: susun(m + 30, [{ v: 3, why: 'Itu berapa kali modus muncul. Modus adalah nilainya.' }, ...lain.map((x) => ({ v: x + 30, why: 'Ukuran ' + (x + 30) + ' tidak paling sering muncul.' }))], 4),
       hints: ['Modus adalah nilai yang paling sering muncul.', 'Hitung berapa kali setiap ukuran muncul.', 'Lihat data yang sudah diurutkan: ukuran yang sama berkumpul.', 'Cari kelompok angka yang sama yang paling panjang.', contohLain('Contoh: 34, 35, 35, 36, 35. Ukuran 35 muncul 3 kali, jadi modusnya 35.')],
       hintVisual: { type: 'dataMentah', judul: 'Ukuran sepatu (urut)', nilai: data.map((x) => x + 30).sort((a, b) => a - b), urut: true },

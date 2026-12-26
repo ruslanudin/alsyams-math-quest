@@ -55,7 +55,7 @@ export type Visual =
   | VisualP6;
 export interface Soal {
   node: NodeId; kind: string; prompt: string; say?: string; visual: Visual | null;
-  answer: Nilai; choices: Pilihan[]; hints: string[]; hintVisual: Visual;
+  answer: Nilai; choices: Pilihan[]; hints: string[]; hintVisual: Visual | null;
   /** Pembahasan singkat dengan jawaban, ditampilkan setelah soal selesai. */
   bahas?: string;
 }

@@ -2,81 +2,102 @@
 import { useEffect, useRef, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
-import type { HasilSoal, NodeId, Soal } from '@/lib/engine.ts';
+import type { HasilSoal, NodeId } from '@/lib/engine.ts';
 import { LENCANA, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib/store.ts';
 import { infoPola, kasusAktif } from '@/lib/pola.ts';
 import { BEKAL } from '@/lib/bekal.ts';
-import { catatJawaban, catatKuasai } from '@/lib/rapor.ts';
+import { catatHasil, catatJawaban, catatKuasai } from '@/lib/rapor.ts';
+import { NAMA_CARA, kartu, periksaIsi, type Kartu } from '@/lib/ragam.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { bagian, tahapKampung, warnaLayar, type Elemen } from '@/lib/kampung.ts';
 import { gambarBagian } from '@/lib/seniKampung.ts';
 import { Bintang, KartuSoal, Kaki, Mentor, Svg, useGame } from '../ui.tsx';
+import { KartuIsi, KartuTahap, Teman } from '../Ragam.tsx';
 
 const PUJI = ['Hebat!', 'Tepat sekali!', 'Keren!', 'Mantap!', 'Pintar!', 'Betul!'];
-const AWAL = 'Coba dulu dengan caramu. Kalau buntu, ada lima petunjuk untukmu.';
+const AWAL = 'Coba dulu dengan caramu. Kalau buntu, ada petunjuk untukmu.';
 export const TINGKAT = ['Baca ulang', 'Pertanyaan pancingan', 'Ganti cara melihat', 'Langkah pertama bersama', 'Contoh kembar'];
 
 export function Level() {
   const { S, ubah, go, data, bacakan } = useGame();
   const node = data.node as NodeId;
   const N = E.NODE[node];
-  const prompts = useRef(new Set<string>());
+  const ada = useRef(new Set<string>());
   const kasus = useRef<string | null>(null);
-  const buat = (): Soal => {
-    let q: Soal, coba = 0;
-    const kunciSoal = (x: Soal) => x.prompt + JSON.stringify(x.visual);
-    do { q = E.soal(node); coba++; } while (prompts.current.has(kunciSoal(q)) && coba < 15);
-    prompts.current.add(kunciSoal(q));
-    return q;
-  };
-  const [q, setQ] = useState<Soal>(buat);
   const [i, setI] = useState(0);
+  const [k, setK] = useState<Kartu>(() => kartu(node, 0, ada.current));
   const [hasil, setHasil] = useState<HasilSoal[]>([]);
   const [cur, setCur] = useState<HasilSoal>({ pertamaBenar: null, petunjuk: 0, selesai: false });
   const [salah, setSalah] = useState<number[]>([]);
+  const [meleset, setMeleset] = useState(0);
   const [benar, setBenar] = useState<number | null>(null);
   const [tier, setTier] = useState(0);
+  const [langkah, setLangkah] = useState(0);
   const [pesan, setPesan] = useState(AWAL);
+  const petunjukSoal = k.cara === 'tahap' ? [k.t.langkah[langkah].bantu] : k.q.hints;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { bacakan(q.say || q.prompt); }, [q]);
+  useEffect(() => { bacakan(k.cara === 'tahap' ? E.lisan(k.t.cerita + ' ' + k.t.langkah[0].tanya) : k.q.say || k.q.prompt); }, [k]);
 
-  const jawab = (idx: number, el: Element) => {
-    if (cur.selesai || salah.includes(idx)) return;
-    const c = q.choices[idx];
-    if (cur.pertamaBenar === null) ubah((S2) => { kasus.current = catatJawaban(S2, q, idx) ?? kasus.current; });
-    if (c.v === q.answer) {
-      const h: HasilSoal = { ...cur, pertamaBenar: cur.pertamaBenar ?? true, selesai: true };
-      h.xp = E.xpSoal(h);
-      setCur(h); setBenar(idx);
-      let runtun = 0;
-      if (h.pertamaBenar) for (const x of [...hasil, h].reverse()) { if (!x.pertamaBenar) break; runtun++; }
-      rayakanBenar(runtun, el);
-      const beruntun = runtun >= 3 ? ' ' + runtun + ' benar beruntun!' : '';
-      const p = PUJI[Math.floor(Math.random() * PUJI.length)] + beruntun + ' +' + h.xp + ' XP' + (salah.length ? '. Kamu tidak menyerah, itu penting.' : '');
-      setPesan(p);
-      bacakan(p.replace(/\+\d+ XP/, ''));
-      ubah((S2) => {
-        const st = S2.stat[node] ?? { soal: 0, pertama: 0, bantu: 0 };
-        st.soal++; if (h.pertamaBenar) st.pertama++; if (h.petunjuk >= 4) st.bantu++;
-        S2.stat[node] = st;
-      });
-    } else {
-      setCur({ ...cur, pertamaBenar: false });
-      setSalah([...salah, idx]);
-      setPesan((c.why ?? 'Belum tepat.') + (tier < 5 ? ' Mau petunjuk?' : ''));
-    }
+  const tepat = (el: Element, tambahan = '', dibuka = false) => {
+    const h: HasilSoal = { ...cur, petunjuk: dibuka ? 5 : cur.petunjuk, pertamaBenar: cur.pertamaBenar ?? true, selesai: true };
+    h.xp = E.xpSoal(h);
+    setCur(h);
+    let runtun = 0;
+    if (h.pertamaBenar) for (const x of [...hasil, h].reverse()) { if (!x.pertamaBenar) break; runtun++; }
+    rayakanBenar(runtun, el);
+    const beruntun = runtun >= 3 ? ' ' + runtun + ' benar beruntun!' : '';
+    const p = PUJI[Math.floor(Math.random() * PUJI.length)] + beruntun + ' +' + h.xp + ' XP' + (meleset ? '. Kamu tidak menyerah, itu penting.' : '') + (tambahan ? (meleset ? ' ' : '. ') + tambahan : '');
+    setPesan(p);
+    bacakan(p.replace(/\+\d+ XP/, ''));
+    ubah((S2) => {
+      const st = S2.stat[node] ?? { soal: 0, pertama: 0, bantu: 0 };
+      st.soal++; if (h.pertamaBenar) st.pertama++; if (h.petunjuk >= 4) st.bantu++;
+      S2.stat[node] = st;
+    });
   };
+  const keliru = (kata: string) => {
+    setCur({ ...cur, pertamaBenar: false });
+    setMeleset(meleset + 1);
+    setPesan(kata + (tier < petunjukSoal.length ? ' Mau petunjuk?' : ''));
+  };
+  /** Dicatat sekali per soal, dari jawaban pertama. `idx` menunjuk pilihan mesin soal, jadi jebakannya bisa dikenali. */
+  const catat = (ok: boolean, idx = -1) => {
+    if (cur.pertamaBenar !== null) return;
+    ubah((S2) => {
+      if (k.cara !== 'tahap' && idx >= 0 && (k.cara === 'pilih' || k.cara === 'isi')) kasus.current = catatJawaban(S2, k.q, idx) ?? kasus.current;
+      else catatHasil(S2, node, ok);
+    });
+  };
+  const jawab = (idx: number, el: Element) => {
+    if (k.cara === 'tahap' || cur.selesai || salah.includes(idx)) return;
+    const c = k.q.choices[idx], ok = c.v === k.q.answer;
+    catat(ok, idx);
+    if (ok) { setBenar(idx); tepat(el, k.cara === 'periksa' ? k.q.bahas : ''); }
+    else { setSalah([...salah, idx]); keliru(c.why ?? 'Belum tepat.'); }
+  };
+  const kirim = (teks: string, el: Element): boolean => {
+    if (k.cara !== 'isi' || cur.selesai) return false;
+    const h = periksaIsi(k.q, teks);
+    if (!h) { setPesan('Tulisannya belum lengkap. Periksa lagi angkanya.'); return false; }
+    if (h.lunak) { setPesan(h.pesan); return false; }
+    catat(h.benar, h.idx);
+    if (h.benar) { setBenar(h.idx); tepat(el); return true; }
+    if (h.idx >= 0 && !salah.includes(h.idx)) setSalah([...salah, h.idx]);
+    keliru(h.pesan);
+    return false;
+  };
+  const lihatPilihan = () => { if (k.cara === 'isi') { setK({ cara: 'pilih', q: k.q }); setPesan('Ini pilihannya. Coret yang tidak mungkin dulu.'); } };
   const petunjuk = () => {
-    if (tier >= 5 || cur.selesai) return;
-    const t = tier + 1;
-    setTier(t); setCur({ ...cur, petunjuk: Math.max(cur.petunjuk, t) });
-    setPesan(q.hints[t - 1]); bacakan(q.hints[t - 1]);
+    if (tier >= petunjukSoal.length || cur.selesai) return;
+    const t = tier + 1, h = petunjukSoal[t - 1];
+    setTier(t); setCur({ ...cur, petunjuk: Math.max(cur.petunjuk, k.cara === 'tahap' || k.cara === 'alasan' ? Math.min(t, 2) : t) });
+    setPesan(h); bacakan(E.lisan(h));
   };
   const lanjut = () => {
     const semua = [...hasil, cur];
     if (i + 1 < SOAL_PER_LEVEL) {
-      setHasil(semua); setI(i + 1); setQ(buat());
-      setCur({ pertamaBenar: null, petunjuk: 0, selesai: false }); setSalah([]); setBenar(null); setTier(0);
+      setHasil(semua); setI(i + 1); setK(kartu(node, i + 1, ada.current));
+      setCur({ pertamaBenar: null, petunjuk: 0, selesai: false }); setSalah([]); setMeleset(0); setBenar(null); setTier(0); setLangkah(0);
       setPesan(AWAL);
       return;
     }
@@ -111,12 +132,27 @@ export function Level() {
             })}
           </div>
         </div>
-        <KartuSoal key={i} q={q} salah={salah} benar={benar} kunci={cur.selesai} hintVis={tier >= 3} onJawab={jawab} />
+        {k.cara === 'tahap' ? (
+          <KartuTahap key={i} t={k.t} ke={langkah} selesai={cur.selesai} jenis={NAMA_CARA.tahap}
+            onSalah={(p) => { catat(false); keliru(p); }}
+            onLangkah={(p) => { setLangkah(langkah + 1); setTier(0); setPesan(p); bacakan(E.lisan(k.t.langkah[langkah + 1].tanya)); }}
+            onBuka={() => { catat(false); setCur({ ...cur, pertamaBenar: false, petunjuk: 5 }); }}
+            onSelesai={(el, dibuka) => { catat(true); tepat(el, k.t.akhir, dibuka); }} />
+        ) : k.cara === 'isi' ? (
+          <KartuIsi key={i} q={k.q} selesai={cur.selesai} hintVis={tier >= 3} jenis={NAMA_CARA.isi} onKirim={kirim} />
+        ) : (
+          <KartuSoal key={i} q={k.q} salah={salah} benar={benar} kunci={cur.selesai} hintVis={tier >= 3} jenis={k.cara === 'pilih' ? undefined : NAMA_CARA[k.cara]} sisipan={k.teman ? <Teman {...k.teman} singkat={k.q.choices.length === 2} /> : undefined} onJawab={jawab} />
+        )}
       </div>
-      <Mentor pesan={pesan} mood={cur.selesai ? 'riang' : undefined} label={tier && !cur.selesai ? TINGKAT[tier - 1] : undefined}>
+      <Mentor pesan={pesan} mood={cur.selesai ? 'riang' : undefined} label={tier && !cur.selesai ? (petunjukSoal.length === 5 ? TINGKAT[tier - 1] : 'Petunjuk') : undefined}>
         {cur.selesai
           ? <button className="btn" onClick={lanjut} autoFocus>{i + 1 >= SOAL_PER_LEVEL ? 'Lihat hasil' : 'Soal berikutnya'}</button>
-          : tier < 5 ? <button className="btn alt" onClick={petunjuk}>Petunjuk {tier + 1} dari 5</button> : <button className="btn alt" disabled>Petunjuk habis</button>}
+          : (
+            <>
+              {tier < petunjukSoal.length ? <button className="btn alt" onClick={petunjuk}>{petunjukSoal.length > 1 ? <>Petunjuk {tier + 1} dari {petunjukSoal.length}</> : 'Petunjuk'}</button> : k.cara === 'tahap' ? null : <button className="btn alt" disabled>Petunjuk habis</button>}
+              {k.cara === 'isi' && meleset >= 2 ? <button className="btn alt" onClick={lihatPilihan}>Lihat pilihan</button> : null}
+            </>
+          )}
       </Mentor>
     </>
   );

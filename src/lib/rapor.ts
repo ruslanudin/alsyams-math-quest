@@ -23,6 +23,11 @@ export function catatJawaban(S: State, q: Soal, i: number, tanggal = today()): s
   if (id) { const P = (H.p ??= {}); P[id] = (P[id] ?? 0) + 1; }
   return catatPola(S, q, i, tanggal);
 }
+/** Jawaban pertama yang tidak menunjuk jebakan tertentu: soal alasan, soal bertahap, memeriksa jawaban teman, atau isian yang tidak dikenal. */
+export function catatHasil(S: State, id: NodeId, benar: boolean, tanggal = today()) {
+  const H = hari(S, tanggal), [a, b] = H.n[id] ?? [0, 0];
+  H.n[id] = [a + 1, b + (benar ? 1 : 0)];
+}
 /** Level yang baru pertama kali mencapai 2 bintang. */
 export function catatKuasai(S: State, id: NodeId, tanggal = today()) {
   const H = hari(S, tanggal);

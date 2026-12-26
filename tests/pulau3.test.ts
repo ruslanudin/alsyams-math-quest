@@ -220,7 +220,7 @@ function hitungUlang(q: Soal): number | string {
       ns.forEach((x) => c.set(x, (c.get(x) || 0) + 1));
       const mx = Math.max(...c.values());
       assert.equal([...c.values()].filter((x) => x === mx).length, 1, 'modus harus tunggal');
-      assert.deepEqual(ns.map((x) => x - 30), angka(p.split(': ')[1]), 'data di soal sama dengan gambar');
+      assert.deepEqual(ns, angka(p.split(': ')[1]), 'data di soal sama dengan gambar');
       return [...c.entries()].find(([, n]) => n === mx)![0];
     }
     case 'jangkauan': { const ns = angka(p.split('(°C): ')[1]); return Math.max(...ns) - Math.min(...ns); }

@@ -67,6 +67,7 @@ Setiap zona terbuka sendiri-sendiri, jadi anak bisa lebih maju di satu bidang. F
 - **Perayaan:** percikan untuk setiap jawaban benar, kembang api untuk tiga benar beruntun, level, gerbang, misi, dan uji awal yang selesai. Tanpa suara, tidak menahan soal berikutnya, dan mati bila perangkat meminta gerak dikurangi.
 - **Peta dunia 9 pulau** (Pulau 1 terbuka, Pulau 2 sampai 6 terbuka lewat gerbang atau tes penempatan) dan peta pulau dengan tab pulau, dengan tab lima zona, persentase penguasaan, dan jalur level per zona.
 - **Level:** 5 soal acak per level, pengecoh dari kesalahan umum, maskot Kapten Syams dengan tangga petunjuk 5 tingkat (baca ulang, pancingan, ganti cara melihat, langkah pertama, contoh kembar) yang tidak memberikan jawaban.
+- **Ragam soal di setiap level:** soal 1 memilih jawaban, soal 2 dan 4 diisi sendiri dengan papan angka, soal 3 memeriksa jawaban teman, dan soal 5 memberi alasan (122 soal) atau soal bertahap (30 cerita, satu per zona, 2 sampai 4 langkah). Kunci soal isian dan soal memeriksa tetap dari mesin soal. Nilai yang tepat dengan bentuk lain, misalnya 2/4 untuk 1/2, dibalas "nilainya sudah tepat" dan tidak dihitung salah. Setelah dua kali keliru, soal isian bisa dibuka pilihannya. Level yang jawabannya bukan bilangan memakai jenis soal yang cocok saja.
 - **Soal bergambar:** pola, timbangan, pita, gelas, klip, jam, uang, bangun datar dan ruang, rak, simetri, turus, piktogram, dan koin digambar sebagai SVG; pilihan jawaban boleh berupa gambar.
 - **Hadiah:** XP, 1 sampai 3 bintang, 8 lencana (satu per zona, Langkah Pertama, Pemilik Warung, Penjelajah Pulau Hitung), target 10 menit per hari dengan satu pelindung rangkaian per minggu.
 - **Misi Warung Mini (Pulau 1):** menyusun harga, melayani 3 pembeli, menghitung total dan kembalian, mencatat turus, membaca piktogram, lalu menyimpan menu dan 3 struk.
@@ -113,6 +114,9 @@ npm run build
 | `src/gambar/` | Gambar 3D halaman awal, dibuat sendiri untuk aplikasi ini |
 | `src/lib/kunci.ts` | Penyimpanan beberapa pemain di perangkat, dipisah supaya halaman awal tidak memuat mesin soal |
 | `src/lib/ujiawal.ts` | Uji awal: jeda dan lanjut, batas jumlah soal, ringkasan hasil, dan penerapannya ke kemajuan pemain |
+| `src/lib/ragam.ts` | Jenis soal di dalam level: membaca bilangan yang diketik, memeriksa isian, memeriksa jawaban teman, dan susunan lima kartu |
+| `src/lib/alasan.ts`, `src/lib/tahap.ts` | 122 soal alasan dan 30 soal cerita bertahap |
+| `src/components/Ragam.tsx` | Papan angka, kartu soal isian, dan kartu soal bertahap |
 | `src/lib/pola.ts` | Detektif Kesalahan: daftar jebakan dan aturan pengenalnya, catatan per pemain, syarat sebuah pola disebut kasus, dan latihan terarah |
 | `src/lib/jalur.ts` | Nama kedua jalur dan penyesuaian pilihan pemain lama |
 | `src/lib/kurikulum.ts` | Peta dua jalur: letak setiap level dan kemajuan per fase serta per pulau |
@@ -137,6 +141,7 @@ npm run build
 | `tests/awal.test.ts` | Uji halaman awal: kunci soal dihitung ulang, nama jebakan dan ruas jalur sama dengan isi aplikasi |
 | `tests/seni.test.ts` | Uji gambar halaman awal: jumlah pulau dan level di teks sama dengan isi mesin soal |
 | `tests/ujiawal.test.ts` | Uji titik mulai kelas 1 sampai 9 di kedua jalur, hitungan soal, hasil dan pembahasan, uji ulang, dan pemain dari versi lama |
+| `tests/ragam.test.ts` | Uji ragam soal: setiap jawaban bisa diketik dengan tombol yang ada, pengecoh tetap ditolak, tepat satu balasan benar, semua langkah soal bertahap, dan tidak ada soal kembar dalam satu level |
 | `tests/pemain.test.ts` | Uji beberapa pemain: ganti, tambah, hapus, dua tab, dan penyimpanan penuh |
 | `tests/pola.test.ts` | Uji Detektif Kesalahan: pengenalan jebakan di semua level, tidak menyimpulkan dari satu kesalahan, latihan selalu memuat jebakan yang dicari, tertangkap dan muncul lagi, bahasa yang tidak merendahkan, pemain dari versi lama |
 | `tests/kurikulum.test.ts` | Uji letak ke-200 level di dua jalur, hitungan kemajuan, pemain dari versi lama, dan tidak adanya nama merek atau kode kurikulum pihak lain |
