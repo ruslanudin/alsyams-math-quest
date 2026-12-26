@@ -5,6 +5,7 @@ import * as E from '@/lib/engine.ts';
 import type { HasilSoal, NodeId, Soal } from '@/lib/engine.ts';
 import { LENCANA, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib/store.ts';
 import { infoPola, kasusAktif } from '@/lib/pola.ts';
+import { BEKAL } from '@/lib/bekal.ts';
 import { catatJawaban, catatKuasai } from '@/lib/rapor.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { bagian, tahapKampung, warnaLayar, type Elemen } from '@/lib/kampung.ts';
@@ -102,6 +103,7 @@ export function Level() {
         <div className="lvtop">
           <button className="ibtn" onClick={() => go('pulau', { zona: N.zona })} aria-label="Kembali ke pulau"><Svg html={G.icon('back')} /></button>
           <h1>{N.title}</h1>
+          {BEKAL[node] ? <button className="chip tekan" onClick={() => go('bekal', { node })}>Bekal</button> : null}
           <div className="dots" role="img" aria-label={'Soal ' + (i + 1) + ' dari ' + SOAL_PER_LEVEL}>
             {Array.from({ length: SOAL_PER_LEVEL }, (_, k) => {
               const h = hasil[k];

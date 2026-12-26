@@ -4,6 +4,8 @@ import { hapusAktif, jadikanAktif, pilihPemain } from '@/lib/kunci.ts';
 import { TARGET_DETIK, baru, capaiTarget, muat, pemainBaru, simpan, today, type Profil, type State } from '@/lib/store.ts';
 import { polaDariUji } from '@/lib/pola.ts';
 import { ucap } from '@/lib/suara.ts';
+import { BEKAL } from '@/lib/bekal.ts';
+import type { NodeId } from '@/lib/engine.ts';
 import { berkasPeta } from '@/lib/gambarPeta.ts';
 import { pasangLuring, statusLuring } from '@/lib/luring.ts';
 import { GameCtx, type Layar } from './ui.tsx';
@@ -22,6 +24,7 @@ import { Paket } from './screens/Paket.tsx';
 import { Pemadam } from './screens/Pemadam.tsx';
 import { Detektif, Latihan } from './screens/Detektif.tsx';
 import { Kurikulum } from './screens/Kurikulum.tsx';
+import { Bekal } from './screens/Bekal.tsx';
 import { Kampung } from './screens/Kampung.tsx';
 import { Rapor } from './screens/Rapor.tsx';
 import { Tka } from './screens/Tka.tsx';
@@ -29,9 +32,9 @@ import { Tka } from './screens/Tka.tsx';
 const LAYAR: Record<Exclude<Layar, 'sambut'>, () => React.ReactNode> = {
   pemain: PilihPemain, kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
   dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu, gerbang: Gerbang, pesta: Pesta, taman: Taman, harta: Harta, paket: Paket, pemadam: Pemadam,
-  detektif: Detektif, latihan: Latihan, kurikulum: Kurikulum, kampung: Kampung, rapor: Rapor, tka: Tka,
+  detektif: Detektif, latihan: Latihan, kurikulum: Kurikulum, kampung: Kampung, rapor: Rapor, tka: Tka, bekal: Bekal,
 };
-const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket', 'pemadam', 'latihan', 'tka'];
+const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket', 'pemadam', 'latihan', 'tka', 'bekal'];
 
 export interface PropsGame {
   /** Kembali ke halaman awal. */
@@ -68,7 +71,10 @@ export default function Game({ keluar, mulai, kelas }: PropsGame) {
   }, []);
   const go = useCallback((layar: Layar, data: Record<string, unknown> = {}) => {
     if (layar === 'sambut') { keluar(); return; }
-    setNav((n) => ({ layar, data, k: n.k + 1 }));
+    // Bekal Kapten muncul sekali, sebelum level yang baru pertama kali dimainkan.
+    const id = data.node as NodeId, S0 = ref.current;
+    if (layar === 'level' && BEKAL[id] && !data.langsung && !S0.bekal?.[id] && !S0.nodes[id]) layar = 'bekal';
+    setNav((n) => ({ layar: layar as LayarGame, data, k: n.k + 1 }));
     try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { /* abaikan */ }
   }, [keluar]);
   /** Mengganti seluruh keadaan dengan pemain lain. Kemajuan pemain sekarang disimpan dulu. */
