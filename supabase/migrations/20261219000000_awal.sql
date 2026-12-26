@@ -7,7 +7,7 @@ create table if not exists public.anak (
   keluarga_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   nama_panggilan text not null check (char_length(nama_panggilan) between 1 and 20),
   kelas smallint not null check (kelas between 1 and 12),
-  mode text not null default 'gabungan' check (mode in ('nasional', 'cambridge', 'gabungan')),
+  mode text not null default 'dunia' check (mode in ('nasional', 'dunia')),
   minat text,
   dibuat timestamptz not null default now()
 );

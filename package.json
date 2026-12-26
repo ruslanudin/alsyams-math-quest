@@ -2,7 +2,7 @@
   "name": "alsyams-math-quest",
   "version": "0.1.0",
   "private": true,
-  "description": "Alsyams Math Quest: aplikasi belajar matematika petualangan SD sampai SMA (Kurikulum Merdeka dan Cambridge). alsyamsDev Production.",
+  "description": "Alsyams Math Quest: aplikasi belajar matematika petualangan SD sampai SMA dengan acuan Kurikulum Merdeka. alsyamsDev Production.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

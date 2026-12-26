@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { DUNIA, JUMLAH_JEBAKAN, KASUS, MISI_AWAL, RUAS_CAMBRIDGE, RUAS_MERDEKA, SOAL_AWAL } from '@/lib/awal.ts';
+import { DUNIA, JUMLAH_JEBAKAN, JUMLAH_TAMBAHAN, KASUS, MISI_AWAL, RUAS_DUNIA, RUAS_MERDEKA, SOAL_AWAL } from '@/lib/awal.ts';
+import { JALUR_DUNIA, JALUR_MERDEKA } from '@/lib/jalur.ts';
 import type { Pemain } from '@/lib/kunci.ts';
 import { rayakanBenar } from '@/lib/perayaan.ts';
 import { JUMLAH_JADI, JUMLAH_LEVEL, PULAU } from '@/lib/seni.ts';
@@ -110,8 +111,8 @@ function Rute() {
   return (
     <section className={s.rute} id="rute">
       <div className={kls(s.isi, s.jdl, s.jdlrute)}>
-        <div><h2>Satu rute, dua kurikulum</h2>
-          <p>Setiap pulau ditaruh di tempatnya pada Kurikulum Merdeka dan Cambridge, jadi Anda tahu anak sedang belajar apa.</p></div>
+        <div><h2>Satu rute, dua jalur</h2>
+          <p>{JALUR_MERDEKA} mengikuti Capaian Pembelajaran nasional. {JALUR_DUNIA} memuat semuanya, ditambah {JUMLAH_TAMBAHAN} topik lanjutan.</p></div>
         <div className={s.panah}><button onClick={() => geser(-1)} aria-label="Pulau sebelumnya">←</button><button onClick={() => geser(1)} aria-label="Pulau berikutnya">→</button></div>
       </div>
       <div className={s.geser} ref={ref} tabIndex={0} role="group" aria-label="Rute sembilan pulau">
@@ -123,10 +124,10 @@ function Rute() {
             </article>
           ))}
           {ruas(RUAS_MERDEKA, 'Merdeka', s.m)}
-          {ruas(RUAS_CAMBRIDGE, 'Cambridge', s.c)}
+          {ruas(RUAS_DUNIA, JALUR_DUNIA, s.c)}
         </div>
       </div>
-      <p className={kls(s.isi, s.ket)}>Penjajaran ini disusun sendiri untuk aplikasi, bukan peta resmi. Pulau untuk SMA masih dibangun.</p>
+      <p className={kls(s.isi, s.ket)}>Rute ini disusun sendiri untuk aplikasi, bukan peta resmi. Pulau untuk SMA masih dibangun.</p>
     </section>
   );
 }
@@ -136,7 +137,7 @@ const TANYA: [string, string][] = [
   ['Apakah anak perlu akun?', 'Tidak. Anak langsung bermain, dan kemajuannya disimpan di browser perangkat itu. Karena itu, kemajuan belum ikut berpindah ke perangkat lain.'],
   ['Mulai dari pulau mana?', 'Uji awal menentukan titik mulai anak di setiap bidang. Hasilnya bisa dibuka lagi, lengkap dengan pembahasannya.'],
   ['Bagaimana untuk kelas 10 sampai 12?', 'Belum bisa dimainkan. Tiga pulau SMA sudah ada di peta dan masih dibangun.'],
-  ['Apakah ini produk resmi Kurikulum Merdeka atau Cambridge?', 'Bukan. Materinya disusun mandiri dengan acuan Capaian Pembelajaran Kurikulum Merdeka dan kerangka Cambridge.'],
+  ['Apakah ini produk resmi Kurikulum Merdeka?', 'Bukan. Aplikasinya dibuat mandiri dengan acuan Capaian Pembelajaran Kurikulum Merdeka. Semua soal, gambar, dan penjelasannya dibuat khusus untuk aplikasi ini.'],
   ['Perangkat apa yang dipakai?', 'HP, tablet, atau laptop dengan browser. Tidak ada yang perlu dipasang.'],
 ];
 
@@ -192,7 +193,7 @@ export function Landing({ onMulai, pemain }: { onMulai: (m: Tujuan, kelas?: numb
             <p><b>{JUMLAH_LEVEL}</b>level permainan</p>
             <p><b>{JUMLAH_JADI}</b>pulau untuk kelas 1–9</p>
             <p><b>{MISI_AWAL.length}</b>misi proyek</p>
-            <p><b>2</b>kurikulum berdampingan</p>
+            <p><b>2</b>jalur belajar</p>
           </div>
         </section>
 
@@ -249,7 +250,7 @@ export function Landing({ onMulai, pemain }: { onMulai: (m: Tujuan, kelas?: numb
       </main>
       <footer className={s.kaki}><div className={s.isi}>
         <b>Alsyams Math Quest</b>
-        <p>Materi disusun dengan acuan Capaian Pembelajaran Kurikulum Merdeka dan kerangka Cambridge. Aplikasi ini dibuat mandiri dan bukan produk resmi keduanya.</p>
+        <p>Materi disusun dengan acuan Capaian Pembelajaran Kurikulum Merdeka. Aplikasi ini dibuat mandiri dan bukan produk resmi pemerintah.</p>
         <p>© 2026 alsyamsDev Production</p>
       </div></footer>
     </div>

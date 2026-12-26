@@ -377,7 +377,7 @@ test('tes penempatan tiga pulau', () => {
 test('aturan buka Pulau 3: gerbang, tes penempatan, misi, dan lencana', async () => {
   const St = await import('../src/lib/store.ts');
   const S = St.baru();
-  S.profil = { nama: 'Uji', kelas: 5, mode: 'gabungan', minat: 'game' };
+  S.profil = { nama: 'Uji', kelas: 5, mode: 'dunia', minat: 'game' };
   for (const z of ZONA3) assert.ok(!St.zonaTerbuka(S, z), z.id + ' tertutup');
   assert.ok(!St.pulauTerbuka(S, 3));
   // Tes penempatan menaruh Data di Pulau 3.

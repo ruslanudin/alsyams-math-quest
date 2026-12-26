@@ -7,7 +7,7 @@ import { POLA, catatPola, contohPola, daftarKasus, jebakanSoal, kasusAktif, lati
 import { jawabUji, mulaiUji, terapkanUji } from '../src/lib/ujiawal.ts';
 
 const contoh: Soal[] = E.NODES.flatMap((n) => Array.from({ length: 400 }, () => E.soal(n.id)));
-const pemain = (kelas = 4): State => { const S = baru(); S.profil = { nama: 'Uji', kelas, mode: 'gabungan', minat: 'game' }; S.set.ujiBuka = true; return S; };
+const pemain = (kelas = 4): State => { const S = baru(); S.profil = { nama: 'Uji', kelas, mode: 'dunia', minat: 'game' }; S.set.ujiBuka = true; return S; };
 /** Soal yang memuat jebakan `id`, dari level `n`. */
 const cari = (id: string, n?: NodeId) => contoh.find((q) => (!n || q.node === n) && jebakanSoal(q).includes(id))!;
 const iJebak = (q: Soal, id: string) => q.choices.findIndex((c) => c.v !== q.answer && polaDari(q.node, c.why) === id);

@@ -6,7 +6,7 @@ import { polaDari } from '../src/lib/pola.ts';
 import { SIMPAN_HARI, buatRapor, catatJawaban, catatKuasai, daftarMinggu, mingguAwal, rentang, ringkas, teksRapor } from '../src/lib/rapor.ts';
 
 const SEN = '2026-12-21', KAM = '2026-12-24', SAB = '2026-12-26';
-const pemain = (): State => { const S = baru(); S.profil = { nama: 'Aisyah', kelas: 3, mode: 'gabungan', minat: 'game' }; lewatiUji(S); return S; };
+const pemain = (): State => { const S = baru(); S.profil = { nama: 'Aisyah', kelas: 3, mode: 'dunia', minat: 'game' }; lewatiUji(S); return S; };
 /** Menjawab n soal di satu level: benar, atau jatuh ke jebakan `pola`. */
 function jawab(S: State, id: NodeId, n: number, t: string, pola?: string) {
   for (let k = 0, j = 0; j < n && k < 4000; k++) {
@@ -26,7 +26,7 @@ test('kekuatan, kesalahan berulang, dan kegiatan diambil dari jawaban minggu itu
   const r = buatRapor(S, SAB);
   assert.deepEqual([r.menit, r.menitLalu, r.hariBelajar, r.soal, r.benar], [25, 20, 2, 12, 8]);
   assert.deepEqual(r.kuat.map((k) => k.id), ['b21']); assert.deepEqual(r.ulang.map((u) => [u.pola.id, u.kali]), [['kalitambah', 4]]);
-  assert.equal(r.kegiatan.inti, r.ulang[0].pola.rumah); assert.match(r.cakupan, /Fase B \(Merdeka\), Stage 3–4 \(Cambridge\)/);
+  assert.equal(r.kegiatan.inti, r.ulang[0].pola.rumah); assert.match(r.cakupan, /Fase B, kelas 3–4/);
   assert.match(ringkas('Aisyah', r), /belajar 2 hari, sekitar 25 menit, dan mengerjakan 12 soal\. 8 di antaranya/);
   assert.deepEqual(buatRapor(S, '2026-12-16').kuat.map((k) => k.id), ['b22']);
 });

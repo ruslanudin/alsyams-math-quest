@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import * as A from '../src/lib/awal.ts';
 import * as E from '../src/lib/engine.ts';
 import { POLA } from '../src/lib/pola.ts';
-import { FASE, namaStage } from '../src/lib/kurikulum.ts';
+import { FASE } from '../src/lib/kurikulum.ts';
 import { JUMLAH_JADI } from '../src/lib/seni.ts';
 
 const kunci = (k: number) => A.SOAL_AWAL[k].jawab.filter((j) => !j.alasan).map((j) => j.t);
@@ -27,15 +27,16 @@ test('contoh Detektif Kesalahan sesuai dengan jebakan di aplikasi', () => {
   for (const k of A.KASUS) assert.ok(POLA.some((p) => p.nama === k.nama), k.nama);
 });
 test('ruas kurikulum menutup sembilan pulau dan cocok dengan peta kurikulum', () => {
-  for (const R of [A.RUAS_MERDEKA, A.RUAS_CAMBRIDGE]) {
+  for (const R of [A.RUAS_MERDEKA, A.RUAS_DUNIA]) {
     let di = 1;
     for (const [nama, mulai, n] of R) { assert.equal(mulai, di, nama); di += n; }
     assert.equal(di, 10);
   }
   for (let p = 1; p <= JUMLAH_JADI; p++) {
     assert.equal(A.RUAS_MERDEKA.find(([, a, n]) => p >= a && p < a + n)![0], 'Fase ' + FASE[p]);
-    assert.equal(A.RUAS_CAMBRIDGE.find(([, a, n]) => p >= a && p < a + n)![0], namaStage(p));
+    assert.equal(A.RUAS_DUNIA.find(([, a, n]) => p >= a && p < a + n)![0], '+' + E.zonaPulau(p).reduce((n, z) => n + z.bonus.length, 0) + ' topik');
   }
+  assert.equal(A.JUMLAH_TAMBAHAN, E.NODES.filter((n) => n.bonus).length);
   assert.equal(A.DUNIA.length, JUMLAH_JADI);
 });
 test('gambar yang dipakai halaman awal ada, dan gaya halaman awal tidak memakai light-dark()', () => {

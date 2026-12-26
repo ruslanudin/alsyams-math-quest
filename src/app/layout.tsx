@@ -5,7 +5,7 @@ import './globals.css';
 const judul = Gabarito({ subsets: ['latin'], variable: '--font-judul', display: 'swap' });
 const isi = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-isi', display: 'swap' });
 
-const deskripsi = 'Petualangan belajar matematika dari pulau ke pulau. Enam pulau untuk kelas 1 sampai 9 sudah bisa dimainkan, disusun dengan acuan Kurikulum Merdeka dan Cambridge.';
+const deskripsi = 'Petualangan belajar matematika dari pulau ke pulau. Enam pulau untuk kelas 1 sampai 9 sudah bisa dimainkan, disusun dengan acuan Kurikulum Merdeka dan ditambah topik lanjutan.';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'http://localhost:3000'),
   title: 'Alsyams Math Quest',

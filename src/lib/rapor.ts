@@ -4,7 +4,7 @@ import * as E from './engine.ts';
 import type { NodeId, Soal } from './engine.ts';
 import { TARGET_DETIK, addDays, dayDiff, parseDay, posisi, senin, today, type State } from './store.ts';
 import { catatPola, infoPola, polaDari, type Pola } from './pola.ts';
-import { FASE, namaStage } from './kurikulum.ts';
+import { FASE } from './kurikulum.ts';
 
 /** Catatan satu hari. `n`: soal dan benar di percobaan pertama per level. `p`: berapa kali tiap jebakan menipu. `k`: level yang baru dikuasai. */
 export interface HariRapor { n: Partial<Record<NodeId, [number, number]>>; p?: Record<string, number>; k?: NodeId[] }
@@ -83,7 +83,7 @@ export function buatRapor(S: State, t = today()): Rapor {
   const soal = baris.reduce((x, b) => x + b.soal, 0), benar = baris.reduce((x, b) => x + b.benar, 0);
   const m = menit(S, hs), hariBelajar = hs.filter((d) => (S.waktu[d] || 0) >= 60 || Object.keys(S.harian?.[d]?.n ?? {}).length).length;
   const ps = [...new Set(baris.map((b) => pulauDari(b.id)))].sort((a, b) => a - b);
-  const cakupan = ps.length ? [...new Set(ps.map((p) => 'Fase ' + FASE[p]))].join(' dan ') + ' (Merdeka), ' + ps.map(namaStage).join(' dan ') + ' (Cambridge)' : '';
+  const cakupan = ps.length ? [...new Set(ps.map((p) => 'Fase ' + FASE[p]))].join(' dan ') + ', ' + ps.map((p) => E.PULAU_ISI[p - 1].kelas.toLowerCase()).join(' dan ') : '';
   const inti = { ulang, temani, baru, kuat };
   return {
     mulai, akhir: hs[6], hari: hs, menit: m, menitLalu: menit(S, tujuh(addDays(mulai, -7))), hariBelajar, soal, benar, ...inti, misi, gerbang, ditangkap, simulasi,

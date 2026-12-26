@@ -12,7 +12,7 @@ beforeEach(() => {
     removeItem: (k: string) => { isi.delete(k); },
   };
 });
-const profil = (nama: string, kelas = 4) => ({ nama, kelas, mode: 'gabungan' as const, minat: 'game' });
+const profil = (nama: string, kelas = 4) => ({ nama, kelas, mode: 'dunia' as const, minat: 'game' });
 const lama = () => { const { ...S } = baru(); isi.set(KEY, JSON.stringify({ ...S, xp: 120, profil: profil('Aisyah'), gerbang: { 2: { skor: 9, lulus: true } } })); };
 const buat = (nama: string) => { const S: State = pemainBaru(); S.profil = profil(nama); assert.ok(jadikanAktif(S)); return S.id!; };
 

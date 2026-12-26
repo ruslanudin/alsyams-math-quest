@@ -337,7 +337,7 @@ test('Pulau 6: setiap zona punya level terdaftar dan syarat bonus yang benar', (
   assert.equal(new Set(E.NODES.map((n) => n.id)).size, E.NODES.length);
   assert.equal(NODES6.filter((n) => !n.bonus).length, 26);
   assert.equal(NODES6.filter((n) => n.bonus).length, 11);
-  for (const n of NODES6) { assert.match(n.cam, /Cambridge|Stage/, 'kode Cambridge ' + n.id); assert.match(n.cp, /\S/); assert.match(n.rumah, /\S/); }
+  for (const n of NODES6) { assert.match(n.cp, /\S/); assert.match(n.rumah, /\S/); }
   const lama = new Set(E.NODES.filter((n) => [4, 5].includes(E.ZONA_BY[n.zona].pulau)).map((n) => n.title));
   for (const n of NODES6) assert.ok(!lama.has(n.title), 'judul sama dengan pulau sebelumnya: ' + n.title);
 });
@@ -398,7 +398,7 @@ test('tes penempatan enam pulau: kelas 9 mulai di Pulau 6 dan berlabel Fase D', 
 test('aturan buka Pulau 6: gerbang, tes penempatan, misi, dan lencana', async () => {
   const St = await import('../src/lib/store.ts');
   const S = St.baru();
-  S.profil = { nama: 'Uji', kelas: 9, mode: 'gabungan', minat: 'game' };
+  S.profil = { nama: 'Uji', kelas: 9, mode: 'dunia', minat: 'game' };
   for (const z of ZONA6) assert.ok(!St.zonaTerbuka(S, z), z.id + ' tertutup');
   S.tes = { mulai: 1, zona: { geo: E.awalBidang('geo', 6) } };
   assert.ok(St.zonaTerbuka(S, E.ZONA_BY.geo6) && !St.zonaTerbuka(S, E.ZONA_BY.data6));

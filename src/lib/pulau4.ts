@@ -1,6 +1,6 @@
-/* Alsyams Math Quest: mesin soal Pulau 4, Lembah Bilangan Bulat (kelas 7, Kurikulum Merdeka fase D bagian awal,
-   Cambridge Lower Secondary Stage 7). Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang,
-   ditambah level bonus Cambridge dan misi Peta Harta Karun. Polanya sama dengan Pulau 1 sampai 3: kunci, pengecoh dengan penjelasan,
+/* Alsyams Math Quest: mesin soal Pulau 4, Lembah Bilangan Bulat (kelas 7, Kurikulum Merdeka fase D bagian awal).
+   Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang,
+   ditambah level tambahan dan misi Peta Harta Karun. Polanya sama dengan Pulau 1 sampai 3: kunci, pengecoh dengan penjelasan,
    lima tingkat petunjuk (petunjuk 1 sampai 4 tidak menyebut jawaban), dan gambar bantu. Tanpa DOM, supaya bisa diuji dengan Node. */
 import { pick, ri, shuffle, susun as susunA, susunP as susunPA } from './acak.ts';
 import type { Calon as CalonE, InfoNode, Nilai, Pilihan, Soal, Visual } from './engine.ts';
@@ -445,7 +445,7 @@ function genB48(): Soal {
   };
 }
 
-// Bonus Cambridge: urutan operasi dengan bilangan bulat dan pangkat (7Ni.02)
+// Tambahan: urutan operasi dengan bilangan bulat dan pangkat
 function genB4O(): Soal {
   const t = ri(0, 3);
   let token: string[] = [], ans = 0, kiri = 0, sorot: number[] = [], dulu = '';
@@ -473,7 +473,7 @@ function genB4O(): Soal {
   };
 }
 
-// Bonus Cambridge: kali dan bagi dengan 10, 100, 1.000 dan pembulatan desimal (7Np.01, 7Np.02)
+// Tambahan: kali dan bagi dengan 10, 100, 1.000 dan pembulatan desimal
 function genB4P(): Soal {
   if (Math.random() < 0.5) {
     const dp = ri(1, 3), n = ri(11, 9999), x = n, p = pick([10, 100, 1000]), kali = Math.random() < 0.5, geser = Math.log10(p);
@@ -701,7 +701,7 @@ function genA45(): Soal {
   };
 }
 
-// Bonus Cambridge: barisan dan rumus suku ke-n (7As.01, 7As.02)
+// Tambahan: barisan dan rumus suku ke-n
 function genA4N(): Soal {
   const r = Math.random();
   if (r < 0.4) {
@@ -740,7 +740,7 @@ function genA4N(): Soal {
   };
 }
 
-// Bonus Cambridge: fungsi sebagai mesin masukan dan keluaran (7As.03)
+// Tambahan: fungsi sebagai mesin masukan dan keluaran
 function genA4F(): Soal {
   const a = ri(2, 6), b = nonNol(-9, 9), urut = Math.random() < 0.5; // true: kali dulu lalu tambah
   const L1 = '× ' + a, L2 = (b > 0 ? '+ ' : '− ') + Math.abs(b), langkah = urut ? [L1, L2] : [L2, L1];
@@ -956,7 +956,7 @@ function genU45(): Soal {
   };
 }
 
-// Bonus Cambridge: volume kubus dan balok (7Gg.07)
+// Tambahan: volume kubus dan balok
 function genU4V(): Soal {
   const r = Math.random();
   if (r < 0.35) {
@@ -986,7 +986,7 @@ function genU4V(): Soal {
   };
 }
 
-// Bonus Cambridge: luas permukaan kubus dan balok (7Gg.09)
+// Tambahan: luas permukaan kubus dan balok
 function genU4S(): Soal {
   if (Math.random() < 0.6) {
     const p = ri(3, 12), l = ri(2, 10), t = ri(2, 10), ans = 2 * (p * l + p * t + l * t);
@@ -1190,7 +1190,7 @@ function genG44(): Soal {
   };
 }
 
-// Bonus Cambridge: refleksi dan rotasi pada bidang koordinat (7Gp.04, 7Gp.05)
+// Tambahan: refleksi dan rotasi pada bidang koordinat
 export const cerminSumbu = (t: Titik, sumbu: 'x' | 'y'): Titik => (sumbu === 'x' ? [t[0], -t[1]] : [-t[0], t[1]]);
 export const putarO = (t: Titik, derajat: 90 | 180 | -90): Titik => (derajat === 180 ? [-t[0], -t[1]] : derajat === 90 ? [-t[1], t[0]] : [t[1], -t[0]]);
 /** Segitiga dengan titik sudut di kuadran I (koordinat 1 sampai maks), tidak terlalu gepeng. */
@@ -1224,7 +1224,7 @@ function genG4R(): Soal {
   };
 }
 
-// Bonus Cambridge: dilatasi dengan faktor skala bilangan bulat positif (7Gp.06)
+// Tambahan: dilatasi dengan faktor skala bilangan bulat positif
 function genG4D(): Soal {
   if (Math.random() < 0.5) {
     const k = pick([2, 3]), segi = segitigaAcak(Math.floor(6 / k), k === 3 ? 1 : 2).map(([x, y]) => [x, y] as Titik), i = ri(0, 2), t = segi[i], nama = ['A', 'B', 'C'][i];
@@ -1455,7 +1455,7 @@ function genD45(): Soal {
   };
 }
 
-// Bonus Cambridge: diagram pencar (7Ss.03, 7Ss.05)
+// Tambahan: diagram pencar
 /** Koefisien korelasi Pearson. */
 export function korelasi(t: Titik[]): number {
   const n = t.length, mx = t.reduce((s, p) => s + p[0], 0) / n, my = t.reduce((s, p) => s + p[1], 0) / n;
@@ -1499,7 +1499,7 @@ function genD4P(): Soal {
   };
 }
 
-// Bonus Cambridge: peluang eksperimen (7Sp.05)
+// Tambahan: peluang eksperimen
 function genD4E(): Soal {
   if (Math.random() < 0.5) {
     const N = pick([20, 40, 50, 60, 80, 100]), [a, b] = pick([[1, 4], [2, 5], [3, 10], [3, 5], [1, 5], [3, 4], [7, 10], [1, 10]]), n = (N * a) / b;
@@ -1528,119 +1528,119 @@ function genD4E(): Soal {
 export const NODES4: InfoNode[] = [
   // ---------- Bilangan ----------
   { id: 'b41', zona: 'bilangan4', title: 'Bilangan bulat', short: 'Bulat', gen: genB41,
-    cp: 'CP fase D Bilangan: membaca, menulis, dan membandingkan bilangan bulat', cam: 'Cambridge 7Ni.01: integers (kode tidak dicek untuk membandingkan)',
+    cp: 'CP fase D Bilangan: membaca, menulis, dan membandingkan bilangan bulat', bisa: 'Mengurutkan bilangan positif dan negatif di garis bilangan',
     rumah: 'Baca suhu di ramalan cuaca kota-kota dunia, lalu urutkan dari yang paling dingin.' },
   { id: 'b42', zona: 'bilangan4', title: 'Tambah dan kurang bilangan bulat', short: '+ − bulat', gen: genB42,
-    cp: 'CP fase D Bilangan: operasi hitung bilangan bulat', cam: 'Cambridge 7Ni.01: estimate, add and subtract integers',
+    cp: 'CP fase D Bilangan: operasi hitung bilangan bulat', bisa: 'Menghitung naik dan turunnya suhu, juga saat melewati nol',
     rumah: 'Main lift: mulai di lantai −2 (basemen), naik 5 lantai, turun 4 lantai. Di lantai berapa sekarang?' },
   { id: 'b43', zona: 'bilangan4', title: 'Kali dan bagi bilangan bulat', short: '× : bulat', gen: genB43,
-    cp: 'CP fase D Bilangan: operasi hitung bilangan bulat', cam: 'Cambridge 7Ni.03: multiply and divide integers, including negative integers',
+    cp: 'CP fase D Bilangan: operasi hitung bilangan bulat', bisa: 'Menentukan tanda hasil kali dan hasil bagi sebelum menghitung',
     rumah: 'Catat utang dan tabungan sebagai bilangan negatif dan positif, lalu hitung perubahan setelah beberapa minggu.' },
   { id: 'b44', zona: 'bilangan4', title: 'Bilangan rasional', short: 'Rasional', gen: genB44,
-    cp: 'CP fase D Bilangan: membaca, menulis, dan membandingkan bilangan rasional dan desimal', cam: 'Cambridge 7Nf.01 (equivalence), 7Nf.06 (compare and order), 7Nf.07 (positive and negative decimals)',
+    cp: 'CP fase D Bilangan: membaca, menulis, dan membandingkan bilangan rasional dan desimal', bisa: 'Membandingkan pecahan, desimal, dan persen dalam satu bentuk',
     rumah: 'Cari tulisan diskon di toko, lalu ubah persennya menjadi pecahan dan desimal.' },
   { id: 'b45', zona: 'bilangan4', title: 'Pangkat dan akar', short: 'Pangkat', gen: genB45,
-    cp: 'CP fase D Bilangan: bilangan berpangkat bulat positif, akar kuadrat dan akar pangkat tiga', cam: 'Cambridge 7Ni.06: squares and square roots, cubes and cube roots',
+    cp: 'CP fase D Bilangan: bilangan berpangkat bulat positif, akar kuadrat dan akar pangkat tiga', bisa: 'Memakai pangkat dan akar sebagai dua operasi yang saling membalik',
     rumah: 'Susun ubin persegi: 3 × 3, 4 × 4, 5 × 5. Berapa ubin untuk persegi berukuran 12 × 12?' },
   { id: 'b46', zona: 'bilangan4', title: 'Rasio', short: 'Rasio', gen: genB46,
-    cp: 'CP fase D Bilangan: menggunakan rasio', cam: 'Cambridge 7Nf.10 (simplify ratios) dan 7Nf.11 (divide an amount in a ratio)',
+    cp: 'CP fase D Bilangan: menggunakan rasio', bisa: 'Membagi uang atau barang menurut perbandingan',
     rumah: 'Bagi 30 kelereng untuk dua orang dengan rasio 2 : 3, lalu periksa jumlahnya.' },
   { id: 'b47', zona: 'bilangan4', title: 'Skala peta', short: 'Skala', gen: genB47,
-    cp: 'CP fase D Bilangan: menyelesaikan masalah yang berkaitan dengan skala', cam: 'Cambridge 7Gp.01: use knowledge of scaling to interpret maps and plans',
+    cp: 'CP fase D Bilangan: menyelesaikan masalah yang berkaitan dengan skala', bisa: 'Mengubah jarak di peta menjadi jarak sebenarnya',
     rumah: 'Ukur jarak dua kota di atlas dengan penggaris, lalu hitung jarak sebenarnya dari skalanya.' },
   { id: 'b48', zona: 'bilangan4', title: 'Laju dan harga satuan', short: 'Laju', gen: genB48,
-    cp: 'CP fase D Bilangan: menyelesaikan masalah laju dan perbandingan senilai', cam: 'Cambridge 7Nf.09: unitary method for direct proportion',
+    cp: 'CP fase D Bilangan: menyelesaikan masalah laju dan perbandingan senilai', bisa: 'Memakai nilai per satuan untuk harga, kecepatan, dan debit',
     rumah: 'Bandingkan harga per kilogram dua ukuran kemasan beras di toko.' },
   { id: 'b4o', zona: 'bilangan4', title: 'Urutan operasi bilangan bulat', short: 'Urutan', gen: genB4O, bonus: true,
-    cp: 'Urutan operasi dengan bilangan bulat dan pangkat', cam: 'Cambridge 7Ni.02: order of operations with brackets and positive indices',
+    cp: 'Urutan operasi dengan bilangan bulat dan pangkat', bisa: 'Menghitung kalimat panjang yang memuat kurung, pangkat, dan bilangan negatif',
     rumah: 'Tulis −3 + 4 × (−2) di kertas. Hitung bersama dan bahas mengapa hasilnya bukan −2.' },
   { id: 'b4p', zona: 'bilangan4', title: 'Pangkat 10 dan pembulatan', short: 'Desimal', gen: genB4P, bonus: true,
-    cp: 'Perkalian dengan 10, 100, 1.000 dan pembulatan desimal', cam: 'Cambridge 7Np.01 (multiply and divide by powers of 10) dan 7Np.02 (round to decimal places)',
+    cp: 'Perkalian dengan 10, 100, 1.000 dan pembulatan desimal', bisa: 'Menggeser nilai tempat dengan pangkat sepuluh, dan membulatkan desimal',
     rumah: 'Bulatkan harga bensin per liter ke ribuan terdekat dan ke satu tempat desimal.' },
   // ---------- Aljabar ----------
   { id: 'a41', zona: 'aljabar4', title: 'Bentuk aljabar', short: 'Bentuk', gen: genA41,
-    cp: 'CP fase D Aljabar: menggunakan variabel untuk menyatakan nilai yang belum diketahui', cam: 'Cambridge 7Ae.01 (letters represent unknowns) dan 7Ae.02 (laws of arithmetic with algebraic terms)',
+    cp: 'CP fase D Aljabar: menggunakan variabel untuk menyatakan nilai yang belum diketahui', bisa: 'Memasukkan bilangan ke dalam huruf dan menghitung nilainya',
     rumah: 'Tulis harga n buku sebagai 4.000n, lalu hitung untuk n = 3 dan n = 5.' },
   { id: 'a42', zona: 'aljabar4', title: 'Menyederhanakan bentuk aljabar', short: 'Sederhana', gen: genA42,
-    cp: 'CP fase D Aljabar: menyederhanakan bentuk aljabar', cam: 'Cambridge 7Ae.03: collect like terms and apply the distributive law with a constant',
+    cp: 'CP fase D Aljabar: menyederhanakan bentuk aljabar', bisa: 'Mengumpulkan suku yang sejenis dan membuka kurung',
     rumah: 'Kelompokkan belanjaan: 3 apel + 2 jeruk + 1 apel. Tulis sebagai 4a + 2j.' },
   { id: 'a43', zona: 'aljabar4', title: 'Kalimat dan rumus', short: 'Rumus', gen: genA43,
-    cp: 'CP fase D Aljabar: menyatakan situasi ke dalam bentuk aljabar dan memakai rumus sederhana', cam: 'Cambridge 7Ae.04 (word description to expression) dan 7Ae.05 (single-operation formula)',
+    cp: 'CP fase D Aljabar: menyatakan situasi ke dalam bentuk aljabar dan memakai rumus sederhana', bisa: 'Menerjemahkan kalimat sehari-hari menjadi bentuk aljabar',
     rumah: 'Buat rumus biaya parkir: Rp2.000 jam pertama dan Rp1.000 setiap jam berikutnya.' },
   { id: 'a44', zona: 'aljabar4', title: 'Persamaan satu langkah', short: 'PLSV 1', gen: genA44,
-    cp: 'CP fase D Aljabar: menyelesaikan persamaan linear satu variabel', cam: 'Cambridge 7Ae.06: one-step linear equations',
+    cp: 'CP fase D Aljabar: menyelesaikan persamaan linear satu variabel', bisa: 'Menjaga kedua sisi tetap seimbang sampai hurufnya sendirian',
     rumah: 'Main tebak bilangan: "Bilanganku dikurangi 7 hasilnya −3. Bilangan apa?"' },
   { id: 'a45', zona: 'aljabar4', title: 'Persamaan dua langkah', short: 'PLSV 2', gen: genA45,
-    cp: 'CP fase D Aljabar: menyelesaikan persamaan linear satu variabel', cam: 'Cambridge 7Ae.06: equations (persamaan dua langkah lebih dalam di Stage 8, kode tidak dicek)',
+    cp: 'CP fase D Aljabar: menyelesaikan persamaan linear satu variabel', bisa: 'Menyelesaikan persamaan dengan dua kali membalik operasi',
     rumah: 'Susun soal belanja: 3 buku dan satu tas Rp10.000 seharga Rp28.000. Berapa harga satu buku?' },
   { id: 'a4n', zona: 'aljabar4', title: 'Barisan dan suku ke-n', short: 'Suku ke-n', gen: genA4N, bonus: true,
-    cp: 'Pola bilangan dan rumus suku ke-n', cam: 'Cambridge 7As.01 (term-to-term rules, integer sequences) dan 7As.02 (nth term n ± a, a × n)',
+    cp: 'Pola bilangan dan rumus suku ke-n', bisa: 'Menulis rumus yang langsung memberi suku ke berapa pun',
     rumah: 'Susun meja: 1 meja untuk 4 orang, 2 meja berjajar untuk 6 orang. Cari pola dan suku ke-10.' },
   { id: 'a4f', zona: 'aljabar4', title: 'Mesin fungsi', short: 'Fungsi', gen: genA4F, bonus: true,
-    cp: 'Fungsi sebagai aturan masukan dan keluaran', cam: 'Cambridge 7As.03: generate outputs from a function and find inputs using inverse operations',
+    cp: 'Fungsi sebagai aturan masukan dan keluaran', bisa: 'Melacak mesin fungsi maju ke hasil dan mundur ke asalnya',
     rumah: 'Main mesin: satu orang memberi aturan rahasia "× 2 lalu + 3", yang lain menebak aturannya dari masukan dan keluaran.' },
   // ---------- Pengukuran ----------
   { id: 'u41', zona: 'ukur4', title: 'Unsur lingkaran', short: 'Lingkaran', gen: genU41,
-    cp: 'CP fase D Pengukuran: unsur-unsur lingkaran', cam: 'Cambridge 7Gg.03: centre, radius, diameter, circumference, chord, tangent',
+    cp: 'CP fase D Pengukuran: unsur-unsur lingkaran', bisa: 'Menamai bagian lingkaran dan menukar jari-jari dengan diameter',
     rumah: 'Cari benda bundar di rumah (piring, jam dinding) dan tunjukkan pusat, jari-jari, dan diameternya.' },
   { id: 'u42', zona: 'ukur4', title: 'Keliling lingkaran', short: 'Keliling', gen: genU42,
-    cp: 'CP fase D Pengukuran: menentukan keliling lingkaran', cam: 'Cambridge 8Gg.02: circumference of a circle (Stage 8; di sini diajarkan di kelas 7 mengikuti CP)',
+    cp: 'CP fase D Pengukuran: menentukan keliling lingkaran', bisa: 'Menghitung jarak satu putaran roda',
     rumah: 'Lilitkan benang pada kaleng susu, ukur panjangnya, lalu bagi dengan diameternya. Hasilnya mendekati π.' },
   { id: 'u43', zona: 'ukur4', title: 'Sudut pada garis dan titik', short: 'Sudut', gen: genU43,
-    cp: 'CP fase D Pengukuran: mengukur sudut dan menerapkan sifat garis dan sudut', cam: 'Cambridge 7Gg.12 (angles around a point) dan 7Gg.13 (intersecting lines)',
+    cp: 'CP fase D Pengukuran: mengukur sudut dan menerapkan sifat garis dan sudut', bisa: 'Mencari sudut yang belum diketahui di sekitar garis dan titik',
     rumah: 'Gunting kertas berbentuk lingkaran, lipat menjadi beberapa sudut, lalu ukur dan jumlahkan.' },
   { id: 'u44', zona: 'ukur4', title: 'Sudut pada garis sejajar', short: 'Sejajar', gen: genU44,
-    cp: 'CP fase D Pengukuran: hubungan sudut pada garis sejajar yang dipotong garis lain', cam: 'Cambridge 7Gg.13: parallel lines and transversals',
+    cp: 'CP fase D Pengukuran: hubungan sudut pada garis sejajar yang dipotong garis lain', bisa: 'Menemukan sudut yang sama besar pada garis sejajar',
     rumah: 'Cari garis sejajar di jalan, rel, atau jendela, lalu tunjukkan pasangan sudut sehadap.' },
   { id: 'u45', zona: 'ukur4', title: 'Satuan luas', short: 'Satuan', gen: genU45,
-    cp: 'CP fase D Pengukuran: mengukur dengan satuan baku dan mengubah satuan', cam: 'Cambridge 7Gg.04: convert between metric units of area (ha, m², cm², mm²)',
+    cp: 'CP fase D Pengukuran: mengukur dengan satuan baku dan mengubah satuan', bisa: 'Menukar satuan luas, dari ubin sampai hektare',
     rumah: 'Ukur lantai kamar dan satu ubin, lalu hitung banyak ubinnya. Periksa dengan menghitung langsung.' },
   { id: 'u4v', zona: 'ukur4', title: 'Volume kubus dan balok', short: 'Volume', gen: genU4V, bonus: true,
-    cp: 'Volume kubus dan balok (fase D bagian tengah, dikenalkan lebih awal)', cam: 'Cambridge 7Gg.07: volume of cubes and cuboids',
+    cp: 'Volume kubus dan balok (fase D bagian tengah, dikenalkan lebih awal)', bisa: 'Menghitung isi kotak dari panjang, lebar, dan tingginya',
     rumah: 'Ukur kardus susu dan hitung volumenya, lalu bandingkan dengan isi yang tertulis.' },
   { id: 'u4s', zona: 'ukur4', title: 'Luas permukaan kubus dan balok', short: 'Permukaan', gen: genU4S, bonus: true,
-    cp: 'Luas permukaan kubus dan balok (fase D bagian tengah, dikenalkan lebih awal)', cam: 'Cambridge 7Gg.09: surface area of cubes and cuboids',
+    cp: 'Luas permukaan kubus dan balok (fase D bagian tengah, dikenalkan lebih awal)', bisa: 'Menghitung kertas yang diperlukan untuk membungkus kotak',
     rumah: 'Buka kardus bekas menjadi jaring-jaring, ukur setiap sisinya, dan hitung luas kertasnya.' },
   // ---------- Geometri ----------
   { id: 'g41', zona: 'geo4', title: 'Segi banyak beraturan', short: 'Segi banyak', gen: genG41,
-    cp: 'CP fase D Geometri: sifat-sifat segi banyak', cam: 'Cambridge 7Gg.01: regular polygons and their properties',
+    cp: 'CP fase D Geometri: sifat-sifat segi banyak', bisa: 'Menemukan simetri dan sudut luar segi banyak beraturan',
     rumah: 'Cari segi banyak di sekitar: rambu (segi delapan), sarang lebah (segi enam), lalu hitung sumbu simetrinya.' },
   { id: 'g42', zona: 'geo4', title: 'Sudut dalam segi banyak', short: 'Sudut segi', gen: genG42,
-    cp: 'CP fase D Geometri: hubungan antarsudut pada bangun datar', cam: 'Cambridge 7Gg.11: angles in a quadrilateral sum to 360°',
+    cp: 'CP fase D Geometri: hubungan antarsudut pada bangun datar', bisa: 'Memotong segi banyak menjadi segitiga untuk menghitung sudutnya',
     rumah: 'Gunting segi empat dari kertas, sobek keempat sudutnya, lalu susun mengelilingi satu titik.' },
   { id: 'g43', zona: 'geo4', title: 'Bidang Kartesius', short: 'Kartesius', gen: genG43,
-    cp: 'CP fase D Geometri: menentukan posisi pada bidang Kartesius', cam: 'Cambridge 7Gp.02: distance between two coordinates sharing an x or y value',
+    cp: 'CP fase D Geometri: menentukan posisi pada bidang Kartesius', bisa: 'Menghitung jarak dan perpindahan di bidang koordinat',
     rumah: 'Gambar sumbu x dan y di kertas berpetak, lalu main kapal selam dengan koordinat negatif.' },
   { id: 'g44', zona: 'geo4', title: 'Simetri dan kekongruenan', short: 'Kongruen', gen: genG44,
-    cp: 'CP fase D Geometri: kekongruenan bangun datar', cam: 'Cambridge 7Gg.02 (congruent shapes) dan 7Gg.10 (reflective and rotational symmetry)',
+    cp: 'CP fase D Geometri: kekongruenan bangun datar', bisa: 'Mencocokkan bagian yang sama pada dua bangun yang kembar',
     rumah: 'Gunting dua segitiga yang sama, lalu balik dan putar satu untuk menutupi yang lain.' },
   { id: 'g4r', zona: 'geo4', title: 'Cermin dan putar di koordinat', short: 'Cermin', gen: genG4R, bonus: true,
-    cp: 'Refleksi dan rotasi pada bidang Kartesius (fase D bagian akhir, dikenalkan lebih awal)', cam: 'Cambridge 7Gp.04 (reflect in the x- or y-axis) dan 7Gp.05 (rotate 90° and 180°)',
+    cp: 'Refleksi dan rotasi pada bidang Kartesius (fase D bagian akhir, dikenalkan lebih awal)', bisa: 'Menuliskan koordinat baru setelah pencerminan dan putaran',
     rumah: 'Gambar segitiga di kuadran I, lalu gambar bayangannya bila dicerminkan terhadap sumbu x dan sumbu y.' },
   { id: 'g4d', zona: 'geo4', title: 'Dilatasi', short: 'Dilatasi', gen: genG4D, bonus: true,
-    cp: 'Dilatasi (fase D bagian akhir, dikenalkan lebih awal)', cam: 'Cambridge 7Gp.06: enlarge 2D shapes by a positive integer scale factor',
+    cp: 'Dilatasi (fase D bagian akhir, dikenalkan lebih awal)', bisa: 'Memperbesar bangun dari satu titik pusat',
     rumah: 'Perbesar gambar persegi panjang di kertas berpetak dengan faktor skala 2 dan 3, lalu bandingkan.' },
   // ---------- Data ----------
   { id: 'd41', zona: 'data4', title: 'Pertanyaan dan pengumpulan data', short: 'Kumpul data', gen: genD41,
-    cp: 'CP fase D Analisis Data: merumuskan pertanyaan dan mengumpulkan data', cam: 'Cambridge 7Ss.01 (data collection and sampling methods) dan 7Ss.02 (sample size)',
+    cp: 'CP fase D Analisis Data: merumuskan pertanyaan dan mengumpulkan data', bisa: 'Menyusun pertanyaan yang jawabannya beragam, dan cara mengumpulkan datanya',
     rumah: 'Susun satu pertanyaan survei untuk keluarga besar, lalu tentukan siapa saja yang akan ditanya.' },
   { id: 'd42', zona: 'data4', title: 'Mean, median, modus, jangkauan', short: 'Pemusatan', gen: genD42,
-    cp: 'CP fase D Analisis Data: menentukan rata-rata, median, modus, dan jangkauan', cam: 'Cambridge 7Ss.04: mode, median, mean and range for large data sets',
+    cp: 'CP fase D Analisis Data: menentukan rata-rata, median, modus, dan jangkauan', bisa: 'Memilih dan menghitung ukuran yang mewakili data',
     rumah: 'Catat suhu terendah selama seminggu dari ramalan cuaca, lalu hitung rata-rata dan jangkauannya.' },
   { id: 'd43', zona: 'data4', title: 'Diagram batang dan lingkaran', short: 'Diagram', gen: genD43,
-    cp: 'CP fase D Analisis Data: menyajikan dan menafsirkan data dengan diagram batang dan diagram lingkaran', cam: 'Cambridge 7Ss.03: dual bar charts, pie charts, choosing a representation',
+    cp: 'CP fase D Analisis Data: menyajikan dan menafsirkan data dengan diagram batang dan diagram lingkaran', bisa: 'Memilih diagram yang paling jelas untuk sebuah data',
     rumah: 'Gambar diagram lingkaran pengeluaran uang saku seminggu.' },
   { id: 'd44', zona: 'data4', title: 'Skala peluang 0 sampai 1', short: 'Skala 0–1', gen: genD44,
-    cp: 'CP fase D Peluang: memahami peluang kejadian sederhana', cam: 'Cambridge 7Sp.01 (likelihood language) dan 7Sp.02 (probabilities from 0 to 1 as fractions, decimals, percentages)',
+    cp: 'CP fase D Peluang: memahami peluang kejadian sederhana', bisa: 'Menempatkan kejadian pada skala dari mustahil sampai pasti',
     rumah: 'Tempel kertas bergaris 0 sampai 1 di dinding, lalu letakkan kartu kejadian sehari-hari pada garis itu.' },
   { id: 'd45', zona: 'data4', title: 'Peluang teoretis', short: 'Peluang', gen: genD45,
-    cp: 'CP fase D Peluang: menentukan peluang teoretis', cam: 'Cambridge 7Sp.03 (equally likely outcomes) dan 7Sp.04 (theoretical probability)',
+    cp: 'CP fase D Peluang: menentukan peluang teoretis', bisa: 'Menghitung peluang dari banyak hasil yang mungkin',
     rumah: 'Masukkan kancing berwarna ke kantong, hitung peluang setiap warna, lalu coba ambil 20 kali.' },
   { id: 'd4p', zona: 'data4', title: 'Diagram pencar', short: 'Pencar', gen: genD4P, bonus: true,
-    cp: 'Hubungan dua data dengan diagram pencar (dikenalkan lebih awal)', cam: 'Cambridge 7Ss.03 (scatter graphs) dan 7Ss.05 (interpret data)',
+    cp: 'Hubungan dua data dengan diagram pencar (dikenalkan lebih awal)', bisa: 'Melihat apakah dua hal naik bersama, berlawanan, atau tidak berhubungan',
     rumah: 'Catat lama tidur dan rasa segar (skala 1 sampai 10) selama seminggu, lalu gambar diagram pencarnya.' },
   { id: 'd4e', zona: 'data4', title: 'Peluang eksperimen', short: 'Eksperimen', gen: genD4E, bonus: true,
-    cp: 'Peluang empiris (fase D bagian tengah, dikenalkan lebih awal)', cam: 'Cambridge 7Sp.05: chance experiments and experimental probabilities',
+    cp: 'Peluang empiris (fase D bagian tengah, dikenalkan lebih awal)', bisa: 'Memperkirakan peluang dari hasil percobaan',
     rumah: 'Lempar tutup botol 50 kali, catat berapa kali terbalik, lalu hitung peluang eksperimennya.' },
 ];
 

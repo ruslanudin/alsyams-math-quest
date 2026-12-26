@@ -230,7 +230,7 @@ test('aturan buka level dan lencana per zona', async () => {
   kuasaiSemua(alj, alj.main);
   assert.ok(St.terbuka(S, 'ab'), 'bonus terbuka setelah syaratnya');
   assert.deepEqual(St.cekLencana(S).filter((x) => x === 'aljabar'), ['aljabar'], 'mode nasional: bonus tidak wajib');
-  const S2 = St.baru(); S2.profil = { nama: 'Uji', kelas: 1, mode: 'gabungan', minat: 'game' };
+  const S2 = St.baru(); S2.profil = { nama: 'Uji', kelas: 1, mode: 'dunia', minat: 'game' };
   for (const id of alj.main) S2.nodes[id] = { bintang: 2, tes: false, main: 1 };
   assert.ok(!St.cekLencana(S2).includes('aljabar'), 'mode gabungan: bonus wajib');
   assert.equal(St.posisiZona(S2, alj), 'ab');
