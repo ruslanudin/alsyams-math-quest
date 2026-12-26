@@ -6,6 +6,7 @@ export type NodeId = 'n1' | 'n2' | 'n3' | 'n4' | 'n5' | 'n6' | 'bonus'
   | 'u1' | 'u2' | 'u3' | 'u4' | 'uu' | 'uj'
   | 'g1' | 'g2' | 'g3' | 'g4' | 'gs'
   | 'd1' | 'd2' | 'd3' | 'dp'
+  | 'nu' | 'nt' | 'np' | 'ng' | 'nh' | 'uk' | 'gp'
   // Pulau 2, Kepulauan Kali-Bagi
   | 'b21' | 'b22' | 'b23' | 'b24' | 'b25' | 'b26' | 'b27' | 'b28' | 'b2n'
   | 'a21' | 'a22' | 'a23' | 'a24' | 'a2k'
@@ -48,6 +49,7 @@ export type Visual =
   | { type: 'line'; lo: number; hi: number; mark?: number; ask?: number }
   | { type: 'jumps'; seq: number[]; step: number }
   | VisualZona
+  | VisualP1b
   | VisualP2
   | VisualP3
   | VisualP4
@@ -73,6 +75,8 @@ export type Harga = Record<string, number>;
  Setiap soal: { node, kind, prompt, say, visual, choices:[{v,label,why}], answer, hints:[5], hintVisual } */
 
 import { pick, ri, shuffle, susun, susunP } from './acak.ts';
+import { NODES1B } from './pulau1b.ts';
+import type { VisualP1b } from './pulau1b.ts';
 import { NODES2 } from './pulau2.ts';
 import type { VisualP2 } from './pulau2.ts';
 import { NODES3 } from './pulau3.ts';
@@ -600,15 +604,15 @@ const NODES1: InfoNode[] = [
     cp: 'Peluang (fase C, dikenalkan lebih awal)', bisa: 'Membedakan hal yang teratur dari hal yang kebetulan, dengan koin dan roda putar',
     rumah: 'Lempar koin 10 kali bersama, catat dengan turus, lalu bandingkan gambar dan angka.' },
 ];
-export const NODES: InfoNode[] = [...NODES1, ...NODES2, ...NODES3, ...NODES4, ...NODES5, ...NODES6];
+export const NODES: InfoNode[] = [...NODES1, ...NODES1B, ...NODES2, ...NODES3, ...NODES4, ...NODES5, ...NODES6];
 export const NODE = Object.fromEntries(NODES.map((n) => [n.id, n])) as Record<NodeId, InfoNode>;
 
-export interface InfoZona { id: ZonaId; pulau: number; elemen: ZonaId; nama: string; main: NodeId[]; bonus: NodeId[]; seq: NodeId[]; syarat: Partial<Record<NodeId, NodeId>>; lencana: string }
+export interface InfoZona { id: ZonaId; pulau: number; elemen: ZonaId; nama: string; main: NodeId[]; /** Level wajib di kedua jalur yang ditambahkan belakangan. Tidak masuk tangga uji awal, supaya titik mulai pemain lama tidak bergeser. */ sisip?: NodeId[]; bonus: NodeId[]; seq: NodeId[]; syarat: Partial<Record<NodeId, NodeId>>; lencana: string }
 export const ZONA: InfoZona[] = [
-  { id: 'bilangan', pulau: 1, elemen: 'bilangan', nama: 'Bilangan', main: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'], bonus: ['bonus'], seq: ['n1', 'n2', 'bonus', 'n3', 'n4', 'n5', 'n6'], syarat: { bonus: 'n2' }, lencana: 'bilangan' },
+  { id: 'bilangan', pulau: 1, elemen: 'bilangan', nama: 'Bilangan', main: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'], sisip: ['nh'], bonus: ['nu', 'bonus', 'nt', 'np', 'ng'], seq: ['n1', 'nu', 'n2', 'bonus', 'n3', 'n4', 'nt', 'n5', 'np', 'n6', 'ng', 'nh'], syarat: { nu: 'n1', bonus: 'n2', nt: 'n4', np: 'n5', ng: 'n6', nh: 'n6' }, lencana: 'bilangan' },
   { id: 'aljabar', pulau: 1, elemen: 'aljabar', nama: 'Aljabar', main: ['a1', 'a2', 'a3'], bonus: ['ab'], seq: ['a1', 'a2', 'a3', 'ab'], syarat: { ab: 'a3' }, lencana: 'aljabar' },
-  { id: 'ukur', pulau: 1, elemen: 'ukur', nama: 'Pengukuran', main: ['u1', 'u2', 'u3', 'u4'], bonus: ['uu', 'uj'], seq: ['u1', 'u2', 'u3', 'uu', 'u4', 'uj'], syarat: { uu: 'u3', uj: 'u4' }, lencana: 'ukur' },
-  { id: 'geo', pulau: 1, elemen: 'geo', nama: 'Geometri', main: ['g1', 'g2', 'g3', 'g4'], bonus: ['gs'], seq: ['g1', 'g2', 'g3', 'gs', 'g4'], syarat: { gs: 'g3' }, lencana: 'geo' },
+  { id: 'ukur', pulau: 1, elemen: 'ukur', nama: 'Pengukuran', main: ['u1', 'u2', 'u3', 'u4'], bonus: ['uu', 'uj', 'uk'], seq: ['u1', 'u2', 'u3', 'uu', 'u4', 'uk', 'uj'], syarat: { uu: 'u3', uj: 'u4', uk: 'u4' }, lencana: 'ukur' },
+  { id: 'geo', pulau: 1, elemen: 'geo', nama: 'Geometri', main: ['g1', 'g2', 'g3', 'g4'], bonus: ['gs', 'gp'], seq: ['g1', 'g2', 'g3', 'gs', 'g4', 'gp'], syarat: { gs: 'g3', gp: 'g4' }, lencana: 'geo' },
   { id: 'data', pulau: 1, elemen: 'data', nama: 'Data dan Peluang', main: ['d1', 'd2', 'd3'], bonus: ['dp'], seq: ['d1', 'd2', 'd3', 'dp'], syarat: { dp: 'd2' }, lencana: 'data' },
   // Pulau 2, Kepulauan Kali-Bagi
   { id: 'bilangan2', pulau: 2, elemen: 'bilangan', nama: 'Bilangan', main: ['b21', 'b22', 'b23', 'b24', 'b25', 'b26', 'b27', 'b28'], bonus: ['b2n'], seq: ['b21', 'b22', 'b2n', 'b23', 'b24', 'b25', 'b26', 'b27', 'b28'], syarat: { b2n: 'b22' }, lencana: 'bilangan2' },
@@ -661,6 +665,8 @@ export const NAMA_PULAU = ['Pulau Hitung', 'Kepulauan Kali-Bagi', 'Benteng Pecah
 export const zonaPulau = (p: number): InfoZona[] => ZONA.filter((z) => z.pulau === p);
 /** Elemen CP (zona di Pulau 1) dipakai sebagai nama bidang di tes penempatan. */
 export const ELEMEN = zonaPulau(1);
+/** Level wajib satu zona di kedua jalur: tangga utama ditambah level sisipan. */
+export const wajibZona = (z: InfoZona): NodeId[] => (z.sisip ? [...z.main, ...z.sisip] : z.main);
 export const ZONA_BY = Object.fromEntries(ZONA.map((z) => [z.id, z])) as Record<ZonaId, InfoZona>;
 
 export function soal(nodeId: NodeId): Soal { return NODE[nodeId].gen(); }
