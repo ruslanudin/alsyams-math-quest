@@ -36,7 +36,9 @@ const JAM = /^\d{1,2}\.\d\d$/;
 export function bisaDiisi(q: Soal): boolean {
   const a = q.choices.find((c) => c.v === q.answer);
   if (!a || q.choices.some((c) => c.gambar) || JAM.test(a.label) || !urai(a.label)) return false;
-  if (/\b(mana|manakah)\b|campuran|antara dua bilangan/i.test(q.prompt)) return false;
+  if (/\b(mana|manakah)\b|campuran|antara dua bilangan|paling dekat dengan|kira-kira/i.test(q.prompt)) return false;
+  // Pilihan dengan satuan berbeda (5 ml dan 5 liter) kehilangan artinya kalau hanya angkanya yang diketik.
+  if (new Set(q.choices.map((c) => urai(c.label)?.post ?? '')).size > 1) return false;
   return true;
 }
 /** Tombol khusus yang perlu ada untuk soal ini. Minus selalu ada mulai Pulau 4, supaya tidak membocorkan tandanya. */
