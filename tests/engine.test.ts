@@ -1,6 +1,7 @@
 /* Uji mesin soal: jalankan `npm test`. Setiap kunci jawaban dihitung ulang dari teks soal. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { NODES1B } from '../src/lib/pulau1b.ts';
 import * as E from '../src/lib/engine.ts';
 import type { Soal } from '../src/lib/engine.ts';
 
@@ -34,7 +35,7 @@ test('kata bilangan Bahasa Indonesia', () => {
   for (const [n, w] of Object.entries(cek)) assert.equal(E.kata(+n), w);
 });
 
-for (const node of E.NODES.filter((n) => n.zona === 'bilangan')) {
+for (const node of E.NODES.filter((n) => n.zona === 'bilangan' && !NODES1B.includes(n))) {
   test('kunci jawaban dan pilihan: ' + node.title, () => {
     for (let i = 0; i < 3000; i++) {
       const q = E.soal(node.id);

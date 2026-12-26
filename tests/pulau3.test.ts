@@ -3,6 +3,7 @@
    tanpa memakai kunci dari mesin. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { NODES3B } from '../src/lib/pulau3b.ts';
 import * as E from '../src/lib/engine.ts';
 import * as P from '../src/lib/pulau3.ts';
 import * as G from '../src/lib/gfx.ts';
@@ -231,7 +232,7 @@ function hitungUlang(q: Soal): number | string {
 }
 
 const ZONA3 = E.zonaPulau(3);
-const NODES3 = E.NODES.filter((n) => E.ZONA_BY[n.zona].pulau === 3);
+const NODES3 = E.NODES.filter((n) => E.ZONA_BY[n.zona].pulau === 3 && !NODES3B.includes(n));
 const PECAHAN_KIND = /^(pecTerbesar|pecTerkecil|tambahPec|kurangPec|tambahPecCerita|kurangPecCerita|tambahCampur|kurangCampur|campurKeBiasa|biasaKeCampur|sederhana|kaliPec|bagiPec|bagiPecCerita)$/;
 
 for (const node of NODES3) {

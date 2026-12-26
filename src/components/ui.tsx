@@ -93,19 +93,21 @@ export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis 
   const { bacakan } = useGame();
   const parts = q.prompt.split('__');
   const kata = q.choices.some((c) => !/^[\d<>=.,%/−]+$/.test(c.label)), panjang = q.choices.some((c) => !c.gambar && c.label.length > 34);
+  // Tiga pilihan berdampingan hanya kalau setiap katanya muat di sepertiga layar ponsel.
+  const sempit = !panjang && q.choices.length === 3 && q.choices.some((c) => !c.gambar && (c.label.length > 24 || c.label.split(' ').some((k) => k.length > 8))), hitung = EQ.test(q.prompt), n = q.prompt.length;
   return (
     <div className="card q">
       {jenis ? <p className="jenis">{jenis}</p> : null}
       <div className="qtext">
         <button className="say" onClick={() => bacakan(q.say || q.prompt, true)} aria-label="Bacakan soal"><Svg html={G.icon('speak')} /></button>
-        <p className={EQ.test(q.prompt) ? (q.prompt.length > 12 ? 'eq panjang' : 'eq') : q.prompt.length > 90 ? 'cerita' : ''}>
+        <p className={hitung ? (n > 13 ? 'eq panjang' : n > 9 ? 'eq sedang' : 'eq') : n > 90 ? 'cerita' : ''}>
           {parts.map((p, i) => (<span key={i}>{p}{i < parts.length - 1 ? <span style={{ color: 'var(--sea)' }}>…</span> : null}</span>))}
         </p>
       </div>
       {q.visual ? <div className="vis"><Svg html={G.visual(q.visual)} /></div> : null}
       {hintVis && q.hintVisual ? <div className="vis hintvis"><Svg html={G.visual(q.hintVisual)} /></div> : null}
       {sisipan}
-      <div className={'choices' + (panjang ? ' c1' : q.choices.length === 3 ? ' c3' : '')}>
+      <div className={'choices' + (panjang ? ' c1' : sempit ? ' c1 tengah' : q.choices.length === 3 ? ' c3' : '')}>
         {q.choices.map((c, i) => {
           const no = salah.includes(i);
           const rupa = c.gambar ? ' img' : kata ? ' txt' : '';

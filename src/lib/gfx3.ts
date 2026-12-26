@@ -385,8 +385,9 @@ function transGrid(v: Extract<VisualP3, { type: 'transGrid' }>): string {
 function dataMentah(judul: string, nilai: (number | string)[], urut?: boolean): string {
   const W = 316, cw = 40, per = 7, rows = Math.ceil(nilai.length / per), H = 26 + rows * 36 + 4;
   let s = buka(W, H, judul + ': ' + nilai.join(', ')) + teks(W / 2, 16, judul, { size: 12.5, w: 800 });
+  const x0 = (W - Math.min(nilai.length, per) * (cw + 3) + 3) / 2;
   nilai.forEach((n, i) => {
-    const x = 8 + (i % per) * (cw + 3), y = 24 + Math.floor(i / per) * 36;
+    const x = x0 + (i % per) * (cw + 3), y = 24 + Math.floor(i / per) * 36;
     s += kotak(x, y, cw, 30, urut ? TERANG : 'var(--card)', 'var(--sea)', 1.5, 8) + teks(x + cw / 2, y + 21, n, { size: 15, w: 800 });
   });
   return s + '</svg>';

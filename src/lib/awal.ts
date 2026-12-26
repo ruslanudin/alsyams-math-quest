@@ -54,6 +54,6 @@ export const MISI_AWAL = [
 /** Ruas jalur di bawah peta: [nama, mulai di pulau, sepanjang berapa pulau]. Pulau 7 sampai 9 masih rencana. */
 export const RUAS_MERDEKA: [string, number, number][] = [['Fase A', 1, 1], ['Fase B', 2, 1], ['Fase C', 3, 1], ['Fase D', 4, 3], ['Fase E', 7, 1], ['Fase F', 8, 2]];
 /** Level tambahan per pulau, dicocokkan dengan mesin soal di tests/awal.test.ts. */
-const TAMBAHAN = [6, 7, 8, 10, 10, 11];
+const TAMBAHAN = [12, 14, 17, 10, 10, 11];
 export const JUMLAH_TAMBAHAN = TAMBAHAN.reduce((a, b) => a + b, 0);
 export const RUAS_DUNIA: [string, number, number][] = [...TAMBAHAN.map((n, i): [string, number, number] => ['+' + n + ' topik', i + 1, 1]), ['SMA', 7, 3]];

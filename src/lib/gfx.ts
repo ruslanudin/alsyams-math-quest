@@ -3,6 +3,12 @@
 import type { Visual, VisualZona, Tok, Pita, BarisUkur, Timbang } from './engine.ts';
 import { FIGUR, GABUNG, SIMETRI } from './engine.ts';
 import type { VisualP2 } from './pulau2.ts';
+import { visualP1b } from './gfx1b.ts';
+import { visualP2b } from './gfx2b.ts';
+import type { VisualP2b } from './pulau2b.ts';
+import { visualP3b } from './gfx3b.ts';
+import type { VisualP3b } from './pulau3b.ts';
+import type { VisualP1b } from './pulau1b.ts';
 import { visualP2 } from './gfx2.ts';
 import { visualP3 } from './gfx3.ts';
 import type { VisualP3 } from './pulau3.ts';
@@ -106,7 +112,7 @@ export function visual(v: Visual | null | undefined): string {
     case 'line': return line(v.lo, v.hi, v.mark, v.ask);
     case 'jumps': return jumps(v.seq, v.step);
   }
-  return visualZona(v as VisualZona) || visualP2(v as VisualP2, { benda, starPts }) || visualP3(v as VisualP3) || visualP4(v as VisualP4) || visualP5(v as VisualP5) || visualP6(v as VisualP6);
+  return visualZona(v as VisualZona) || visualP1b(v as VisualP1b, benda) || visualP2(v as VisualP2, { benda, starPts }) || visualP2b(v as VisualP2b) || visualP3(v as VisualP3) || visualP3b(v as VisualP3b) || visualP4(v as VisualP4) || visualP5(v as VisualP5) || visualP6(v as VisualP6);
 }
 
 // Barang warung
