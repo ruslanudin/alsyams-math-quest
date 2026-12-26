@@ -17,6 +17,7 @@ export type NodeId = 'n1' | 'n2' | 'n3' | 'n4' | 'n5' | 'n6' | 'bonus'
   // Pulau 3, Benteng Pecahan
   | 'b31' | 'b32' | 'b33' | 'b34' | 'b35' | 'b36' | 'b37' | 'b38' | 'b3p' | 'b3o'
   | 'a31' | 'a32' | 'a33' | 'a34' | 'a3n'
+  | 'b3h' | 'b3t' | 'b3d' | 'b3k' | 'b3s' | 'u3z' | 'u3v' | 'g3l' | 'd3g'
   | 'u31' | 'u32' | 'u33' | 'u34' | 'u35' | 'u3t'
   | 'g31' | 'g32' | 'g33' | 'g34' | 'g3k' | 'g3t'
   | 'd31' | 'd32' | 'd33' | 'd34' | 'd3m' | 'd3l'
@@ -54,6 +55,7 @@ export type Visual =
   | VisualP2
   | VisualP2b
   | VisualP3
+  | VisualP3b
   | VisualP4
   | VisualP5
   | VisualP6;
@@ -80,6 +82,8 @@ import { pick, ri, shuffle, susun, susunP } from './acak.ts';
 import { NODES1B } from './pulau1b.ts';
 import { NODES2B } from './pulau2b.ts';
 import type { VisualP2b } from './pulau2b.ts';
+import { NODES3B } from './pulau3b.ts';
+import type { VisualP3b } from './pulau3b.ts';
 import type { VisualP1b } from './pulau1b.ts';
 import { NODES2 } from './pulau2.ts';
 import type { VisualP2 } from './pulau2.ts';
@@ -608,7 +612,7 @@ const NODES1: InfoNode[] = [
     cp: 'Peluang (fase C, dikenalkan lebih awal)', bisa: 'Membedakan hal yang teratur dari hal yang kebetulan, dengan koin dan roda putar',
     rumah: 'Lempar koin 10 kali bersama, catat dengan turus, lalu bandingkan gambar dan angka.' },
 ];
-export const NODES: InfoNode[] = [...NODES1, ...NODES1B, ...NODES2, ...NODES2B, ...NODES3, ...NODES4, ...NODES5, ...NODES6];
+export const NODES: InfoNode[] = [...NODES1, ...NODES1B, ...NODES2, ...NODES2B, ...NODES3, ...NODES3B, ...NODES4, ...NODES5, ...NODES6];
 export const NODE = Object.fromEntries(NODES.map((n) => [n.id, n])) as Record<NodeId, InfoNode>;
 
 export interface InfoZona { id: ZonaId; pulau: number; elemen: ZonaId; nama: string; main: NodeId[]; /** Level wajib di kedua jalur yang ditambahkan belakangan. Tidak masuk tangga uji awal, supaya titik mulai pemain lama tidak bergeser. */ sisip?: NodeId[]; bonus: NodeId[]; seq: NodeId[]; syarat: Partial<Record<NodeId, NodeId>>; lencana: string }
@@ -625,11 +629,11 @@ export const ZONA: InfoZona[] = [
   { id: 'geo2', pulau: 2, elemen: 'geo', nama: 'Geometri', main: ['g21', 'g22', 'g23', 'g24'], bonus: ['g2j', 'g2k', 'g2s'], seq: ['g21', 'g22', 'g2j', 'g23', 'g2k', 'g24', 'g2s'], syarat: { g2j: 'g22', g2k: 'g23', g2s: 'g24' }, lencana: 'geo2' },
   { id: 'data2', pulau: 2, elemen: 'data', nama: 'Data dan Peluang', main: ['d21', 'd22', 'd23', 'd24'], bonus: ['d2p', 'd2d'], seq: ['d21', 'd2p', 'd22', 'd23', 'd2d', 'd24'], syarat: { d2p: 'd21', d2d: 'd23' }, lencana: 'data2' },
   // Pulau 3, Benteng Pecahan
-  { id: 'bilangan3', pulau: 3, elemen: 'bilangan', nama: 'Bilangan', main: ['b31', 'b32', 'b33', 'b34', 'b35', 'b36', 'b37', 'b38'], bonus: ['b3o', 'b3p'], seq: ['b31', 'b32', 'b3o', 'b33', 'b34', 'b3p', 'b35', 'b36', 'b37', 'b38'], syarat: { b3o: 'b32', b3p: 'b34' }, lencana: 'bilangan3' },
+  { id: 'bilangan3', pulau: 3, elemen: 'bilangan', nama: 'Bilangan', main: ['b31', 'b32', 'b33', 'b34', 'b35', 'b36', 'b37', 'b38'], bonus: ['b3o', 'b3p', 'b3h', 'b3t', 'b3d', 'b3k', 'b3s'], seq: ['b31', 'b32', 'b3o', 'b33', 'b34', 'b3p', 'b3h', 'b35', 'b36', 'b37', 'b38', 'b3t', 'b3d', 'b3k', 'b3s'], syarat: { b3o: 'b32', b3p: 'b34', b3h: 'b34', b3t: 'b38', b3d: 'b38', b3k: 'b38', b3s: 'b38' }, lencana: 'bilangan3' },
   { id: 'aljabar3', pulau: 3, elemen: 'aljabar', nama: 'Aljabar', main: ['a31', 'a32', 'a33', 'a34'], bonus: ['a3n'], seq: ['a31', 'a32', 'a3n', 'a33', 'a34'], syarat: { a3n: 'a32' }, lencana: 'aljabar3' },
-  { id: 'ukur3', pulau: 3, elemen: 'ukur', nama: 'Pengukuran', main: ['u31', 'u32', 'u33', 'u34', 'u35'], bonus: ['u3t'], seq: ['u31', 'u32', 'u33', 'u34', 'u35', 'u3t'], syarat: { u3t: 'u35' }, lencana: 'ukur3' },
-  { id: 'geo3', pulau: 3, elemen: 'geo', nama: 'Geometri', main: ['g31', 'g32', 'g33', 'g34'], bonus: ['g3t', 'g3k'], seq: ['g31', 'g32', 'g3t', 'g33', 'g3k', 'g34'], syarat: { g3t: 'g32', g3k: 'g33' }, lencana: 'geo3' },
-  { id: 'data3', pulau: 3, elemen: 'data', nama: 'Data dan Peluang', main: ['d31', 'd32', 'd33', 'd34'], bonus: ['d3m', 'd3l'], seq: ['d31', 'd3m', 'd32', 'd3l', 'd33', 'd34'], syarat: { d3m: 'd31', d3l: 'd32' }, lencana: 'data3' },
+  { id: 'ukur3', pulau: 3, elemen: 'ukur', nama: 'Pengukuran', main: ['u31', 'u32', 'u33', 'u34', 'u35'], bonus: ['u3t', 'u3z', 'u3v'], seq: ['u31', 'u32', 'u33', 'u34', 'u3z', 'u35', 'u3t', 'u3v'], syarat: { u3t: 'u35', u3z: 'u34', u3v: 'u35' }, lencana: 'ukur3' },
+  { id: 'geo3', pulau: 3, elemen: 'geo', nama: 'Geometri', main: ['g31', 'g32', 'g33', 'g34'], bonus: ['g3t', 'g3k', 'g3l'], seq: ['g31', 'g32', 'g3t', 'g33', 'g3k', 'g34', 'g3l'], syarat: { g3t: 'g32', g3k: 'g33', g3l: 'g34' }, lencana: 'geo3' },
+  { id: 'data3', pulau: 3, elemen: 'data', nama: 'Data dan Peluang', main: ['d31', 'd32', 'd33', 'd34'], bonus: ['d3m', 'd3l', 'd3g'], seq: ['d31', 'd3m', 'd32', 'd3g', 'd3l', 'd33', 'd34'], syarat: { d3m: 'd31', d3g: 'd32', d3l: 'd32' }, lencana: 'data3' },
   // Pulau 4, Lembah Bilangan Bulat
   { id: 'bilangan4', pulau: 4, elemen: 'bilangan', nama: 'Bilangan', main: ['b41', 'b42', 'b43', 'b44', 'b45', 'b46', 'b47', 'b48'], bonus: ['b4o', 'b4p'], seq: ['b41', 'b42', 'b43', 'b4o', 'b44', 'b4p', 'b45', 'b46', 'b47', 'b48'], syarat: { b4o: 'b43', b4p: 'b44' }, lencana: 'bilangan4' },
   { id: 'aljabar4', pulau: 4, elemen: 'aljabar', nama: 'Aljabar', main: ['a41', 'a42', 'a43', 'a44', 'a45'], bonus: ['a4n', 'a4f'], seq: ['a41', 'a42', 'a4n', 'a43', 'a44', 'a4f', 'a45'], syarat: { a4n: 'a42', a4f: 'a44' }, lencana: 'aljabar4' },
