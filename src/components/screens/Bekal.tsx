@@ -1,19 +1,19 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { BEKAL, balasPotong, balasTebak, pas, potong, type Bekal as Isi, type Pecahan } from '@/lib/bekal.ts';
 import { infoPola } from '@/lib/pola.ts';
 import { rayakanBenar } from '@/lib/perayaan.ts';
-import { Kaki, Mentor, Svg, useGame } from '../ui.tsx';
+import { Mentor, Svg, useGame } from '../ui.tsx';
 import s from './Bekal.module.css';
 
 /** Teks dengan pecahan {a/b} yang disusun atas-bawah. */
 function Teks({ t }: { t: string }) {
-  return <>{t.split(/(\{\d+\/\d+\})/).map((x, i) => {
-    const m = x.match(/^\{(\d+)\/(\d+)\}$/);
-    return m ? <span key={i} className={s.pc} role="img" aria-label={m[1] + ' per ' + m[2]}><i>{m[1]}</i><i>{m[2]}</i></span> : x;
+  return <>{t.split(/(\{\d+\/\d+\}[.,?!]?)/).map((x, i) => {
+    const m = x.match(/^\{(\d+)\/(\d+)\}(.?)$/);
+    return m ? <span key={i} className={s.utuh}><span className={s.pc} role="img" aria-label={m[1] + ' per ' + m[2]}><i>{m[1]}</i><i>{m[2]}</i></span>{m[3]}</span> : x;
   })}</>;
 }
 /** Kalimat untuk dibacakan. */
@@ -26,6 +26,8 @@ function Jembatan({ isi, selesai, bilang }: { isi: Isi['coba'] } & Langkah) {
   const [r, setR] = useState(0), [n, setN] = useState(2), [jawab, setJawab] = useState(''), [benar, setBenar] = useState(false);
   const R = isi.ronde[r], [A, B] = R.papan, ok = [pas(n, A), pas(n, B)], semua = ok[0] && ok[1], a = potong(n, A), b = potong(n, B);
   const ganti = (x: number) => { setN(x); setJawab(''); const p = [pas(x, A), pas(x, B)]; bilang(p[0] && p[1] ? 'Pas! Kedua papan berhenti di garis potong. Berapa potongan yang tertutup papan?' : p[0] ? 'Papan jingga sudah pas. Papan biru belum.' : p[1] ? 'Papan biru sudah pas. Papan jingga belum.' : 'Belum ada yang pas. Coba potongan lain.'); };
+  const isian = useRef<HTMLFormElement>(null);
+  useEffect(() => { if (semua) isian.current?.scrollIntoView({ block: 'nearest' }); }, [semua, r]);
   const periksa = (el: Element) => {
     const salah = balasPotong(n, R.papan, Number(jawab));
     if (salah) { bilang(salah); return; }
@@ -49,11 +51,11 @@ function Jembatan({ isi, selesai, bilang }: { isi: Isi['coba'] } & Langkah) {
           <div className={s.dasar + (semua ? ' ' + s.cocok : '')}>{Array.from({ length: n }, (_, i) => <i key={i} />)}</div>
         </div><span className={s.tepi} />
       </div>
-      <label className={s.gergaji}><span>Potong jembatan menjadi</span><b>{n} bagian</b>
+      <label className={s.gergaji}><span>Gergaji menjadi</span><b>{n} bagian</b>
         <input type="range" min={1} max={isi.maks} value={n} disabled={benar} onChange={(e) => ganti(Number(e.target.value))} aria-valuetext={n + ' bagian'} /></label>
       {semua ? (
-        <form className={s.isian} onSubmit={(e) => { e.preventDefault(); if (!benar && jawab) periksa(e.currentTarget); }}>
-          <label htmlFor="potongan">Yang tertutup papan</label>
+        <form ref={isian} className={s.isian} onSubmit={(e) => { e.preventDefault(); if (!benar && jawab) periksa(e.currentTarget); }}>
+          <label htmlFor="potongan">Tertutup papan</label>
           <span className={s.besar}><input id="potongan" inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={2} value={jawab} readOnly={benar} onChange={(e) => setJawab(e.target.value.replace(/\D/g, ''))} aria-label={'Banyak potongan yang tertutup papan, dari ' + n} /><i>{n}</i></span>
           {benar ? (r + 1 < isi.ronde.length ? <button type="button" className="btn" onClick={lanjut}>Papan berikutnya</button> : null) : <button className="btn" disabled={!jawab}>Periksa</button>}
         </form>
@@ -134,12 +136,11 @@ export function Bekal() {
       <div className="wrap main">
         <div className="lvtop">
           <button className="ibtn" onClick={() => go('pulau', { zona: E.NODE[node].zona })} aria-label="Kembali ke pulau"><Svg html={G.icon('back')} /></button>
-          <h1><small className={s.kecil}>Bekal Kapten</small>{E.NODE[node].title}</h1>
-          <button className={'link ' + s.lewat} onClick={main}>{S.bekal?.[node] ? 'Ke level' : 'Langsung main'}</button>
+          <h1 className={s.judul}><small className={s.kecil}>Bekal Kapten</small>{E.NODE[node].title}</h1>
+          <button className={'link ' + s.lewat} onClick={main}>{S.bekal?.[node] ? 'Ke level' : 'Lewati'}</button>
         </div>
         <ol className={s.tahap} aria-label={'Bagian ' + (i + 1) + ' dari 3'}>{NAMA.map((x, k) => <li key={x} aria-current={k === i ? 'step' : undefined} className={k < i ? s.lewati : ''}>{x}</li>)}</ol>
         {i === 0 ? <Jembatan isi={B.coba} {...alat} /> : i === 1 ? <Jebakan isi={B.jebak} {...alat} /> : <Gelas isi={B.rumah} {...alat} />}
-        <Kaki />
       </div>
       <Mentor2 pesan={pesan} mood={selesai ? 'riang' : undefined}>
         {selesai ? <button className="btn" onClick={i < 2 ? lanjut : main}>{i < 2 ? NAMA[i + 1] : 'Bekal siap, main level'}</button> : null}

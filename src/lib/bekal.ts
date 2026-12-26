@@ -17,8 +17,8 @@ export const BEKAL: Partial<Record<NodeId, Bekal>> = {
     coba: {
       cerita: 'Jembatan ke benteng putus. Kapten menyambungnya dengan dua papan.',
       ronde: [
-        { papan: [[1, 2], [1, 3]], ajak: 'Papan jingga {1/2} jembatan, papan biru {1/3} jembatan. Geser gergajinya sampai ujung kedua papan tepat di garis potong.' },
-        { papan: [[1, 4], [2, 3]], ajak: 'Papan baru: {1/4} dan {2/3} jembatan. Potongan sebanyak apa yang pas untuk keduanya?' },
+        { papan: [[1, 2], [1, 3]], ajak: 'Papan jingga {1/2}, papan biru {1/3} jembatan. Geser gergaji sampai ujung kedua papan pas di garis.' },
+        { papan: [[1, 4], [2, 3]], ajak: 'Papan jingga {1/4}, papan biru {2/3} jembatan. Berapa potongan yang pas untuk keduanya?' },
       ],
       maks: 12,
       kunci: 'Kamu baru saja menyamakan penyebut. Potongannya dibuat sama besar dulu, baru banyaknya dijumlahkan.',
