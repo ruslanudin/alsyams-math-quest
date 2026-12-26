@@ -103,7 +103,7 @@ function Gelas({ isi, selesai, bilang }: { isi: Isi['rumah'] } & Langkah) {
       <div className={s.meja}>
         <div className={s.gelas} role="img" aria-label={'Gelas berisi air ' + jadi + ' persen, karet gelang di ' + karet + ' persen'}>
           <span className={s.air} style={{ height: jadi + '%' }} />
-          {tuang ? isi.isi.slice(0, tuang).map((p, i) => <span key={i} className={s.garis} style={{ bottom: isi.isi.slice(0, i + 1).reduce((x, q) => x + persen(q), 0) + '%' }}><Teks t={'+ {' + p.join('/') + '}'} /></span>) : null}
+          {tuang ? isi.isi.slice(0, tuang).map((p, i) => <span key={i} className={s.garis} style={{ bottom: isi.isi.slice(0, i).reduce((x, q) => x + persen(q), persen(p) / 2) + '%' }}><Teks t={'+ {' + p.join('/') + '}'} /></span>) : null}
           <span className={s.karet} style={{ bottom: karet + '%' }} />
         </div>
         <input className={s.tegak} type="range" min={4} max={98} value={karet} disabled={sibuk || habis} onChange={(e) => setKaret(Number(e.target.value))} aria-label="Tinggi karet gelang" aria-valuetext={karet + ' persen tinggi gelas'} />

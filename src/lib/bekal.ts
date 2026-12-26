@@ -52,9 +52,9 @@ export const potong = (n: number, [a, b]: Pecahan) => (n * a) / b;
 export function balasPotong(n: number, papan: [Pecahan, Pecahan], jawab: number): string | null {
   const [a, b] = papan.map((p) => potong(n, p));
   if (jawab === a + b) return null;
+  if (jawab === a || jawab === b) return 'Itu baru satu papan. Masih ada papan satunya.';
   if (jawab === papan[0][0] + papan[1][0]) return 'Itu pembilang di papannya, sebelum dipotong. Hitung potongan yang tertutup papan.';
   if (jawab === n) return 'Itu banyak potongan satu jembatan penuh. Hitung yang tertutup papan saja.';
-  if (jawab === a || jawab === b) return 'Itu baru satu papan. Masih ada papan satunya.';
   return 'Hitung satu per satu: potongan jingga dulu, lalu lanjutkan ke potongan biru.';
 }
 /** Tebakan tinggi air: selisihnya dibandingkan dengan tinggi sebenarnya, dalam persen gelas. */
