@@ -86,28 +86,31 @@ export function Sapa({ children, mood }: { children: ReactNode; mood?: string })
 }
 
 const EQ = /^[\d\s+−×=?_,.:/%]+$/;
-export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis = false, pilih, onJawab }: {
+export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis = false, pilih, jenis, sisipan, onJawab }: {
+  /** Nama jenis soal di atas kartu, dan isi tambahan di antara gambar dan pilihan. */ jenis?: string; sisipan?: ReactNode;
   q: Soal; salah?: number[]; benar?: number | null; kunci?: boolean; hintVis?: boolean; /** Pilihan sementara yang masih bisa diganti (simulasi). */ pilih?: number | null; onJawab: (i: number, el: Element) => void;
 }) {
   const { bacakan } = useGame();
   const parts = q.prompt.split('__');
-  const kata = q.choices.some((c) => !/^[\d<>=.,%/−]+$/.test(c.label));
+  const kata = q.choices.some((c) => !/^[\d<>=.,%/−]+$/.test(c.label)), panjang = q.choices.some((c) => !c.gambar && c.label.length > 34);
   return (
     <div className="card q">
+      {jenis ? <p className="jenis">{jenis}</p> : null}
       <div className="qtext">
         <button className="say" onClick={() => bacakan(q.say || q.prompt, true)} aria-label="Bacakan soal"><Svg html={G.icon('speak')} /></button>
-        <p className={EQ.test(q.prompt) ? (q.prompt.length > 16 ? 'eq panjang' : 'eq') : q.prompt.length > 90 ? 'cerita' : ''}>
+        <p className={EQ.test(q.prompt) ? (q.prompt.length > 12 ? 'eq panjang' : 'eq') : q.prompt.length > 90 ? 'cerita' : ''}>
           {parts.map((p, i) => (<span key={i}>{p}{i < parts.length - 1 ? <span style={{ color: 'var(--sea)' }}>…</span> : null}</span>))}
         </p>
       </div>
       {q.visual ? <div className="vis"><Svg html={G.visual(q.visual)} /></div> : null}
       {hintVis && q.hintVisual ? <div className="vis hintvis"><Svg html={G.visual(q.hintVisual)} /></div> : null}
-      <div className={'choices' + (q.choices.length === 3 ? ' c3' : '')}>
+      {sisipan}
+      <div className={'choices' + (panjang ? ' c1' : q.choices.length === 3 ? ' c3' : '')}>
         {q.choices.map((c, i) => {
           const no = salah.includes(i);
-          const jenis = c.gambar ? ' img' : kata ? ' txt' : '';
+          const rupa = c.gambar ? ' img' : kata ? ' txt' : '';
           return (
-            <button key={i} className={'ch' + jenis + (no ? ' no' : '') + (benar === i ? ' yes' : '') + (pilih === i ? ' pilih' : '')} aria-pressed={pilih === undefined ? undefined : pilih === i} disabled={kunci || no} onClick={(e) => onJawab(i, e.currentTarget)} aria-label={c.gambar ? c.label : undefined}>
+            <button key={i} className={'ch' + rupa + (no ? ' no' : '') + (benar === i ? ' yes' : '') + (pilih === i ? ' pilih' : '')} aria-pressed={pilih === undefined ? undefined : pilih === i} disabled={kunci || no} onClick={(e) => onJawab(i, e.currentTarget)} aria-label={c.gambar ? c.label : undefined}>
               {c.gambar ? <Svg html={G.visual(c.gambar)} /> : c.label}
             </button>
           );
