@@ -12,7 +12,8 @@ export function berkasAplikasi(d: Document = document, p: Performance = performa
   const dari = [...d.querySelectorAll<HTMLScriptElement>('script[src]')].map((x) => x.src).concat([...d.querySelectorAll<HTMLLinkElement>('link[href]')].map((x) => x.href), p.getEntriesByType('resource').map((x) => x.name));
   return [...new Set(dari.filter((x) => x.includes('/_next/static/') || /\/(icon|apple-icon|manifest)[\w.-]*/.test(x)).map((x) => x.split('#')[0]))];
 }
-export async function pasangLuring() {
+/** `tambahan`: berkas yang mungkin belum dibuka halaman ini, misalnya gambar pulau lain. */
+export async function pasangLuring(tambahan: string[] = []) {
   // Halaman pratinjau satu berkas dan server pengembangan tidak punya berkas /_next/static yang bernama tetap.
   if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator) || !document.querySelector('script[src*="/_next/static/"]')) { ganti('tidakBisa'); return; }
   try {
@@ -20,6 +21,6 @@ export async function pasangLuring() {
     await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
     const r = await navigator.serviceWorker.ready;
     if (!navigator.onLine) { ganti((await caches.match('/')) ? 'siap' : 'belum'); return; }
-    r.active?.postMessage({ jenis: 'simpan', urls: berkasAplikasi() });
+    r.active?.postMessage({ jenis: 'simpan', urls: [...new Set([...berkasAplikasi(), ...tambahan.map((x) => new URL(x, location.href).href)])] });
   } catch { ganti('tidakBisa'); }
 }

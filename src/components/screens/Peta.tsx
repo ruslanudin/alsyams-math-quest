@@ -4,10 +4,20 @@ import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { LENCANA, SYARAT_MISI, TARGET_DETIK, bonusWajib, gerbangLulus, kuasai, misiSelesai, misiTerbuka, pelindungAda, persenZona, posisi, pulauAwal, posisiZona, pulauSelesai, pulauTerbuka, terbuka, today, zonaSelesai, zonaTerbuka } from '@/lib/store.ts';
 import { daftarKasus } from '@/lib/pola.ts';
-import { Bintang, Kaki, Svg, TopBar, useGame } from '../ui.tsx';
+import { flushSync } from 'react-dom';
+import { Kaki, Svg, TopBar, useGame } from '../ui.tsx';
 import { KartuKampung } from './Kampung.tsx';
 import { PetaPulau } from '../PetaPulau.tsx';
-import { hiasan, pulau as gambarPulau } from '@/lib/seni.ts';
+import { BINTANG, BINTANG0, GERBANG, KAPTEN, MISI3D, PULAU3D, latarJalan, latarLaut } from '@/lib/gambarPeta.ts';
+import s3 from '../Peta3D.module.css';
+
+/** Pulau yang ditekan membesar menjadi kepala halaman pulau. Browser lama langsung berpindah seperti biasa. */
+function masukPulau(gambar: HTMLElement | null, pindah: () => void) {
+  const d = document as Document & { startViewTransition?: (f: () => void) => unknown };
+  if (!gambar || !d.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) { pindah(); return; }
+  gambar.style.viewTransitionName = 'pulau';
+  d.startViewTransition(() => flushSync(pindah));
+}
 
 export function Dunia() {
   const { S, go, toast } = useGame();
@@ -23,10 +33,10 @@ export function Dunia() {
   return (
     <>
       <TopBar />
-      <section className="map">
+      <section className={'map ' + s3.laut} style={latarLaut}>
         <div className="map-isi">
           <div className="card lanjutkan">
-            <Svg className="tokoh" html={G.syamsi(96)} />
+            <img className="tokoh" src={KAPTEN} alt="" width={96} height={96} />
             <div className="kt">
               <h1>Halo, {S.profil?.nama || 'Petualang'}!</h1>
               {S.profil ? <p className="kelasku"><span>Kelas {S.profil.kelas}</span><span>{E.faseKelas(S.profil.kelas)}</span><span>Kurikulum {S.profil.mode}</span></p> : null}
@@ -51,7 +61,7 @@ export function Dunia() {
             </div>
           ) : null}
           <KartuKampung />
-          <PetaPulau onPilih={(no) => go('pulau', { pulau: no })} onKunci={kunci}
+          <PetaPulau kini={kini} onPilih={(no, g) => masukPulau(g, () => go('pulau', { pulau: no }))} onKunci={kunci}
             status={(no) => (no > E.PULAU_ISI.length ? 'segera' : no === kini ? 'kini' : pulauTerbuka(S, no) ? 'buka' : 'kunci')} />
         </div>
       </section>
@@ -92,58 +102,52 @@ export function Pulau() {
   const berikut = E.PULAU_ISI[no], namaBerikut = E.NAMA_PULAU[no];
   const syaratMisi = SYARAT_MISI[no].map((id) => E.NODE[id].title).join(', ');
   const pulauIni = E.PULAU_ISI.filter((p) => pulauTerbuka(S, p.no));
-  // Jalur level: tiap baris setinggi BARIS, letak mendatar mengikuti pola berkelok.
-  const LAJUR = [50, 74, 50, 26], BARIS = 172;
+  // Jalan level: tiap baris setinggi BARIS px. Letaknya sama dengan lingkaran jalan di gambar (lihat latarJalan), yang berulang tiap 4 baris.
+  const GESER = [0, 86, 0, -86], BARIS = 172, WARNA = ['bilangan', 'aljabar', 'ukur', 'geo', 'data'].indexOf(zona.elemen);
   const simpul: React.ReactNode[] = [];
-  const taruh = (kelas: string, isi: React.ReactNode, tekan: () => void, label?: string) => {
-    const i = simpul.length;
-    simpul.push(<button key={i} className={'node ' + kelas} style={{ left: LAJUR[i % 4] + '%', top: i * BARIS }} onClick={tekan} aria-label={label}>{isi}</button>);
+  const taruh = (st: { tutup?: boolean; jadi?: boolean; kini?: boolean }, muka: React.ReactNode, isi: React.ReactNode, tekan: () => void, label: string, benda?: string) => {
+    const i = simpul.length, t = st.tutup ? 11 : st.kini ? 10 : st.jadi ? WARNA : 5 + WARNA;
+    simpul.push(
+      <button key={i} className={[s3.simpul, st.tutup ? s3.tutup : st.kini ? s3.sekarang : st.jadi ? s3.jadi : s3.terbuka, i % 4 === 1 ? s3.kiri : ''].join(' ')}
+        style={{ '--dx': GESER[i % 4], '--t': t, top: i * BARIS - 10 } as React.CSSProperties} onClick={tekan} aria-label={label}>
+        {benda ? <img className={s3.benda} src={benda} alt="" /> : <span className={s3.muka}><i>{muka}</i></span>}
+        {st.kini ? <img className={s3.pandu} src={KAPTEN} alt="" width={74} height={74} /> : null}
+        {isi}
+      </button>);
   };
   for (const id of zona.seq) {
-    const N = E.NODE[id], n = S.nodes[id], open = terbuka(S, id), ok = kuasai(S, id);
+    const N = E.NODE[id], n = S.nodes[id], open = terbuka(S, id), ok = kuasai(S, id), b = n?.bintang ?? 0;
     const tag = N.bonus ? 'Bonus Cambridge' + (bonusWajib(S) && no >= awal ? ', wajib' : ', pilihan') : n?.tes && !n.bintang ? 'Lulus tes' : '';
-    taruh((open ? (ok ? 'jadi' : 'buka') : 'lock') + (pos === id && buka ? ' now' : ''), (
+    taruh({ tutup: !open, jadi: ok, kini: pos === id && buka },
+      !open ? <Svg html={G.icon('lock', 28)} /> : N.bonus ? <span style={{ fontSize: id === 'bonus' ? 19 : N.short.length > 8 ? 13 : 17 }}>{id === 'bonus' ? '2·5·10' : N.short}</span> : zona.main.indexOf(id) + 1,
       <>
-        <span className="dot">{!open ? <Svg html={G.icon('lock', 26)} /> : N.bonus ? <span style={{ fontSize: id === 'bonus' ? 17 : 15 }}>{id === 'bonus' ? '2·5·10' : N.short}</span> : zona.main.indexOf(id) + 1}</span>
-        {open ? <span className="st"><Bintang n={n?.bintang ?? 0} size={18} /></span> : null}
-        <span className="nm">{N.title}</span>
-        {tag ? <span className="tag">{tag}</span> : null}
-      </>
-    ), () => (open ? go('level', { node: id }) : toast(kunciPesan(id))), N.title + (open ? ', ' + (n?.bintang ?? 0) + ' bintang' : ', terkunci'));
+        {open && (b || !tag) ? <span className={s3.bintang}>{[1, 2, 3].map((x) => <img key={x} src={x <= b ? BINTANG : BINTANG0} alt="" />)}</span> : null}
+        <span className={s3.nama}>{N.title}</span>
+        {tag ? <span className={s3.tanda}>{tag}</span> : null}
+      </>, () => (open ? go('level', { node: id }) : toast(kunciPesan(id))), N.title + (open ? ', ' + b + ' bintang' : ', terkunci'));
   }
   const P0 = posisi(S);
-  if (tampilMisi) taruh('misi' + (misiBuka ? '' : ' lock') + (P0.id === 'misi' && P0.pulau === no ? ' now' : ''), (
-    <>
-      <span className="dot"><Svg html={misiBuka ? (no === 1 ? G.item('kue', 46) : G.lencana(layarMisi, 50)) : G.icon('lock', 26)} /></span>
-      <span className="nm">{P.misi}{misiSelesai(S, no) ? <Svg html={G.icon('check', 18, 'var(--ok)')} /> : null}</span><span className="tag">Misi proyek</span>
-    </>
-  ), () => (misiBuka ? go(layarMisi) : toast(P.misi + ' terbuka setelah ' + syaratMisi + ' dikuasai.')), P.misi);
-  if (berikut) taruh('gerbang' + (P0.id === 'gerbang' && P0.pulau === no ? ' now' : ''), (
-    <>
-      <span className="dot"><Svg html={G.lencana('gerbang' + (no + 1), 54)} /></span>
-      <span className="nm">Gerbang Pulau {no + 1}{gerbangLulus(S, no + 1) ? <Svg html={G.icon('check', 18, 'var(--ok)')} /> : null}</span>
-      <span className="tag">{gerbangLulus(S, no + 1) ? 'Sudah lulus' : 'Tantangan 10 soal'}</span>
-    </>
-  ), () => go('gerbang', { pulau: no + 1 }), 'Gerbang ke ' + berikut.nama);
-  else taruh('lock', (
-    <><span className="dot"><Svg html={G.icon('lock', 26)} /></span><span className="nm">Gerbang Pulau {no + 1}</span><span className="tag">Segera hadir</span></>
-  ), () => toast(pulauSelesai(S, no) ? 'Kamu sudah menjelajahi ' + P.nama + '! ' + namaBerikut + ' masih dibangun.' : 'Gerbang ke ' + namaBerikut + ' masih dibangun.'));
-  const jalur = simpul.slice(1).reduce<string>((d, _, j) => {
-    const x0 = LAJUR[j % 4], x = LAJUR[(j + 1) % 4], y0 = j * BARIS + 44, y = y0 + BARIS;
-    return d + ' C' + x0 + ' ' + (y0 + 90) + ' ' + x + ' ' + (y - 90) + ' ' + x + ' ' + y;
-  }, 'M' + LAJUR[0] + ' 44');
-  const tinggi = simpul.length * BARIS;
+  if (tampilMisi) taruh({ tutup: !misiBuka, kini: P0.id === 'misi' && P0.pulau === no }, null, (
+    <><span className={s3.nama}>{misiBuka ? null : <Svg html={G.icon('lock', 16)} />}{P.misi}{misiSelesai(S, no) ? <Svg html={G.icon('check', 18, '#1a7f45')} /> : null}</span><span className={s3.tanda}>Misi proyek</span></>
+  ), () => (misiBuka ? go(layarMisi) : toast(P.misi + ' terbuka setelah ' + syaratMisi + ' dikuasai.')), P.misi + (misiBuka ? '' : ', terkunci'), MISI3D[no - 1]);
+  if (berikut) taruh({ kini: P0.id === 'gerbang' && P0.pulau === no }, null, (
+    <><span className={s3.nama}>Gerbang Pulau {no + 1}{gerbangLulus(S, no + 1) ? <Svg html={G.icon('check', 18, '#1a7f45')} /> : null}</span><span className={s3.tanda}>{gerbangLulus(S, no + 1) ? 'Sudah lulus' : 'Tantangan 10 soal'}</span></>
+  ), () => go('gerbang', { pulau: no + 1 }), 'Gerbang ke ' + berikut.nama, GERBANG);
+  else taruh({ tutup: true }, null, (
+    <><span className={s3.nama}><Svg html={G.icon('lock', 16)} />Gerbang Pulau {no + 1}</span><span className={s3.tanda}>Segera hadir</span></>
+  ), () => toast(pulauSelesai(S, no) ? 'Kamu sudah menjelajahi ' + P.nama + '! ' + namaBerikut + ' masih dibangun.' : 'Gerbang ke ' + namaBerikut + ' masih dibangun.'), 'Gerbang ke ' + namaBerikut + ', segera hadir', GERBANG);
+  const tinggi = simpul.length * BARIS + 14;
 
   return (
     <>
       <TopBar />
-      <section className="spanduk">
-        <div className="spanduk-isi">
-          <div className="kt">
+      <section className={s3.laut + ' ' + s3.kepala} style={latarLaut}>
+        <div className={s3.kepalaIsi}>
+          <div className={s3.kt}>
             <h1>{P.nama}</h1>
             <p className="chips"><span className="chip">{P.kelas}</span><span className="chip">{P.fase}</span><span className="chip">{P.cam}</span><button className="chip tekan" onClick={() => go('kurikulum', { pulau: no, elemen: zona.elemen, dari: 'pulau' })}>Lihat dua kurikulum</button></p>
           </div>
-          <Svg className="gbr" html={gambarPulau(no)} />
+          <img className={s3.foto} src={PULAU3D[no - 1]} alt="" width={476} height={482} style={{ viewTransitionName: 'pulau' }} />
         </div>
       </section>
       <div className="wrap lebar">
@@ -170,10 +174,8 @@ export function Pulau() {
           })}
         </div>
         <div className={'dualajur z-' + zona.elemen}>
-          <div className="path" role="tabpanel" aria-label={'Zona ' + zona.nama} style={{ height: tinggi }}>
-            <svg className="jalan" viewBox={'0 0 100 ' + tinggi} preserveAspectRatio="none" aria-hidden="true"><path d={jalur} /><path d={jalur} className="putus" /></svg>
-            {simpul.map((_, i) => (i % 2 ? <Svg key={i} className="hias" style={{ left: (LAJUR[i % 4] > 50 ? 16 : 84) + '%', top: i * BARIS + 34 }} html={hiasan((i - 1) / 2 + no)} /> : null))}
-            {simpul}
+          <div className={s3.panggung} style={latarLaut}>
+            <div className={s3.jalan} role="tabpanel" aria-label={'Zona ' + zona.nama} style={{ ...latarJalan(no), height: tinggi }}>{simpul}</div>
           </div>
           <aside>
             <div className="card">

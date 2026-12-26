@@ -1,59 +1,61 @@
 'use client';
+import { AWAN, PERAHU, PULAU3D } from '@/lib/gambarPeta.ts';
 import * as A from '@/lib/seni.ts';
 import { Svg } from './Gambar.tsx';
+import s from './Peta3D.module.css';
 
 export type StatusPulau = 'kini' | 'buka' | 'kunci' | 'segera';
 const LABEL: Record<StatusPulau, string> = { kini: 'Kamu di sini', buka: 'Terbuka', kunci: 'Terkunci', segera: 'Segera hadir' };
 
-// Letak pulau: peta HP berkelok ke bawah, peta laptop tiga lajur seperti rute berlayar bolak-balik.
-const HP = { w: 360, h: 1290, x: (i: number) => (i % 2 ? 262 : 98), y: (i: number) => 74 + i * 137 };
-const LP = { w: 1120, h: 1060, x: (i: number) => { const b = Math.floor(i / 3), k = i % 3; return 186 + (b % 2 ? 2 - k : k) * 374; }, y: (i: number) => 132 + Math.floor(i / 3) * 360 + (i % 3 === 1 ? 26 : 0) };
+// Letak pusat pulau: peta HP berkelok ke bawah, peta laptop tiga lajur seperti rute berlayar bolak-balik.
+const HP = { w: 360, h: 1980, x: (i: number) => (i % 2 ? 250 : 110), y: (i: number) => 92 + i * 214 };
+const LP = { w: 1120, h: 1325, x: (i: number) => { const b = Math.floor(i / 3), k = i % 3; return 190 + (b % 2 ? 2 - k : k) * 370; }, y: (i: number) => 185 + Math.floor(i / 3) * 435 + (i % 3 === 1 ? 34 : 0) };
 const no9 = A.PULAU.map((_, i) => i);
-const ruteHp = no9.slice(1).reduce((s, i) => {
-  const x0 = HP.x(i - 1), y0 = HP.y(i - 1) + 14, x = HP.x(i), y = HP.y(i) + 14;
-  return s + ' C' + (x0 + (x - x0) * 0.75) + ' ' + (y0 + 8) + ' ' + (x - (x - x0) * 0.05) + ' ' + (y - 80) + ' ' + x + ' ' + y;
-}, 'M' + HP.x(0) + ' ' + (HP.y(0) + 14));
-const ruteLp = no9.slice(1).reduce((s, i) => {
-  const x0 = LP.x(i - 1), y0 = LP.y(i - 1) + 34, x = LP.x(i), y = LP.y(i) + 34;
-  if (x === x0) { const k = x0 > 560 ? 150 : -150; return s + ' C' + (x0 + k) + ' ' + (y0 + 40) + ' ' + (x + k) + ' ' + (y - 40) + ' ' + x + ' ' + y; }
-  return s + ' C' + (x0 + (x - x0) * 0.4) + ' ' + (y0 + 46) + ' ' + (x0 + (x - x0) * 0.6) + ' ' + (y + 46) + ' ' + x + ' ' + y;
-}, 'M' + LP.x(0) + ' ' + (LP.y(0) + 34));
-const rute = (w: number, h: number, d: string, kelas: string) => (
-  <svg className={'rute ' + kelas} viewBox={'0 0 ' + w + ' ' + h} aria-hidden="true"><path d={d} /></svg>
+/** Ruas laut dari pulau i-1 ke pulau i. */
+const ruasHp = (i: number) => {
+  const x0 = HP.x(i - 1), y0 = HP.y(i - 1) + 20, x = HP.x(i), y = HP.y(i) + 20;
+  return 'M' + x0 + ' ' + y0 + ' C' + (x0 + (x - x0) * 0.95) + ' ' + (y0 + 4) + ' ' + (x + (x - x0) * 0.1) + ' ' + (y - 140) + ' ' + x + ' ' + y;
+};
+const ruasLp = (i: number) => {
+  const x0 = LP.x(i - 1), y0 = LP.y(i - 1) + 50, x = LP.x(i), y = LP.y(i) + 50;
+  if (x === x0) { const k = x0 > 560 ? 170 : -170; return 'M' + x0 + ' ' + y0 + ' C' + (x0 + k) + ' ' + (y0 + 40) + ' ' + (x + k) + ' ' + (y - 60) + ' ' + x + ' ' + y; }
+  return 'M' + x0 + ' ' + y0 + ' C' + (x0 + (x - x0) * 0.4) + ' ' + (y0 + 60) + ' ' + (x0 + (x - x0) * 0.6) + ' ' + (y + 60) + ' ' + x + ' ' + y;
+};
+const Rute = ({ w, h, ruas, kelas, kini }: { w: number; h: number; ruas: (i: number) => string; kelas: string; kini: number }) => (
+  <svg className={s.rute + ' ' + kelas} viewBox={'0 0 ' + w + ' ' + h} aria-hidden="true">
+    {no9.slice(1).map((i) => <path key={i} d={ruas(i)} className={i < kini ? s.sudah : undefined} />)}
+  </svg>
 );
 
-/** Peta sembilan pulau. Tanpa `onPilih` peta hanya untuk dilihat, seperti di halaman awal. */
-export function PetaPulau({ status, onPilih, onKunci, rincian }: {
-  status: (no: number) => StatusPulau; onPilih?: (no: number) => void; onKunci?: (no: number) => void; rincian?: boolean;
+/** Peta sembilan pulau 3D. `kini` adalah pulau tempat perahu berlabuh. */
+export function PetaPulau({ status, kini, onPilih, onKunci }: {
+  status: (no: number) => StatusPulau; kini: number; onPilih: (no: number, gambar: HTMLElement | null) => void; onKunci: (no: number) => void;
 }) {
   return (
-    <ol className="peta" aria-label="Rute sembilan pulau">
+    <ol className={s.peta} aria-label="Rute sembilan pulau">
       {no9.map((i) => {
-        const no = i + 1, P = A.PULAU[i], st = status(no);
-        const gaya = { '--x': (HP.x(i) / HP.w) * 100 + '%', '--y': (HP.y(i) / HP.h) * 100 + '%', '--X': (LP.x(i) / LP.w) * 100 + '%', '--Y': (LP.y(i) / LP.h) * 100 + '%' } as React.CSSProperties;
-        const isi = (
-          <>
-            <Svg className="gbr" html={A.pulau(no, { kabut: st === 'segera' })} />
-            <span className="plat">
-              <b>{no}. {P.n}</b>
-              <span className="kls">{P.k}</span>
-              {rincian ? <span className="rinci">{P.isi}</span> : null}
-              {!rincian || st === 'segera' ? <span className={'cap ' + st}>{st === 'kunci' || st === 'segera' ? <Svg html={A.icon(st === 'kunci' ? 'lock' : 'clock', 13)} /> : null}{LABEL[st]}</span> : null}
-            </span>
-          </>
-        );
+        const no = i + 1, P = A.PULAU[i], st = status(no), bisa = st === 'kini' || st === 'buka';
+        const gaya = { '--x': (HP.x(i) / HP.w) * 100 + '%', '--y': (HP.y(i) / HP.h) * 100 + '%', '--X': (LP.x(i) / LP.w) * 100 + '%', '--Y': (LP.y(i) / LP.h) * 100 + '%', '--n': i } as React.CSSProperties;
         return (
-          <li key={no} className={'pl ' + st} style={gaya}>
-            {st === 'kini' ? <Svg className="kapal" html={A.pinisi()} /> : null}
-            {onPilih ? (
-              <button data-act={st === 'kini' || st === 'buka' ? 'island' : 'locked'} data-arg={i}
-                aria-label={P.n + ', ' + P.k + ', ' + LABEL[st].toLowerCase()}
-                onClick={() => (st === 'kini' || st === 'buka' ? onPilih(no) : onKunci?.(no))}>{isi}</button>
-            ) : <div>{isi}</div>}
+          <li key={no} className={s.pl + ' ' + s[st]} style={gaya}>
+            <button data-act={bisa ? 'island' : 'locked'} data-arg={i} aria-label={P.n + ', ' + P.k + ', ' + LABEL[st].toLowerCase()}
+              onClick={(e) => (bisa ? onPilih(no, e.currentTarget.querySelector('img')) : onKunci(no))}>
+              <span className={s.gbr}>
+                <img src={PULAU3D[i]} alt="" width={476} height={482} loading={i < 3 || Math.abs(no - kini) < 2 ? 'eager' : 'lazy'} />
+                {st === 'segera' ? <><img className={s.awan1} src={AWAN} alt="" width={300} height={116} loading="lazy" /><img className={s.awan2} src={AWAN} alt="" width={300} height={116} loading="lazy" /></> : null}
+              </span>
+              <span className={s.plat}>
+                <b>{no}. {P.n}</b>
+                <span className={s.kls}>{P.k}</span>
+                <span className={s.rinci}>{P.isi}</span>
+                <span className={s.cap}>{bisa ? null : <Svg html={A.icon(st === 'kunci' ? 'lock' : 'clock', 13)} />}{LABEL[st]}</span>
+              </span>
+            </button>
+            {st === 'kini' ? <img className={s.perahu} src={PERAHU} alt="" width={300} height={267} /> : null}
           </li>
         );
       })}
-      <li aria-hidden="true" className="lapis">{rute(HP.w, HP.h, ruteHp, 'hp')}{rute(LP.w, LP.h, ruteLp, 'lp')}</li>
+      <li aria-hidden="true" className={s.lapis}><Rute w={HP.w} h={HP.h} ruas={ruasHp} kelas={s.hp} kini={kini} /><Rute w={LP.w} h={LP.h} ruas={ruasLp} kelas={s.lp} kini={kini} /></li>
     </ol>
   );
 }

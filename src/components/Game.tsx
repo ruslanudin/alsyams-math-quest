@@ -4,6 +4,7 @@ import { hapusAktif, jadikanAktif, pilihPemain } from '@/lib/kunci.ts';
 import { TARGET_DETIK, baru, capaiTarget, muat, pemainBaru, simpan, today, type Profil, type State } from '@/lib/store.ts';
 import { polaDariUji } from '@/lib/pola.ts';
 import { ucap } from '@/lib/suara.ts';
+import { berkasPeta } from '@/lib/gambarPeta.ts';
 import { pasangLuring, statusLuring } from '@/lib/luring.ts';
 import { GameCtx, type Layar } from './ui.tsx';
 import { Kenalan, Minat, TesIntro } from './screens/Awal.tsx';
@@ -101,7 +102,7 @@ export default function Game({ keluar, mulai, kelas }: PropsGame) {
 
   // Mode offline: berkas permainan disimpan di perangkat setelah semuanya terunduh.
   useEffect(() => {
-    void pasangLuring();
+    void pasangLuring(berkasPeta());
     const putus = () => { if (statusLuring() === 'siap') toast('Internet terputus. Kamu tetap bisa bermain.'); };
     window.addEventListener('offline', putus);
     return () => window.removeEventListener('offline', putus);
