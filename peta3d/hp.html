@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#ddd;display:flex;gap:16px}iframe{border:0;width:390px;height:960px;flex:none;background:#fff}</style><script>
+// ?b=p,tindakan,gulir|...&w=390  tindakan: d (dunia), z0..z4 (pulau, zona ke-n)
+const q=new URLSearchParams(location.search);for(const x of (q.get('b')||'3,d,0').split('|')){const[p,a,y,g]=x.split(','),f=document.createElement('iframe');f.src='index.html?p='+p+(g?'&g=lama':'');if(q.get('w'))f.style.width=q.get('w')+'px';
+f.onload=()=>{const d=f.contentDocument,W=f.contentWindow;let n=0;const t=setInterval(()=>{const b=d.querySelectorAll('[data-act=island]');if(!b.length&&n++<50)return;clearInterval(t);d.documentElement.style.scrollBehavior='auto';
+const lanjut=()=>{setTimeout(()=>W.scrollTo(0,+y),500)};if(a==='d')return lanjut();W.document.startViewTransition=undefined;b[p-1].click();setTimeout(()=>{d.querySelectorAll('[role=tab]')[+a[1]].click();lanjut()},400)},100)};document.body.append(f)}</script>
