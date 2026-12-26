@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../src/lib/engine.ts';
+import { NODES1B } from '../src/lib/pulau1b.ts';
 import * as G from '../src/lib/gfx.ts';
 import type { Soal, Tok, VisualZona } from '../src/lib/engine.ts';
 
@@ -144,7 +145,7 @@ function hitungUlang(q: Soal): number | string {
 }
 
 const YA_TIDAK = new Set(['ya', 'tidak', 'benar', 'salah']);
-const ZONA_BARU = E.NODES.filter((n) => n.zona !== 'bilangan' && E.ZONA_BY[n.zona].pulau === 1);
+const ZONA_BARU = E.NODES.filter((n) => n.zona !== 'bilangan' && E.ZONA_BY[n.zona].pulau === 1 && !NODES1B.includes(n));
 
 for (const node of ZONA_BARU) {
   test('kunci, pilihan, dan petunjuk: ' + node.title, () => {
@@ -209,9 +210,10 @@ test('setiap level punya zona, dan setiap zona punya level yang terdaftar', () =
   const ids = new Set(E.NODES.map((n) => n.id));
   for (const z of E.ZONA) {
     for (const id of [...z.main, ...z.bonus, ...z.seq]) { assert.ok(ids.has(id), id); assert.equal(E.NODE[id].zona, z.id); }
-    assert.equal(new Set(z.seq).size, z.main.length + z.bonus.length);
+    assert.equal(new Set(z.seq).size, E.wajibZona(z).length + z.bonus.length);
     for (const b of z.bonus) { assert.ok(E.NODE[b].bonus); assert.ok(z.syarat[b] && z.main.includes(z.syarat[b]!)); }
-    for (const m of z.main) assert.ok(!E.NODE[m].bonus);
+    for (const m of E.wajibZona(z)) assert.ok(!E.NODE[m].bonus);
+    for (const m of z.sisip ?? []) assert.ok(z.syarat[m] && z.main.includes(z.syarat[m]!) && !z.main.includes(m));
   }
   assert.equal(E.NODES.length, E.ZONA.reduce((s, z) => s + z.seq.length, 0));
 });
