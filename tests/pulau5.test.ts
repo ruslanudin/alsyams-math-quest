@@ -3,6 +3,7 @@
    luas dan volume dari ukuran gambar, peluang dari daftar semua hasil), tanpa memakai kunci dari mesin. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { NODES5B } from '../src/lib/pulau5b.ts';
 import * as E from '../src/lib/engine.ts';
 import * as P from '../src/lib/pulau5.ts';
 import * as G from '../src/lib/gfx.ts';
@@ -216,7 +217,7 @@ function hitungUlang(q: Soal): number | string | null {
 }
 
 const ZONA5 = E.zonaPulau(5);
-const NODES5 = E.NODES.filter((n) => E.ZONA_BY[n.zona].pulau === 5);
+const NODES5 = E.NODES.filter((n) => E.ZONA_BY[n.zona].pulau === 5 && !NODES5B.includes(n));
 /** Jenis soal yang pilihannya bilangan (notasi ilmiah, pecahan, desimal, persen): nilainya harus berbeda semua. */
 const NILAI_KIND = /^(keIlmiah|kecilIlmiah|ilmiahTerbesar|ilmiahTerkecil|kaliIlmiah|pengaliPersen|apKecil|berulangKePec|manaBerulang|gradienGrafik|gradienRumus|faktorSkala|frekRelatif|perkiraanPeluang|peluangDuaDadu|peluangKoinDadu|peluangKoin|komplemenDes|komplemenPec|tigaKejadian)$/;
 
