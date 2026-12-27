@@ -347,7 +347,7 @@ function genLipat(): Soal {
     const W: Record<string, string> = { miring: 'Kedua potongannya mungkin sama besar, tetapi saat dilipat sudutnya tidak bertumpuk.', datar: 'Bagian atas dan bawahnya berbeda bentuk, jadi tidak bertumpuk.', geser: 'Garisnya tidak di tengah, jadi satu sisi lebih lebar.', geserDatar: 'Garisnya tidak di tengah, jadi satu sisi lebih tinggi.' };
     return {
       node: 'g2s', kind: 'garisTepat', prompt: 'Garis mana yang menjadi sumbu simetri ' + NAMA_LIPAT[s] + '?', visual: null, answer: 'tepat',
-      choices: susunP({ v: 'tepat', label: 'Garis lipat 1', why: null, gambar: G(T) }, shuffle(salah[s]).map(([g, k], i) => ({ v: k, label: 'Garis lipat ' + (i + 2), why: W[k], gambar: G(g) }))),
+      choices: susunP({ v: 'tepat', label: 'Garis lipat 1', why: null, gambar: G(T) }, shuffle(salah[s]).map(([g, k], i) => ({ v: k, label: 'Garis lipat ' + (i + 2), why: W[k], gambar: G(g) }))).map((c, i) => ({ ...c, label: 'Garis lipat ' + (i + 1) })),
       hints: ['Bayangkan setiap garis sebagai garis lipat.', 'Setelah dilipat, kedua sisi harus tepat bertumpuk, termasuk sudut-sudutnya.', 'Lihat bangunnya tanpa garis. Di mana kamu akan melipatnya?', 'Coret garis yang tidak di tengah. Lalu periksa apakah sudutnya bertemu sudut.', 'Contoh: huruf A dilipat tegak di tengah. Kaki kiri bertemu kaki kanan. Sekarang coba soalmu.'],
       hintVisual: { type: 'lipat', s },
     };
