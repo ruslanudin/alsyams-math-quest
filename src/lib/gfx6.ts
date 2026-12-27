@@ -3,6 +3,7 @@
 import type { Titik } from './pulau2.ts';
 import { fmtN } from './pulau2.ts';
 import type { VisualP6 } from './pulau6.ts';
+import { bersumbu, namaXY, ujung } from './sumbu.ts';
 
 type V<K extends VisualP6['type']> = Extract<VisualP6, { type: K }>;
 const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
@@ -101,7 +102,7 @@ function kartesius6(v: V<'kartesius6'>): string {
   for (let i = 0; i <= n; i++) { const p = x0 + i * c; s += garis(p, x0, p, x0 + n * c, 'var(--line)', 1) + garis(x0, p, x0 + n * c, p, 'var(--line)', 1); }
   s += garis(x0 - 6, oy, x0 + n * c + 6, oy, 'var(--ink)', 2.2) + garis(ox, x0 - 6, ox, x0 + n * c + 6, 'var(--ink)', 2.2);
   for (let t = -M + (M % 2); t <= M; t += 2) if (t) s += teks(X(t), oy + 14, Z(t), { size: 10, fill: 'var(--muted)' }) + teks(ox - 5, Y(t) + 4, Z(t), { size: 10, fill: 'var(--muted)', anchor: 'end' });
-  s += teks(x0 + n * c + 4, oy - 7, 'x', { size: 12, anchor: 'end' }) + teks(ox + 8, x0 + 4, 'y', { size: 12, anchor: 'start' });
+  s += namaXY(x0 + n * c + 14, oy, ox, x0 - 14);
   for (const b of v.bangun ?? []) s += poli(b.titik.map(([x, y]) => [X(x), Y(y)]), b.hasil ? TERANG_J : TERANG, b.hasil ? JINGGA : BIRU, 2.6) + b.titik.map(([x, y]) => bulat(X(x), Y(y), 3, b.hasil ? JINGGA : BIRU, '#fff', 1)).join('');
   (v.garis ?? []).forEach((g, i) => {
     // a·x + b·y = c, dipotong di tepi kotak
@@ -118,11 +119,11 @@ function kartesius6(v: V<'kartesius6'>): string {
   return s + '</svg>';
 }
 function kurva6(v: V<'kurva6'>): string {
-  const lo = Math.min(-2, v.a - 1), hi = Math.max(v.a + 9, 6), cx = 30, sy = 210 / (hi - lo), W = 290, ox = W / 2, X = (x: number) => ox + x * cx, Y = (y: number) => 12 + (hi - y) * sy, H = Y(lo) + 12, lkh = hi - lo > 14 ? 2 : 1;
+  const lo = Math.min(-2, v.a - 1), hi = Math.max(v.a + 9, 6), cx = 30, sy = 210 / (hi - lo), W = 290, ox = W / 2, X = (x: number) => ox + x * cx, Y = (y: number) => 22 + (hi - y) * sy, H = Y(lo) + 12, lkh = hi - lo > 14 ? 2 : 1;
   let s = buka(W, H, 'grafik kuadrat');
   for (let x = -4; x <= 4; x++) s += garis(X(x), Y(hi), X(x), Y(lo), 'var(--line)', 1) + (x ? teks(X(x), Y(0) + 13, Z(x), { size: 10, fill: 'var(--muted)' }) : '');
   for (let y = Math.ceil(lo); y <= hi; y++) if (y % lkh === 0) s += garis(X(-4), Y(y), X(4), Y(y), 'var(--line)', 1) + (y && Math.abs(y) % 2 === 0 ? teks(ox - 5, Y(y) + 4, Z(y), { size: 10, fill: 'var(--muted)', anchor: 'end' }) : '');
-  s += garis(X(-4) - 6, Y(0), X(4) + 6, Y(0), 'var(--ink)', 2) + garis(ox, Y(hi), ox, Y(lo), 'var(--ink)', 2);
+  s += garis(X(-4) - 6, Y(0), X(4) + 6, Y(0), 'var(--ink)', 2) + garis(ox, Y(hi) - 6, ox, Y(lo), 'var(--ink)', 2) + namaXY(X(4) + 16, Y(0), ox, Y(hi) - 16);
   const xm = Math.min(4, Math.sqrt(hi - v.a)), p: Titik[] = Array.from({ length: 41 }, (_, i) => { const x = -xm + (2 * xm * i) / 40; return [X(x), Y(x * x + v.a)]; });
   s += '<polyline points="' + pts(p) + '" fill="none" stroke="' + BIRU + '" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>';
   if (v.puncak) s += bulat(ox, Y(v.a), 5.5, MERAH, '#fff', 1.6);
@@ -268,19 +269,19 @@ function kuadratTitik(v: V<'kuadratTitik'>): string {
 // ---------- data dan peluang ----------
 function titikData(v: V<'titikData'>): string {
   const semua = v.baru != null ? [...v.data, v.baru] : v.data, lo = Math.max(0, Math.min(...semua) - 1), hi = Math.max(...semua) + 1, W = 320, x0 = 20, sp = (W - 40) / (hi - lo), X = (n: number) => x0 + (n - lo) * sp, h = new Map<number, number>(), maks = Math.max(...semua.map((a) => semua.filter((b) => b === a).length)), y = 34 + maks * 15;
-  let s = buka(W, y + 34, v.judul) + teks(W / 2, 16, v.judul, { size: 12.5 }) + garis(x0 - 8, y, W - 12, y, 'var(--ink)', 2.2);
+  let s = buka(W, y + 24, v.judul) + teks(W / 2, 16, v.judul, { size: 12.5 }) + garis(x0 - 8, y, W - 12, y, 'var(--ink)', 2.2);
   const lkh = hi - lo > 14 ? 2 : 1;
   for (let n = lo; n <= hi; n++) s += garis(X(n), y - 3, X(n), y + 4, 'var(--ink)', 1.4) + ((n - lo) % lkh === 0 ? teks(X(n), y + 18, n, { size: 11 }) : '');
   semua.forEach((n, i) => { const k = h.get(n) ?? 0; h.set(n, k + 1); const b = v.baru != null && i === semua.length - 1; s += bulat(X(n), y - 10 - k * 15, 6, b ? MERAH : BIRU, b ? '#a83418' : LAUT, 1.5) + (b ? teks(X(n), y - 24 - k * 15, 'baru', { size: 11, fill: MERAH }) : ''); });
-  return s + '</svg>';
+  return bersumbu(s + '</svg>', v.sumbu);
 }
 const TAK_RATA = [0, 10, 20, 30, 50, 100, 200];
 function batangSumbu(v: V<'batangSumbu'>): string {
-  const n = 6, W = 316, x0 = 62, y0 = 32, H = 150, sel = H / n, dasarY = y0 + H, lebar = W - x0 - 20, bw = 58, gap = (lebar - bw * v.ns.length) / (v.ns.length + 1), tinggi = (x: number) => ((x - v.dasar) / v.langkah) * sel;
-  let s = buka(W, dasarY + 30, v.judul) + teks(x0 - 44, 18, v.judul, { size: 12.5, anchor: 'start' });
-  for (let i = 0; i <= n; i++) s += garis(x0, dasarY - i * sel, W - 12, dasarY - i * sel, 'var(--line)', i ? 1 : 2) + teks(x0 - 7, dasarY - i * sel + 4, Z(v.tak ? TAK_RATA[i] : v.dasar + i * v.langkah), { size: 11.5, anchor: 'end', fill: 'var(--muted)' });
+  const n = 6, W = 316, x0 = 42, y0 = 36, H = 150, sel = H / n, dasarY = y0 + H, lebar = W - x0 - 20, bw = 58, gap = (lebar - bw * v.ns.length) / (v.ns.length + 1), tinggi = (x: number) => ((x - v.dasar) / v.langkah) * sel;
+  let s = buka(W, dasarY + 26, v.judul) + teks(W / 2 + 10, 14, v.judul, { size: 12.5 });
+  for (let i = 0; i <= n; i++) s += garis(x0, dasarY - i * sel, W - 12, dasarY - i * sel, 'var(--line)', i ? 1 : 2) + teks(x0 - 7, dasarY - i * sel + 4, Z(v.tak ? TAK_RATA[i] : v.dasar + i * v.langkah), { size: 11.5, anchor: 'end' });
   v.ns.forEach((x, i) => { const h = tinggi(x), X = x0 + gap + i * (bw + gap); s += kotak(X, dasarY - h, bw, h, i ? JINGGA : BIRU, 'var(--ink)', 1.6, 2) + teks(X + bw / 2, dasarY + 19, v.kategori[i], { size: 12.5 }); });
-  return s + garis(x0, y0 - 6, x0, dasarY, 'var(--ink)', 2) + garis(x0, dasarY, W - 12, dasarY, 'var(--ink)', 2) + '</svg>';
+  return bersumbu(s + garis(x0, y0 - 4, x0, dasarY, 'var(--ink)', 2) + garis(x0, dasarY, W - 12, dasarY, 'var(--ink)', 2) + ujung(x0, y0 - 12, 'atas') + '</svg>', v.sumbu);
 }
 function pohon6(v: V<'pohon6'>): string {
   const W = 320, x0 = 18, x1 = 122, x2 = 246, H = 214, y1 = [58, 156], warna = (n: string) => WARNA[n] ?? UNGU;

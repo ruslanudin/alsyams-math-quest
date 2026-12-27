@@ -200,8 +200,8 @@ function hitungUlang(q: Soal): number | string {
     case 'hitungFrek': { const x = angka(p.split('nilai ').pop()!)[0]; return (v.nilai as number[]).filter((n) => n === x).length; }
     case 'lebihDari': case 'kurangDari': { const b = angka(p.split('nilainya')[1])[0]; return v.baris.filter((r: { label: string }) => (q.kind === 'lebihDari' ? +r.label > b : +r.label < b)).reduce((s: number, r: { n: number }) => s + r.n, 0); }
     case 'totalFrek': return v.baris.reduce((s: number, r: { n: number }) => s + r.n, 0);
-    case 'bacaBatang3': { const r = v.baris.find((b: { label: string }) => p.endsWith('untuk ' + b.label + '?')); return r.n; }
-    case 'bedaBatang3': { m = p.match(/selisih (.+) dan (.+)\?/)!; const n = (l: string) => v.baris.find((b: { label: string }) => b.label === l).n; return n(m[1]) - n(m[2]); }
+    case 'bacaBatang3': { const r = v.baris.find((b: { label: string }) => p.includes(b.label)); return r.n; }
+    case 'bedaBatang3': { const [a, b] = v.baris.filter((r: { label: string }) => p.includes(r.label)).sort((r: { label: string }, t: { label: string }) => p.indexOf(r.label) - p.indexOf(t.label)); return a.n - b.n; }
     case 'totalBatang3': return v.baris.reduce((s: number, r: { n: number }) => s + r.n, 0);
     case 'ukurTerbesar': case 'ukurTerkecil': { const ns = v.baris.map((b: { n: number }) => b.n), t = q.kind === 'ukurTerbesar' ? Math.max(...ns) : Math.min(...ns); return v.baris.find((b: { n: number }) => b.n === t).label; }
     case 'selisihUkur': { const ns = v.baris.map((b: { n: number }) => b.n); return Math.max(...ns) - Math.min(...ns); }

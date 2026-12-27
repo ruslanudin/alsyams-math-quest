@@ -2,6 +2,7 @@
    Semua gambar milik aplikasi; teks dari mesin soal di-escape. */
 import type { Titik, VisualP2 } from './pulau2.ts';
 import { CAMILAN, JARING_BANGUN, fmtN, tumbuhN } from './pulau2.ts';
+import { bersumbu, ujung, type Sumbu } from './sumbu.ts';
 
 export interface Alat { benda: (id: string, x: number, y: number, size: number) => string; starPts: (cx: number, cy: number, r: number) => string }
 
@@ -466,19 +467,19 @@ function jaringBangun(b: string): string {
   return s + '</svg>';
 }
 function koord(titik: { n: string; x: number; y: number }[], maks: number, bantu?: boolean): string {
-  const c = Math.min(30, 230 / maks), x0 = 30, W = x0 + maks * c + 20, H = maks * c + 46, y0 = H - 26;
+  const c = Math.min(30, 230 / maks), x0 = 30, W = x0 + maks * c + 22, H = maks * c + 46, y0 = H - 24;
   let s = buka(W, H, 'bidang koordinat');
   for (let i = 0; i <= maks; i++) {
     s += garis(x0 + i * c, y0, x0 + i * c, y0 - maks * c, 'var(--line)', 1) + garis(x0, y0 - i * c, x0 + maks * c, y0 - i * c, 'var(--line)', 1);
     s += teks(x0 + i * c, y0 + 16, i, { size: 11, w: 800 }) + (i ? teks(x0 - 10, y0 - i * c + 4, i, { size: 11, w: 800 }) : '');
   }
-  s += garis(x0, y0, x0 + maks * c + 8, y0, 'var(--ink)', 2.5) + garis(x0, y0, x0, y0 - maks * c - 8, 'var(--ink)', 2.5);
+  s += garis(x0, y0, x0 + maks * c + 8, y0, 'var(--ink)', 2.5) + garis(x0, y0, x0, y0 - maks * c - 8, 'var(--ink)', 2.5) + ujung(x0 + maks * c + 18, y0, 'kanan') + ujung(x0, y0 - maks * c - 18, 'atas');
   titik.forEach((p) => {
     const X = x0 + p.x * c, Y = y0 - p.y * c;
     if (bantu) s += garis(X, Y, X, y0, 'var(--coral)', 1.6, ' stroke-dasharray="4 3"') + garis(X, Y, x0, Y, 'var(--coral)', 1.6, ' stroke-dasharray="4 3"');
     s += '<circle cx="' + r1(X) + '" cy="' + r1(Y) + '" r="6" fill="var(--sea)" stroke="#fff" stroke-width="2"/>' + teks(X + 10, Y - 8, p.n, { size: 13, w: 800, anchor: 'start', fill: 'var(--sea)' });
   });
-  return s + '</svg>';
+  return bersumbu(s + '</svg>', { x: 'ke kanan (mendatar)', y: 'ke atas (tegak)' });
 }
 // ---------- Data ----------
 function tabel(judul: string, kolom: string[], baris: { label: string; n: number }[]): string {
@@ -505,12 +506,12 @@ function pikto2(baris: { id: string; n: number }[], kunci: number, alat: Alat, b
   });
   return s + kotakS(4, H - 28, 150, 24, 'var(--bg)', 'var(--line)', 1, 6) + alat.benda(baris[0]?.id ?? 'apel', 20, H - 16, 18) + teks(34, H - 11, '= ' + kunci + ' anak', { size: 12.5, w: 800, anchor: 'start' }) + '</svg>';
 }
-function batang(judul: string, baris: { label: string; n: number | null }[], maks: number, bantu?: boolean): string {
-  const bw = 40, gap = 16, x0 = 34, ch = 14, W = x0 + baris.length * (bw + gap) + 10, y0 = 26 + maks * ch, H = y0 + 32;
+function batang(judul: string, baris: { label: string; n: number | null }[], maks: number, sumbu: Sumbu, bantu?: boolean): string {
+  const bw = 40, gap = 16, x0 = 34, ch = 14, W = x0 + baris.length * (bw + gap) + 10, y0 = 32 + maks * ch, H = y0 + 24;
   let s = buka(W, H, 'diagram batang ' + judul) + teks(W / 2, 16, judul, { size: 12.5, w: 800 });
   for (let i = 0; i <= maks; i++) {
     const y = y0 - i * ch;
-    s += garis(x0, y, W - 6, y, i ? 'var(--line)' : 'var(--ink)', i ? 1 : 2.2) + teks(x0 - 8, y + 4, i, { size: 10, w: 700, anchor: 'end' });
+    s += garis(x0, y, W - 6, y, i ? 'var(--line)' : 'var(--ink)', i ? 1 : 2.2) + teks(x0 - 8, y + 4, i, { size: 11, w: 800, anchor: 'end' });
   }
   baris.forEach((b, i) => {
     const x = x0 + gap / 2 + i * (bw + gap);
@@ -519,12 +520,12 @@ function batang(judul: string, baris: { label: string; n: number | null }[], mak
       s += kotakS(x, y0 - b.n * ch, bw, b.n * ch, WARNA[i % WARNA.length], 'var(--ink)', 1.5, 2);
       if (bantu) s += garis(x0, y0 - b.n * ch, x, y0 - b.n * ch, 'var(--coral)', 1.6, ' stroke-dasharray="4 3"');
     }
-    s += teks(x + bw / 2, y0 + 16, CAMILAN.find((c) => c.id === b.label)?.nama ?? b.label, { size: b.label.length > 7 ? 9.5 : 11, w: 800 });
+    s += teks(x + bw / 2, y0 + 16, (sumbu.x === 'Camilan' && CAMILAN.find((c) => c.id === b.label)?.nama) || b.label, { size: b.label.length > 7 ? 9.5 : 11, w: 800 });
   });
-  return s + garis(x0, y0, x0, 20, 'var(--ink)', 2.2) + '</svg>';
+  return bersumbu(s + garis(x0, y0, x0, 20, 'var(--ink)', 2.2) + ujung(x0, 14, 'atas') + '</svg>', sumbu);
 }
-function dotplot(judul: string, lo: number, nilai: number[], satuan: string): string {
-  const cw = 46, d = 16, mx = Math.max(...nilai, 1), W = nilai.length * cw + 30, y0 = 26 + mx * d + 8, H = y0 + 40;
+function dotplot(judul: string, lo: number, nilai: number[], satuan: string, sumbu: Sumbu): string {
+  const cw = 46, d = 16, mx = Math.max(...nilai, 1), W = nilai.length * cw + 30, y0 = 26 + mx * d + 8, H = y0 + 26;
   let s = buka(W, H, 'diagram titik ' + judul) + teks(W / 2, 16, judul, { size: 12.5, w: 800 });
   s += garis(10, y0, W - 10, y0, 'var(--ink)', 2.5);
   nilai.forEach((n, i) => {
@@ -532,7 +533,7 @@ function dotplot(judul: string, lo: number, nilai: number[], satuan: string): st
     s += garis(x, y0 - 4, x, y0 + 4, 'var(--ink)', 2) + teks(x, y0 + 20, lo + i, { size: 13, w: 800 });
     for (let k = 0; k < n; k++) s += '<circle cx="' + x + '" cy="' + (y0 - 10 - k * d) + '" r="6.5" fill="var(--sea)"/>' + (satuan === 'nomor' ? teks(x, y0 - 6 - k * d, k + 1, { size: 9, w: 800, fill: '#fff' }) : '');
   });
-  return s + teks(W / 2, H - 4, 'banyak saudara', { size: 10.5, w: 700, fill: 'var(--muted)' }) + '</svg>';
+  return bersumbu(s + '</svg>', sumbu);
 }
 function kantong(isi: Record<string, number>): string {
   const daftar = Object.entries(isi).flatMap(([w, n]) => Array.from({ length: n }, () => w)), W = 260, H = 160;
@@ -574,8 +575,8 @@ export function visualP2(v: VisualP2, alat: Alat): string {
     case 'koord': return koord(v.titik, v.maks, v.bantu);
     case 'tabel': return tabel(v.judul, v.kolom, v.baris);
     case 'pikto2': return pikto2(v.baris, v.kunci, alat, v.bantu);
-    case 'batang': return batang(v.judul, v.baris, v.maks, v.bantu);
-    case 'dotplot': return dotplot(v.judul, v.lo, v.nilai, v.satuan);
+    case 'batang': return batang(v.judul, v.baris, v.maks, v.sumbu, v.bantu);
+    case 'dotplot': return dotplot(v.judul, v.lo, v.nilai, v.satuan, v.sumbu);
     case 'kantong': return kantong(v.isi);
   }
   return '';

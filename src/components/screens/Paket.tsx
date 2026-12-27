@@ -119,7 +119,7 @@ export function Paket() {
           {sudah.length ? <p className="small muted" style={{ marginTop: 8 }}>Sudah dihitung: {sudah.map((x) => (typeof x.jawab === 'number' ? (x.satuan === 'rupiah' ? Rp(x.jawab) : fmtN(x.jawab) + ' ' + x.satuan) : x.jawab)).join(' · ')}</p> : null}
         </div>
         <div className="card vis">
-          <Svg html={G.visual(tampilPakai ? { type: 'batangGanda', judul: 'Pemakaian data 6 bulan (GB)', kategori: P.BULAN6, seri: [{ nama: 'GB', ns: D.pakai }], skala: 2, maks: 14 }
+          <Svg html={G.visual(tampilPakai ? { type: 'batangGanda', judul: 'Pemakaian data 6 bulan', sumbu: { x: 'Bulan', y: 'Pemakaian (GB)' }, kategori: P.BULAN6, seri: [{ nama: 'GB', ns: D.pakai }], skala: 2, maks: 14 }
             : tampilGrafik ? grafikPaket(D, L.id !== 'impas', L.id !== 'impas') : tabelPaket(D, isi))} />
         </div>
         {L.pilihan ? (

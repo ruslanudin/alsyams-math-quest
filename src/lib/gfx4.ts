@@ -3,6 +3,7 @@
 import type { Titik } from './pulau2.ts';
 import { fmtN } from './pulau2.ts';
 import type { VisualP4 } from './pulau4.ts';
+import { bersumbu, namaXY, ujung } from './sumbu.ts';
 
 const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
 const r1 = (x: number) => Math.round(x * 10) / 10;
@@ -214,7 +215,7 @@ function sumbu(maks: number, c: number, x0: number): { s: string; X: (x: number)
   for (let i = 0; i <= n; i++) { const p = x0 + i * c; s += garis(p, x0, p, x0 + n * c, 'var(--line)', 1) + garis(x0, p, x0 + n * c, p, 'var(--line)', 1); }
   s += garis(x0 - 6, oy, x0 + n * c + 6, oy, 'var(--ink)', 2.2) + garis(ox, x0 - 6, ox, x0 + n * c + 6, 'var(--ink)', 2.2);
   for (let v = -maks; v <= maks; v++) if (v) s += teks(ox + v * c, oy + 13, Z(v), { size: 9, w: 800, fill: 'var(--muted)' }) + teks(ox - 5, oy - v * c + 3.5, Z(v), { size: 9, w: 800, fill: 'var(--muted)', anchor: 'end' });
-  s += teks(x0 + n * c + 2, oy - 6, 'x', { size: 12, w: 800, anchor: 'end' }) + teks(ox + 8, x0 + 4, 'y', { size: 12, w: 800, anchor: 'start' });
+  s += namaXY(x0 + n * c + 14, oy, ox, x0 - 14);
   return { s, X: (x) => ox + x * c, Y: (y) => oy - y * c, W };
 }
 function koordBangun(v: Extract<VisualP4, { type: 'koordBangun' }>): string {
@@ -286,28 +287,28 @@ function balokUkur(p: number, l: number, t: number, satuan: string, label?: bool
 
 // ---------- data ----------
 function batangGanda(v: Extract<VisualP4, { type: 'batangGanda' }>): string {
-  const W = 316, x0 = 38, top = 34, ch = 170, H = top + ch + 30, n = v.kategori.length, gw = (W - x0 - 10) / n, bw = Math.min(22, gw / 2 - 6);
+  const W = 316, x0 = 38, top = 40, ch = 170, H = top + ch + 24, n = v.kategori.length, gw = (W - x0 - 10) / n, bw = Math.min(22, gw / 2 - 6);
   const warna = ['#1ca3cc', '#ff9a1a'], Y = (val: number) => top + ch - (val / v.maks) * ch;
   let s = buka(W, H, 'diagram batang ganda ' + v.judul) + teks(W / 2, 14, v.judul, { size: 12.5, w: 800 });
-  v.seri.forEach((sr, i) => { s += kotak(x0 + i * 80, 20, 12, 10, warna[i], 'none', 0, 2) + teks(x0 + 16 + i * 80, 29, sr.nama, { size: 11, w: 800, anchor: 'start' }); });
-  for (let val = 0; val <= v.maks; val += v.skala) s += garis(x0, Y(val), W - 8, Y(val), 'var(--line)', val ? 1 : 2) + teks(x0 - 5, Y(val) + 4, val, { size: 10, w: 800, fill: 'var(--muted)', anchor: 'end' });
+  v.seri.forEach((sr, i) => { s += kotak(x0 + 14 + i * 80, 20, 12, 10, warna[i], 'none', 0, 2) + teks(x0 + 30 + i * 80, 29, sr.nama, { size: 11, w: 800, anchor: 'start' }); });
+  for (let val = 0; val <= v.maks; val += v.skala) s += garis(x0, Y(val), W - 8, Y(val), 'var(--line)', val ? 1 : 2) + teks(x0 - 6, Y(val) + 4, val, { size: 11, w: 800, anchor: 'end' });
   v.kategori.forEach((k, j) => {
     const gx = x0 + j * gw + gw / 2;
     v.seri.forEach((sr, i) => { const x = gx - bw - 2 + i * (bw + 4); s += kotak(x, Y(sr.ns[j]), bw, (sr.ns[j] / v.maks) * ch, warna[i], 'var(--ink)', 1); });
     s += teks(gx, top + ch + 18, k, { size: 11, w: 800 });
   });
-  return s + '</svg>';
+  return bersumbu(s + garis(x0, top - 2, x0, top + ch, 'var(--ink)', 2.2) + garis(x0, top + ch, W - 8, top + ch, 'var(--ink)', 2.2) + ujung(x0, top - 10, 'atas') + '</svg>', v.sumbu);
 }
 function pencar(v: Extract<VisualP4, { type: 'pencar' }>): string {
-  const W = 320, x0 = 44, top = 26, cw = 256, ch = 190, H = top + ch + 44;
+  const W = 320, x0 = 34, top = 34, cw = 270, ch = 190, H = top + ch + 24;
   const X = (x: number) => x0 + (x / v.xmaks) * cw, Y = (y: number) => top + ch - (y / v.ymaks) * ch;
   let s = buka(W, H, 'diagram pencar ' + v.judul) + teks(W / 2, 14, v.judul, { size: 12.5, w: 800 });
-  for (let y = 0; y <= v.ymaks; y += v.ystep) s += garis(x0, Y(y), x0 + cw, Y(y), 'var(--line)', y ? 1 : 2) + (y % (2 * v.ystep) === 0 || v.ymaks / v.ystep <= 6 ? teks(x0 - 5, Y(y) + 4, y, { size: 10, w: 800, fill: 'var(--muted)', anchor: 'end' }) : '');
-  for (let x = 0; x <= v.xmaks; x += v.xstep) s += garis(X(x), top, X(x), top + ch, 'var(--line)', x ? 0.8 : 2) + teks(X(x), top + ch + 14, x, { size: 10, w: 800, fill: 'var(--muted)' });
-  s += teks(x0 + cw / 2, top + ch + 32, v.sx, { size: 11, w: 800 }) + '<text x="12" y="' + (top + ch / 2) + '" transform="rotate(-90 12 ' + (top + ch / 2) + ')" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">' + esc(v.sy) + '</text>';
+  for (let y = 0; y <= v.ymaks; y += v.ystep) s += garis(x0, Y(y), x0 + cw, Y(y), 'var(--line)', y ? 1 : 2) + (y % (2 * v.ystep) === 0 || v.ymaks / v.ystep <= 6 ? teks(x0 - 6, Y(y) + 4, y, { size: 11, w: 800, anchor: 'end' }) : '');
+  for (let x = 0; x <= v.xmaks; x += v.xstep) s += garis(X(x), top, X(x), top + ch, 'var(--line)', x ? 0.8 : 2) + teks(X(x), top + ch + 15, x, { size: 11, w: 800 });
+  s += garis(x0, top - 2, x0, top + ch, 'var(--ink)', 2.2) + garis(x0, top + ch, x0 + cw + 2, top + ch, 'var(--ink)', 2.2) + ujung(x0, top - 10, 'atas') + ujung(x0 + cw + 12, top + ch, 'kanan');
   if (v.garisY != null) s += garis(x0, Y(v.garisY), x0 + cw, Y(v.garisY), 'var(--coral)', 2.4, PUTUS);
   for (const [x, y] of v.titik) s += '<circle cx="' + r1(X(x)) + '" cy="' + r1(Y(y)) + '" r="5.5" fill="#8a5cd6" stroke="#fff" stroke-width="1.5"/>';
-  return s + '</svg>';
+  return bersumbu(s + '</svg>', { x: v.sx, y: v.sy });
 }
 function skalaPeluang(titik: { label: string; p: number }[]): string {
   const W = 316, x0 = 24, lw = W - 48, y = 62, H = 104, X = (p: number) => x0 + p * lw;

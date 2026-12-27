@@ -1312,7 +1312,7 @@ function genD52(): Soal {
   const r = Math.random(), K = pick(KAT_PIE), T = pick(TOTAL_PIE), f = bagiAcak(T, 4, Math.max(2, Math.ceil(T / 12))), u = 360 / T, k = ri(0, 3);
   if (r < 0.5) {
     const batang = r < 0.2, ans = f[k] * u;
-    const vis = batang ? { type: 'batangGanda' as const, judul: K.judul + ' (' + T + ' siswa)', kategori: K.label, seri: [{ nama: 'Siswa', ns: f }], skala: T <= 60 ? 2 : T <= 120 ? 5 : 10, maks: Math.ceil(Math.max(...f) / (T <= 60 ? 2 : T <= 120 ? 5 : 10)) * (T <= 60 ? 2 : T <= 120 ? 5 : 10) }
+    const vis = batang ? { type: 'batangGanda' as const, judul: K.judul + ' (' + T + ' siswa)', sumbu: { x: 'Pilihan', y: 'Banyak siswa' }, kategori: K.label, seri: [{ nama: 'Siswa', ns: f }], skala: T <= 60 ? 2 : T <= 120 ? 5 : 10, maks: Math.ceil(Math.max(...f) / (T <= 60 ? 2 : T <= 120 ? 5 : 10)) * (T <= 60 ? 2 : T <= 120 ? 5 : 10) }
       : { type: 'tabel5' as const, judul: K.judul, baris: [['Pilihan', ...K.label], ['Banyak siswa', ...f.map(String)]] };
     return {
       node: 'd52', kind: batang ? 'batangKeSudut' : 'sudutSektor', prompt: 'Data ini akan dibuat diagram lingkaran. Berapa derajat sudut juring ' + K.label[k] + '?', visual: vis, answer: ans,

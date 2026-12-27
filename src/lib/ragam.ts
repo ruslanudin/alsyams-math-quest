@@ -3,11 +3,12 @@
 import { pick, shuffle } from './acak.ts';
 import * as E from './engine.ts';
 import type { NodeId, Pilihan, Soal } from './engine.ts';
+import { berkonteks, punyaKonteks, soalKonteks } from './konteks.ts';
 import { infoPola, polaDari } from './pola.ts';
 import { punyaAlasan, soalAlasan } from './alasan.ts';
 import { punyaTahap, soalTahap, type Tahap } from './tahap.ts';
 
-export type Kartu = { cara: 'pilih' | 'isi' | 'periksa' | 'alasan'; q: Soal; teman?: Teman } | { cara: 'tahap'; t: Tahap };
+export type Kartu = { cara: 'pilih' | 'isi' | 'periksa' | 'alasan'; q: Soal; teman?: Teman; /** Soal cerita sehari-hari. */ cerita?: boolean } | { cara: 'tahap'; t: Tahap };
 export interface Teman { nama: string; label: string; benar: boolean }
 export const NAMA_CARA: Record<Kartu['cara'], string> = { pilih: 'Pilih jawaban', isi: 'Isi sendiri', periksa: 'Periksa jawaban teman', alasan: 'Beri alasan', tahap: 'Soal bertahap' };
 
@@ -41,6 +42,8 @@ export function bisaDiisi(q: Soal): boolean {
   if (new Set(q.choices.map((c) => urai(c.label)?.post ?? '')).size > 1) return false;
   return true;
 }
+/** Nama jenis soal di atas kartu. */
+export const namaKartu = (k: Kartu): string | undefined => (k.cara !== 'tahap' && k.cerita ? 'Cerita sehari-hari' : k.cara === 'pilih' ? undefined : NAMA_CARA[k.cara]);
 /** Tombol khusus yang perlu ada untuk soal ini. Minus selalu ada mulai Pulau 4, supaya tidak membocorkan tandanya. */
 export function tombolIsi(q: Soal): string[] {
   const semua = q.choices.map((c) => c.label).join(' '), a = q.choices.find((c) => c.v === q.answer)!.label, p = E.ZONA_BY[E.NODE[q.node].zona].pulau;
@@ -128,10 +131,22 @@ function ambil(n: NodeId, ada: Set<string>, cocok: (q: Soal) => boolean, coba = 
   for (let i = 0; i < coba; i++) { const q = E.soal(n); if (!ada.has(tanda(q)) && cocok(q)) return q; }
   return null;
 }
+/** Urutan kartu yang selalu berupa cerita sehari-hari, di setiap level. */
+export const KE_CERITA = 3;
+/** Cerita dari kumpulan cerita, atau soal mesin yang memang berlatar kehidupan sehari-hari. */
+function soalCerita(n: NodeId, ada: Set<string>): Soal | null {
+  const mesin = () => ambil(n, ada, (q) => berkonteks(q) && bisaDiisi(q), 60) ?? ambil(n, ada, berkonteks, 60);
+  if (punyaKonteks(n)) for (let i = 0; i < 20; i++) { const q = soalKonteks(n)!; if (!ada.has(tanda(q))) return { ...q, say: E.lisan(q.prompt) }; }
+  return mesin();
+}
 /** Kartu ke-`i` (mulai 0) dalam satu kali main. `ada` mencatat soal yang sudah keluar. */
 export function kartu(n: NodeId, i: number, ada: Set<string>): Kartu {
   const catat = (k: Kartu): Kartu => { ada.add(k.cara === 'tahap' ? k.t.cerita : k.cara === 'alasan' ? k.q.prompt : tanda(k.q)); return k; };
   const cara = URUTAN[i % URUTAN.length];
+  if (i % URUTAN.length === KE_CERITA) {
+    const q = soalCerita(n, ada);
+    if (q) return catat({ cara: bisaDiisi(q) ? 'isi' : 'pilih', q, cerita: true });
+  }
   if (cara === 'alasan') {
     const boleh = [punyaTahap(n) ? 'tahap' : '', punyaAlasan(n) ? 'alasan' : ''].filter(Boolean), x = boleh.length ? pick(boleh) : '';
     if (x === 'tahap') return catat({ cara: 'tahap', t: soalTahap(n)! });
@@ -143,6 +158,10 @@ export function kartu(n: NodeId, i: number, ada: Set<string>): Kartu {
     const p = q && soalPeriksa(q);
     if (p) { ada.add(tanda(q)); return { cara: 'periksa', ...p }; }
   }
-  if (cara !== 'pilih') { const q = ambil(n, ada, bisaDiisi); if (q) return catat({ cara: 'isi', q }); }
+  if (cara !== 'pilih') {
+    // Isian pertama mendahulukan soal berlatar sehari-hari pada separuh permainan.
+    const q = (Math.random() < 0.5 ? ambil(n, ada, (s) => bisaDiisi(s) && berkonteks(s), 25) : null) ?? ambil(n, ada, bisaDiisi);
+    if (q) return catat({ cara: 'isi', q });
+  }
   return catat({ cara: 'pilih', q: ambil(n, ada, () => true, 15) ?? E.soal(n) });
 }

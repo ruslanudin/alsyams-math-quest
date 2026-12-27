@@ -113,7 +113,7 @@ export function Pesta() {
     </>
   );
   if (!M) return null;
-  const diagram = (data: Record<string, number>) => <div className="card vis"><Svg html={G.visual({ type: 'batang', judul: JUDUL, baris: P.CAMILAN.map((c) => ({ label: c.id, n: data[c.id] })), maks: 12 })} /></div>;
+  const diagram = (data: Record<string, number>) => <div className="card vis"><Svg html={G.visual({ type: 'batang', judul: JUDUL, sumbu: { x: 'Camilan', y: 'Banyak anak' }, baris: P.CAMILAN.map((c) => ({ label: c.id, n: data[c.id] })), maks: 12 })} /></div>;
   if (tahap === 'survei') return (
     <>
       <TopBar />
@@ -178,7 +178,7 @@ export function Pesta() {
 export function HasilPesta({ k }: { k: KaryaPesta }) {
   return (
     <>
-      <div className="card vis"><Svg html={G.visual({ type: 'batang', judul: JUDUL, baris: P.CAMILAN.map((c) => ({ label: c.id, n: k.suara[c.id] })), maks: 12 })} /></div>
+      <div className="card vis"><Svg html={G.visual({ type: 'batang', judul: JUDUL, sumbu: { x: 'Camilan', y: 'Banyak anak' }, baris: P.CAMILAN.map((c) => ({ label: c.id, n: k.suara[c.id] })), maks: 12 })} /></div>
       <div className="struk">
         <div style={{ textAlign: 'center', fontWeight: 700 }}>DAFTAR BELANJA PESTA KELAS<br />untuk {P.MURID} anak</div><hr />
         <table className="daftar" style={{ fontFamily: 'inherit', fontSize: 14 }}>

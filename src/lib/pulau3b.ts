@@ -1,6 +1,7 @@
 /* Alsyams Math Quest: level lanjutan Benteng Pecahan. Desimal sampai perseribuan dan hitungannya, ciri habis dibagi 3 sampai 9,
    persen dari jumlah, zona waktu, isi dan volume, lingkaran dengan jangka, dan diagram garis. Bentuk soalnya sama dengan zona lain.
    Desimal dihitung sebagai bilangan bulat perseribuan, supaya tidak ada galat pembulatan. */
+import type { Sumbu } from './sumbu.ts';
 import { pick, ri, shuffle, susun, susunP } from './acak.ts';
 import type { Calon, InfoNode, Nilai, NodeId, Pilihan, Soal, Visual } from './engine.ts';
 import { fmtN } from './pulau2.ts';
@@ -16,7 +17,7 @@ export type VisualP3b =
   | { type: 'balokIsi'; p: number; l: number; t: number; isi?: boolean }
   | { type: 'garisLingkaran'; unsur: UnsurLingkaran; label?: string }
   | { type: 'lingkaranJajar'; n: number; label?: string }
-  | { type: 'diagramGaris'; judul: string; satuan: string; x: string[]; y: number[]; step: number; maks: number; sorot?: number[] };
+  | { type: 'diagramGaris'; judul: string; sumbu: Sumbu; satuan: string; x: string[]; y: number[]; step: number; maks: number; sorot?: number[] };
 /** Huruf pertama dibesarkan. */
 const besar1 = (s: string) => s[0].toUpperCase() + s.slice(1);
 export type UnsurLingkaran = 'jari' | 'diameter' | 'tali' | 'keliling';
@@ -357,13 +358,13 @@ function genGaris(): Soal {
       node: 'd3g', kind: 'cocokGaris', prompt: 'Data mana yang paling cocok disajikan dengan diagram garis?', visual: null, answer: ans,
       choices: susunP({ v: ans, label: ans, why: null }, L.map((x) => ({ v: x, label: x, why: 'Itu kelompok yang terpisah, tidak berubah dari waktu ke waktu. Diagram batang lebih cocok.' }))),
       hints: ['Diagram garis menghubungkan titik demi titik.', 'Garis penghubung itu masuk akal kalau di antara dua titik juga ada nilainya.', 'Lihat contoh diagram garis ini. Apa yang tertulis di sumbu mendatarnya?', 'Cari data yang diukur berulang kali dari waktu ke waktu.', 'Contoh: panjang bayangan tongkat setiap jam cocok memakai diagram garis. Sekarang coba soalmu.'],
-      hintVisual: { type: 'diagramGaris', judul: 'Suhu di kaki gunung', satuan: '°C', x: ['08', '10', '12', '14'], y: [8, 10, 14, 12], step: 2, maks: 16 },
+      hintVisual: { type: 'diagramGaris', judul: 'Suhu di kaki gunung', sumbu: { x: 'Waktu (pukul)', y: 'Suhu (°C)' }, satuan: '°C', x: ['08', '10', '12', '14'], y: [8, 10, 14, 12], step: 2, maks: 16 },
     };
   }
-  const T = pick([{ judul: 'Suhu di puncak gunung', satuan: '°C', x: ['06', '08', '10', '12', '14', '16'], step: 2, lo: 2, hi: 18, nm: (s: string) => 'pukul ' + s + '.00', apa: 'suhunya' }, { judul: 'Tinggi tanaman', satuan: 'cm', x: ['1', '2', '3', '4', '5', '6'], step: 5, lo: 5, hi: 50, nm: (s: string) => 'minggu ke-' + s, apa: 'tingginya' }, { judul: 'Pengunjung perpustakaan', satuan: 'orang', x: HARI, step: 10, lo: 10, hi: 90, nm: (s: string) => 'hari ' + NAMA_HARI[s], apa: 'pengunjungnya' }]);
+  const T = pick([{ judul: 'Suhu di puncak gunung', sumbu: { x: 'Waktu (pukul)', y: 'Suhu (°C)' }, satuan: '°C', x: ['06', '08', '10', '12', '14', '16'], step: 2, lo: 2, hi: 18, nm: (s: string) => 'pukul ' + s + '.00', apa: 'suhu di puncak gunung' }, { judul: 'Tinggi tanaman', sumbu: { x: 'Minggu ke-', y: 'Tinggi (cm)' }, satuan: 'cm', x: ['1', '2', '3', '4', '5', '6'], step: 5, lo: 5, hi: 50, nm: (s: string) => 'minggu ke-' + s, apa: 'tinggi tanaman' }, { judul: 'Pengunjung perpustakaan', sumbu: { x: 'Hari', y: 'Banyak pengunjung (orang)' }, satuan: 'orang', x: HARI, step: 10, lo: 10, hi: 90, nm: (s: string) => 'hari ' + NAMA_HARI[s], apa: 'banyak pengunjung perpustakaan' }]);
   const naik = T.satuan === 'cm', y: number[] = []; let v = naik ? T.step : T.step * ri(Math.ceil(T.lo / T.step), Math.floor(T.hi / T.step));
   for (let i = 0; i < 6; i++) { y.push(v); const L = [-3, -2, -1, 0, 1, 2, 3].map((k) => v + k * T.step).filter((z) => z >= T.lo && z <= T.hi && (!naik || (z >= v && z - v <= 2 * T.step))); v = pick(L); }
-  const maks = Math.ceil((Math.max(...y) + T.step) / (2 * T.step)) * 2 * T.step, V = (sorot?: number[]): Visual => ({ type: 'diagramGaris', judul: T.judul, satuan: T.satuan, x: T.x, y, step: T.step, maks, sorot }), sat = (z: Nilai) => z + ' ' + T.satuan;
+  const maks = Math.ceil((Math.max(...y) + T.step) / (2 * T.step)) * 2 * T.step, V = (sorot?: number[]): Visual => ({ type: 'diagramGaris', judul: T.judul, sumbu: T.sumbu, satuan: T.satuan, x: T.x, y, step: T.step, maks, sorot }), sat = (z: Nilai) => z + ' ' + T.satuan;
   if (r < 0.48) {
     const i = ri(0, 5), ans = y[i];
     return {
