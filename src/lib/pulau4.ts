@@ -64,7 +64,7 @@ export function nilaiQ(t: string): number {
   return pct ? v / 100 : v;
 }
 /** Bilangan bulat sebagai pilihan (boleh negatif). */
-function susunZ(answer: number, cands: (Calon | null)[], n = 4): Pilihan[] {
+export function susunZ(answer: number, cands: (Calon | null)[], n = 4): Pilihan[] {
   return susunA(answer, bersih(cands), n, { min: -10000000, max: 10000000, fmt: (v) => fmtN(Number(v)) });
 }
 /** Pilihan berupa label. Label bilangan (pecahan, desimal, persen) dibandingkan nilainya, supaya tidak ada dua pilihan yang sama-sama benar. */

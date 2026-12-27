@@ -17,6 +17,7 @@ export type NodeId = 'n1' | 'n2' | 'n3' | 'n4' | 'n5' | 'n6' | 'bonus'
   // Pulau 3, Benteng Pecahan
   | 'b31' | 'b32' | 'b33' | 'b34' | 'b35' | 'b36' | 'b37' | 'b38' | 'b3p' | 'b3o'
   | 'a31' | 'a32' | 'a33' | 'a34' | 'a3n'
+  | 'b5k' | 'b5t' | 'b5r' | 'a5p' | 'u5t' | 'g5j'
   | 'b4e' | 'b4c' | 'b4f' | 'b4d' | 'g4b'
   | 'b3h' | 'b3t' | 'b3d' | 'b3k' | 'b3s' | 'u3z' | 'u3v' | 'g3l' | 'd3g'
   | 'u31' | 'u32' | 'u33' | 'u34' | 'u35' | 'u3t'
@@ -60,6 +61,7 @@ export type Visual =
   | VisualP4
   | VisualP4b
   | VisualP5
+  | VisualP5b
   | VisualP6;
 export interface Soal {
   node: NodeId; kind: string; prompt: string; say?: string; visual: Visual | null;
@@ -88,6 +90,8 @@ import { NODES3B } from './pulau3b.ts';
 import type { VisualP3b } from './pulau3b.ts';
 import { NODES4B } from './pulau4b.ts';
 import type { VisualP4b } from './pulau4b.ts';
+import { NODES5B } from './pulau5b.ts';
+import type { VisualP5b } from './pulau5b.ts';
 import type { VisualP1b } from './pulau1b.ts';
 import { NODES2 } from './pulau2.ts';
 import type { VisualP2 } from './pulau2.ts';
@@ -616,7 +620,7 @@ const NODES1: InfoNode[] = [
     cp: 'Peluang (fase C, dikenalkan lebih awal)', bisa: 'Membedakan hal yang teratur dari hal yang kebetulan, dengan koin dan roda putar',
     rumah: 'Lempar koin 10 kali bersama, catat dengan turus, lalu bandingkan gambar dan angka.' },
 ];
-export const NODES: InfoNode[] = [...NODES1, ...NODES1B, ...NODES2, ...NODES2B, ...NODES3, ...NODES3B, ...NODES4, ...NODES4B, ...NODES5, ...NODES6];
+export const NODES: InfoNode[] = [...NODES1, ...NODES1B, ...NODES2, ...NODES2B, ...NODES3, ...NODES3B, ...NODES4, ...NODES4B, ...NODES5, ...NODES5B, ...NODES6];
 export const NODE = Object.fromEntries(NODES.map((n) => [n.id, n])) as Record<NodeId, InfoNode>;
 
 export interface InfoZona { id: ZonaId; pulau: number; elemen: ZonaId; nama: string; main: NodeId[]; /** Level wajib di kedua jalur yang ditambahkan belakangan. Tidak masuk tangga uji awal, supaya titik mulai pemain lama tidak bergeser. */ sisip?: NodeId[]; bonus: NodeId[]; seq: NodeId[]; syarat: Partial<Record<NodeId, NodeId>>; lencana: string }
@@ -645,10 +649,10 @@ export const ZONA: InfoZona[] = [
   { id: 'geo4', pulau: 4, elemen: 'geo', nama: 'Geometri', main: ['g41', 'g42', 'g43', 'g44'], bonus: ['g4r', 'g4d', 'g4b'], seq: ['g41', 'g42', 'g4b', 'g43', 'g4r', 'g4d', 'g44'], syarat: { g4b: 'g42', g4r: 'g43', g4d: 'g43' }, lencana: 'geo4' },
   { id: 'data4', pulau: 4, elemen: 'data', nama: 'Data dan Peluang', main: ['d41', 'd42', 'd43', 'd44', 'd45'], bonus: ['d4p', 'd4e'], seq: ['d41', 'd42', 'd43', 'd4p', 'd44', 'd45', 'd4e'], syarat: { d4p: 'd43', d4e: 'd45' }, lencana: 'data4' },
   // Pulau 5, Gunung Fungsi
-  { id: 'bilangan5', pulau: 5, elemen: 'bilangan', nama: 'Bilangan', main: ['b51', 'b52', 'b53', 'b54', 'b55', 'b56'], bonus: ['b5s', 'b5d'], seq: ['b51', 'b5s', 'b52', 'b53', 'b54', 'b55', 'b56', 'b5d'], syarat: { b5s: 'b51', b5d: 'b56' }, lencana: 'bilangan5' },
-  { id: 'aljabar5', pulau: 5, elemen: 'aljabar', nama: 'Aljabar', main: ['a51', 'a52', 'a53', 'a54', 'a55'], bonus: ['a5f', 'a5m'], seq: ['a51', 'a52', 'a5f', 'a53', 'a5m', 'a54', 'a55'], syarat: { a5f: 'a52', a5m: 'a53' }, lencana: 'aljabar5' },
-  { id: 'ukur5', pulau: 5, elemen: 'ukur', nama: 'Pengukuran', main: ['u51', 'u52', 'u53', 'u54', 'u55'], bonus: ['u5m', 'u5e'], seq: ['u51', 'u52', 'u5e', 'u53', 'u54', 'u55', 'u5m'], syarat: { u5e: 'u52', u5m: 'u55' }, lencana: 'ukur5' },
-  { id: 'geo5', pulau: 5, elemen: 'geo', nama: 'Geometri', main: ['g51', 'g52', 'g53', 'g54'], bonus: ['g5b', 'g5v'], seq: ['g51', 'g52', 'g53', 'g5v', 'g54', 'g5b'], syarat: { g5v: 'g53', g5b: 'g54' }, lencana: 'geo5' },
+  { id: 'bilangan5', pulau: 5, elemen: 'bilangan', nama: 'Bilangan', main: ['b51', 'b52', 'b53', 'b54', 'b55', 'b56'], bonus: ['b5s', 'b5d', 'b5k', 'b5t', 'b5r'], seq: ['b51', 'b5s', 'b5k', 'b52', 'b5t', 'b53', 'b54', 'b55', 'b56', 'b5r', 'b5d'], syarat: { b5s: 'b51', b5k: 'b51', b5t: 'b52', b5r: 'b56', b5d: 'b56' }, lencana: 'bilangan5' },
+  { id: 'aljabar5', pulau: 5, elemen: 'aljabar', nama: 'Aljabar', main: ['a51', 'a52', 'a53', 'a54', 'a55'], bonus: ['a5f', 'a5m', 'a5p'], seq: ['a51', 'a52', 'a5f', 'a5p', 'a53', 'a5m', 'a54', 'a55'], syarat: { a5f: 'a52', a5p: 'a52', a5m: 'a53' }, lencana: 'aljabar5' },
+  { id: 'ukur5', pulau: 5, elemen: 'ukur', nama: 'Pengukuran', main: ['u51', 'u52', 'u53', 'u54', 'u55'], bonus: ['u5m', 'u5e', 'u5t'], seq: ['u51', 'u5t', 'u52', 'u5e', 'u53', 'u54', 'u55', 'u5m'], syarat: { u5t: 'u51', u5e: 'u52', u5m: 'u55' }, lencana: 'ukur5' },
+  { id: 'geo5', pulau: 5, elemen: 'geo', nama: 'Geometri', main: ['g51', 'g52', 'g53', 'g54'], bonus: ['g5b', 'g5v', 'g5j'], seq: ['g51', 'g52', 'g53', 'g5v', 'g5j', 'g54', 'g5b'], syarat: { g5v: 'g53', g5j: 'g53', g5b: 'g54' }, lencana: 'geo5' },
   { id: 'data5', pulau: 5, elemen: 'data', nama: 'Data dan Peluang', main: ['d51', 'd52', 'd53', 'd54', 'd55'], bonus: ['d5b', 'd5k'], seq: ['d51', 'd52', 'd5b', 'd53', 'd54', 'd55', 'd5k'], syarat: { d5b: 'd52', d5k: 'd55' }, lencana: 'data5' },
   // Pulau 6, Kota Pythagoras
   { id: 'bilangan6', pulau: 6, elemen: 'bilangan', nama: 'Bilangan', main: ['b61', 'b62', 'b63', 'b64', 'b65'], bonus: ['b6m', 'b6b'], seq: ['b61', 'b62', 'b63', 'b64', 'b6b', 'b65', 'b6m'], syarat: { b6b: 'b64', b6m: 'b65' }, lencana: 'bilangan6' },

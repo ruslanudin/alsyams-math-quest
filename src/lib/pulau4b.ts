@@ -17,14 +17,14 @@ export type VisualP4b =
   | { type: 'busurPotong'; ab: number; ra: number; rb: number; label: [string, string, string] }
   | { type: 'duaKaki'; p: number; sA: number; sB: number; tA: number; tB: number; tutup?: boolean };
 
-type Q = [number, number];
+export type Q = [number, number];
 const px = (q: Q) => pec(q[0], q[1]);
-const kali = (x: Q, y: Q): Q => [x[0] * y[0], x[1] * y[1]], bagi = (x: Q, y: Q): Q => [x[0] * y[1], x[1] * y[0]];
-const plus = (x: Q, y: Q): Q => [x[0] * y[1] + y[0] * x[1], x[1] * y[1]], minus = (x: Q, y: Q): Q => [x[0] * y[1] - y[0] * x[1], x[1] * y[1]];
-const kec = (x: Q) => x[0] / x[1];
+export const kali = (x: Q, y: Q): Q => [x[0] * y[0], x[1] * y[1]], bagi = (x: Q, y: Q): Q => [x[0] * y[1], x[1] * y[0]];
+export const plus = (x: Q, y: Q): Q => [x[0] * y[1] + y[0] * x[1], x[1] * y[1]], minus = (x: Q, y: Q): Q => [x[0] * y[1] - y[0] * x[1], x[1] * y[1]];
+export const kec = (x: Q) => x[0] / x[1];
 /** Pecahan murni paling sederhana dengan penyebut lo sampai hi. */
-function murni(lo: number, hi: number): Q { for (;;) { const d = ri(lo, hi), n = ri(1, d - 1); if (fpb(n, d) === 1) return [n, d]; } }
-const pilihQ = (ans: Q, L: ([Q, string] | null)[], pos = '') => {
+export function murni(lo: number, hi: number): Q { for (;;) { const d = ri(lo, hi), n = ri(1, d - 1); if (fpb(n, d) === 1) return [n, d]; } }
+export const pilihQ = (ans: Q, L: ([Q, string] | null)[], pos = '') => {
   const isi: ([Q, string] | null)[] = [...L, [plus(ans, [1, ans[1]]), 'Hampir. Hitung lagi pembilangnya.'], [[ans[0], ans[1] + 1], 'Hampir. Hitung lagi penyebutnya.'], [plus(ans, [1, 1]), 'Kelebihan satu utuh.']];
   return susunQ(px(ans), isi.map((c) => (c && c[0][0] > 0 ? { v: px(c[0]), why: c[1] } : null))).map((c) => (pos ? { ...c, label: c.label + pos } : c));
 };
