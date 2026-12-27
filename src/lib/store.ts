@@ -1,6 +1,6 @@
 /* Keadaan pemain dan aturan kemajuan. Saat ini disimpan di localStorage perangkat;
    lihat src/lib/supabase.ts untuk sinkronisasi ke Supabase setelah login keluarga dibuat. */
-import { ELEMEN, NAMA_PULAU, NODE, PULAU_ISI, ZONA, ZONA_BY, awalBidang, pulauLevel, pulauMain, tangga, zonaPulau, type Harga, type InfoZona, type NodeId, type Pembeli, type ZonaId } from './engine.ts';
+import { wajibZona, ELEMEN, NAMA_PULAU, NODE, PULAU_ISI, ZONA, ZONA_BY, awalBidang, pulauLevel, pulauMain, tangga, zonaPulau, type Harga, type InfoZona, type NodeId, type Pembeli, type ZonaId } from './engine.ts';
 import type { Belanja } from './pulau2.ts';
 import type { RincianTaman, Sel } from './pulau3.ts';
 import type { RuteHarta } from './pulau4.ts';
@@ -112,7 +112,10 @@ export const senin = (s: string) => { const d = parseDay(s); d.setDate(d.getDate
 export const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 // ---------- aturan kemajuan ----------
-export const kuasai = (S: State, id: NodeId) => { const n = S.nodes[id]; return !!n && (n.bintang >= 2 || n.tes); };
+export const kuasai = (S: State, id: NodeId) => { const n = S.nodes[id]; return (!!n && (n.bintang >= 2 || n.tes)) || sisipLewat(S, id); };
+const SISIP = new Set<NodeId>(ZONA.flatMap((z) => z.sisip ?? []));
+/** Level sisipan ikut dianggap dikuasai kalau pulaunya sudah dilampaui lewat uji awal atau gerbang, sama seperti level utamanya. */
+const sisipLewat = (S: State, id: NodeId) => { if (!SISIP.has(id)) return false; const z = ZONA_BY[NODE[id].zona]; return gerbangLulus(S, z.pulau + 1) || (!S.tes?.lewat && pulauLevel(z.elemen, S.tes?.zona?.[z.elemen] ?? 1) > z.pulau); };
 export const gerbangLulus = (S: State, p: number) => !!S.gerbang?.[p]?.lulus;
 /** Zona Pulau 1 selalu terbuka. Zona pulau berikutnya terbuka setelah gerbang pulau itu dilewati,
     atau bila tes penempatan menaruh anak di pulau itu untuk bidang yang sama. */
@@ -144,14 +147,14 @@ export const misiSelesai = (S: State, p: number) => (p === 1 ? S.misi.selesai : 
 export const bonusWajib = (S: State) => !!S.profil && S.profil.mode !== 'nasional';
 /** Level berikutnya yang perlu dikerjakan di satu zona, atau null kalau zona itu sudah selesai. */
 export function posisiZona(S: State, z: InfoZona): NodeId | null {
-  for (const id of z.main) if (!kuasai(S, id)) return id;
+  for (const id of wajibZona(z)) if (!kuasai(S, id)) return id;
   if (bonusWajib(S)) for (const id of z.bonus) if (!kuasai(S, id)) return id;
   return null;
 }
 export const zonaSelesai = (S: State, z: InfoZona) => posisiZona(S, z) === null;
 export const pulauSelesai = (S: State, p: number) => zonaPulau(p).every((z) => zonaSelesai(S, z)) && misiSelesai(S, p);
 /** Persentase level utama zona yang sudah dikuasai. */
-export const persenZona = (S: State, z: InfoZona) => Math.round((z.main.filter((id) => kuasai(S, id)).length / z.main.length) * 100);
+export const persenZona = (S: State, z: InfoZona) => Math.round((wajibZona(z).filter((id) => kuasai(S, id)).length / wajibZona(z).length) * 100);
 /** Pulau tempat anak mulai: nilai tengah titik mulai kelima bidang di uji awal, atau pulau gerbang tertinggi yang sudah lulus.
     Bonus dan misi di pulau sebelumnya tetap bisa dimainkan sebagai latihan tambahan, tapi tidak wajib lagi. */
 export function pulauAwal(S: State): number {

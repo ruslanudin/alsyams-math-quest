@@ -35,6 +35,7 @@ test('soal isian: jawaban benar bisa diketik dengan tombol yang tersedia, dan pe
       if (h && !h.lunak) { assert.equal(h.benar, false, `${q.node}: ${u!.isi} diterima, padahal pengecoh`); assert.ok(h.pesan); }
     }
   }
+  for (const p of ['Hasil 32 + 19 paling dekat dengan …', 'Isi satu ember kira-kira …']) assert.ok(!bisaDiisi({ prompt: p, answer: 50, choices: [{ v: 50, label: '50', why: null }, { v: 40, label: '40', why: 'x' }] } as unknown as Soal), 'taksiran tidak diketik');
   assert.ok(nodes.size > 150, 'hanya ' + nodes.size + ' level yang bisa diisi');
 });
 

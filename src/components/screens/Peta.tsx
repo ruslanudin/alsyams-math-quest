@@ -94,7 +94,7 @@ export function Pulau() {
     if (lebihAwal && no <= pulauAwal(S)) return 'Di bidang ' + zona.nama + ' kamu mulai lebih awal, dari ' + E.NODE[lebihAwal].title + ' di ' + E.PULAU_ISI[E.ZONA_BY[E.NODE[lebihAwal].zona].pulau - 1].nama + '. Zona ini terbuka setelah Gerbang Pulau ' + no + '.';
     if (!buka) return 'Zona ini terbuka setelah kamu lulus Gerbang Pulau ' + no + ' di peta ' + E.PULAU_ISI[no - 2].nama + '.';
     const syarat = zona.syarat[id];
-    return syarat ? 'Level bonus ini terbuka setelah ' + E.NODE[syarat].title + ' dikuasai.' : 'Kuasai level sebelumnya dulu (minimal 2 bintang).';
+    return syarat ? 'Level ini terbuka setelah ' + E.NODE[syarat].title + ' dikuasai.' : 'Kuasai level sebelumnya dulu (minimal 2 bintang).';
   };
   const awal = pulauAwal(S);
   const misiBuka = misiTerbuka(S, no);
@@ -120,7 +120,7 @@ export function Pulau() {
     const N = E.NODE[id], n = S.nodes[id], open = terbuka(S, id), ok = kuasai(S, id), b = n?.bintang ?? 0;
     const tag = N.bonus ? JALUR_DUNIA + (bonusWajib(S) && no >= awal ? ', wajib' : ', pilihan') : n?.tes && !n.bintang ? 'Lulus tes' : '';
     taruh({ tutup: !open, jadi: ok, kini: pos === id && buka },
-      !open ? <Svg html={G.icon('lock', 28)} /> : N.bonus ? <span style={{ fontSize: id === 'bonus' ? 19 : N.short.length > 8 ? 13 : 17 }}>{id === 'bonus' ? '2·5·10' : N.short}</span> : zona.main.indexOf(id) + 1,
+      !open ? <Svg html={G.icon('lock', 28)} /> : N.bonus || zona.sisip?.includes(id) ? <span style={{ fontSize: id === 'bonus' ? 19 : N.short.length > 8 ? 13 : 17 }}>{id === 'bonus' ? '2·5·10' : N.short}</span> : zona.main.indexOf(id) + 1,
       <>
         {open && (b || !tag) ? <span className={s3.bintang}>{[1, 2, 3].map((x) => <img key={x} src={x <= b ? BINTANG : BINTANG0} alt="" />)}</span> : null}
         <span className={s3.nama}>{N.title}</span>
