@@ -7,7 +7,7 @@ import type { Calon, InfoNode, NodeId, Soal, Visual } from './engine.ts';
 export type BentukBagi = 'lingkaran' | 'kotak';
 export type VisualP1b =
   /** Bangun yang dibagi n. `rata` false: potongannya tidak sama besar. */
-  | { type: 'bagi'; b: BentukBagi; n: number; arsir: number; rata: boolean }
+  | { type: 'bagiBentuk'; b: BentukBagi; n: number; arsir: number; rata: boolean }
   /** n benda dalam d kelompok sama banyak. */
   | { type: 'bagiKumpulan'; n: number; d: number; bagi?: boolean }
   | { type: 'pasangan'; n: number }
@@ -238,16 +238,16 @@ function genSetengah(): Soal {
       '3/4': 'Tiga perempat berarti 3 dari 4 bagian diwarnai.', '1/1': 'Satu utuh berarti semuanya diwarnai.',
     };
     return {
-      node: 'nh', kind: 'namaBagian', prompt: 'Berapa bagian yang diwarnai?', visual: { type: 'bagi', b, n, arsir, rata: true }, answer: ans,
+      node: 'nh', kind: 'namaBagian', prompt: 'Berapa bagian yang diwarnai?', visual: { type: 'bagiBentuk', b, n, arsir, rata: true }, answer: ans,
       choices: susunP({ v: ans, label: NAMA_BAGIAN[ans], why: null }, shuffle(Object.keys(NAMA_BAGIAN)).filter((k) => k !== ans).map((k) => ({ v: k, label: NAMA_BAGIAN[k], why: w[k] }))),
       hints: ['Kita mencari nama untuk bagian yang diwarnai.', 'Hitung semua bagiannya dulu. Lalu hitung yang diwarnai.', 'Bandingkan dengan gambar ini. Bangun yang sama dibagi dua sama besar.',
         n === 2 ? 'Semua ada 2 bagian yang sama besar, dan 1 diwarnai.' : arsir === 2 ? 'Semua ada 4 bagian, dan 2 diwarnai. Bandingkan yang diwarnai dengan yang tidak. Sama banyakkah?' : 'Semua ada 4 bagian yang sama besar, dan ' + arsir + ' diwarnai.',
         n === 2 ? 'Contoh: roti dibagi 4 sama besar, lalu 1 potong diambil. Itu seperempat roti. Sekarang coba soalmu.' : 'Contoh: roti dibagi 2 sama besar, lalu 1 potong diambil. Itu setengah roti. Sekarang coba soalmu.'],
-      hintVisual: { type: 'bagi', b, n: 2, arsir: 0, rata: true },
+      hintVisual: { type: 'bagiBentuk', b, n: 2, arsir: 0, rata: true },
     };
   }
   if (r < 0.52) {
-    const n = pick([2, 4]), nama = n === 2 ? 'setengah' : 'seperempat', L = (n1: number, arsir: number, rata: boolean): Visual => ({ type: 'bagi', b, n: n1, arsir, rata });
+    const n = pick([2, 4]), nama = n === 2 ? 'setengah' : 'seperempat', L = (n1: number, arsir: number, rata: boolean): Visual => ({ type: 'bagiBentuk', b, n: n1, arsir, rata });
     return {
       node: 'nh', kind: 'gambarBagian', prompt: 'Gambar mana yang diwarnai ' + nama + '?', visual: null, answer: 'tepat',
       choices: susunP({ v: 'tepat', label: 'Dibagi ' + n + ' sama besar', why: null, gambar: L(n, 1, true) }, shuffle([
@@ -257,7 +257,7 @@ function genSetengah(): Soal {
       ])),
       hints: [besar1(nama) + ' berarti 1 dari ' + n + ' bagian yang sama besar.', 'Periksa dua hal: banyak bagiannya, dan apakah semuanya sama besar.', 'Lihat bangun ini. Bagiannya sama besar.', 'Coret gambar yang bagiannya tidak sama besar. Lalu hitung bagian pada gambar yang tersisa.',
         n === 2 ? 'Contoh: pizza dibagi 4 sama besar dan 1 potong diwarnai. Itu seperempat, bukan setengah. Sekarang coba soalmu.' : 'Contoh: pizza dibagi 2 sama besar dan 1 potong diwarnai. Itu setengah, bukan seperempat. Sekarang coba soalmu.'],
-      hintVisual: { type: 'bagi', b, n, arsir: 0, rata: true },
+      hintVisual: { type: 'bagiBentuk', b, n, arsir: 0, rata: true },
     };
   }
   if (r < 0.8) {
@@ -272,10 +272,10 @@ function genSetengah(): Soal {
   }
   const [besar, kecil, ans] = pick<[string, string, number]>([['satu lingkaran utuh', 'seperempat', 4], ['satu lingkaran utuh', 'setengah', 2], ['setengah lingkaran', 'seperempat', 2]]), n = kecil === 'setengah' ? 2 : 4;
   return {
-    node: 'nh', kind: 'susunBagian', prompt: 'Berapa potong ' + kecil + ' lingkaran untuk menyusun ' + besar + '?', visual: { type: 'bagi', b: 'lingkaran', n, arsir: 1, rata: true }, answer: ans,
+    node: 'nh', kind: 'susunBagian', prompt: 'Berapa potong ' + kecil + ' lingkaran untuk menyusun ' + besar + '?', visual: { type: 'bagiBentuk', b: 'lingkaran', n, arsir: 1, rata: true }, answer: ans,
     choices: susun(ans, [{ v: ans === 4 ? 2 : 4, why: ans === 4 ? 'Dua potong seperempat baru menjadi setengah.' : kecil === 'setengah' ? 'Empat potong setengah menjadi dua lingkaran.' : 'Empat potong seperempat menjadi satu lingkaran utuh.' }, { v: 1, why: 'Satu potong baru ' + kecil + '. Masih kurang.' }, { v: 3, why: 'Coba susun di gambar. Tiga potong ' + (kecil === 'setengah' ? 'terlalu banyak.' : 'belum pas.') }], 4, { max: 8 }),
     hints: ['Kita menyusun ' + besar + ' dari potongan ' + kecil + '.', kecil === 'setengah' ? 'Setengah berarti lingkarannya dibagi sama besar menjadi dua.' : 'Seperempat berarti lingkarannya dibagi sama besar menjadi empat.', 'Lihat gambar. Bagian yang harus tertutup kuberi warna.', 'Hitung potongan yang berwarna satu per satu.', 'Contoh: untuk menyusun dua lingkaran utuh perlu 8 potong seperempat. Sekarang coba soalmu.'],
-    hintVisual: { type: 'bagi', b: 'lingkaran', n, arsir: ans, rata: true },
+    hintVisual: { type: 'bagiBentuk', b: 'lingkaran', n, arsir: ans, rata: true },
   };
 }
 
