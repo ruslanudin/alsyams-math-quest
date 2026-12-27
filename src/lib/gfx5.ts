@@ -3,6 +3,7 @@
 import type { Titik } from './pulau2.ts';
 import { fmtN } from './pulau2.ts';
 import type { VisualP5 } from './pulau5.ts';
+import { bersumbu, namaXY, ujung } from './sumbu.ts';
 
 const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
 const r1 = (x: number) => Math.round(x * 10) / 10;
@@ -93,7 +94,7 @@ function grafik5(v: Extract<VisualP5, { type: 'grafik5' }>): string {
   for (let i = 0; i <= n; i++) { const p = x0 + i * c; s += garis(p, x0, p, x0 + n * c, 'var(--line)', 1) + garis(x0, p, x0 + n * c, p, 'var(--line)', 1); }
   s += garis(x0 - 6, oy, x0 + n * c + 6, oy, 'var(--ink)', 2.2) + garis(ox, x0 - 6, ox, x0 + n * c + 6, 'var(--ink)', 2.2);
   for (let t = -M; t <= M; t += 2) if (t) s += teks(X(t), oy + 14, Z(t), { size: 10, w: 800, fill: 'var(--muted)' }) + teks(ox - 5, Y(t) + 4, Z(t), { size: 10, w: 800, fill: 'var(--muted)', anchor: 'end' });
-  s += teks(x0 + n * c + 2, oy - 6, 'x', { size: 12, w: 800, anchor: 'end' }) + teks(ox + 8, x0 + 4, 'y', { size: 12, w: 800, anchor: 'start' });
+  s += namaXY(x0 + n * c + 14, oy, ox, x0 - 14);
   s += '<clipPath id="kotakGrafik"><rect x="' + x0 + '" y="' + x0 + '" width="' + n * c + '" height="' + n * c + '"/></clipPath>';
   for (const g of v.garis ?? []) { const f = (x: number) => (g.p / g.q) * x + g.c; s += '<g clip-path="url(#kotakGrafik)">' + garis(X(-M - 1), Y(f(-M - 1)), X(M + 1), Y(f(M + 1)), BIRU, 3) + '</g>'; }
   if (v.kurva?.length) s += '<g clip-path="url(#kotakGrafik)"><polyline points="' + pts(v.kurva.map(([x, y]) => [X(x), Y(y)])) + '" fill="none" stroke="' + BIRU + '" stroke-width="3" stroke-linejoin="round"/></g>';
@@ -103,12 +104,12 @@ function grafik5(v: Extract<VisualP5, { type: 'grafik5' }>): string {
 const ribu = (n: number) => (n >= 1000 ? Z(n / 1000) + ' rb' : Z(n));
 export function ukuranGrafikBiaya() { return { W: 324, x0: 50, top: 22, cw: 254, ch: 200 }; }
 function grafikBiaya(v: Extract<VisualP5, { type: 'grafikBiaya' }>): string {
-  const { W, x0, top, cw, ch } = ukuranGrafikBiaya(), H = top + ch + 44, X = (x: number) => x0 + (x / v.xmaks) * cw, Y = (y: number) => top + ch - (y / v.ymaks) * ch;
+  const { W, x0, top, cw, ch } = ukuranGrafikBiaya(), H = top + ch + 24, X = (x: number) => x0 + (x / v.xmaks) * cw, Y = (y: number) => top + ch - (y / v.ymaks) * ch;
   const warna = [BIRU, JINGGA, UNGU];
   let s = buka(W, H, 'grafik biaya: ' + v.garis.map((g) => g.nama).join(' dan '));
-  for (let y = 0; y <= v.ymaks; y += v.ystep) s += garis(x0, Y(y), x0 + cw, Y(y), 'var(--line)', y ? 1 : 2) + teks(x0 - 5, Y(y) + 4, ribu(y), { size: 10, w: 800, fill: 'var(--muted)', anchor: 'end' });
-  for (let x = 0; x <= v.xmaks; x++) s += garis(X(x), top, X(x), top + ch, 'var(--line)', x ? 0.8 : 2) + teks(X(x), top + ch + 14, x, { size: 10, w: 800, fill: 'var(--muted)' });
-  s += teks(x0 + cw / 2, top + ch + 32, 'Pemakaian (GB)', { size: 11, w: 800 }) + teks(6, 14, 'Biaya (Rp)', { size: 11, w: 800, anchor: 'start' });
+  for (let y = 0; y <= v.ymaks; y += v.ystep) s += garis(x0, Y(y), x0 + cw, Y(y), 'var(--line)', y ? 1 : 2) + teks(x0 - 5, Y(y) + 4, ribu(y), { size: 11, w: 800, anchor: 'end' });
+  for (let x = 0; x <= v.xmaks; x++) s += garis(X(x), top, X(x), top + ch, 'var(--line)', x ? 0.8 : 2) + teks(X(x), top + ch + 15, x, { size: 11, w: 800 });
+  s += garis(x0, top - 2, x0, top + ch, 'var(--ink)', 2.2) + garis(x0, top + ch, x0 + cw + 4, top + ch, 'var(--ink)', 2.2) + ujung(x0, top - 10, 'atas') + ujung(x0 + cw + 14, top + ch, 'kanan');
   s += '<clipPath id="kotakBiaya"><rect x="' + x0 + '" y="' + top + '" width="' + cw + '" height="' + ch + '"/></clipPath>';
   v.garis.forEach((g, i) => {
     const y0 = g.tetap, y1 = g.tetap + g.per * v.xmaks, xl = 1.5, yl = Y(g.tetap + g.per * xl), atas = i === 0;
@@ -117,7 +118,7 @@ function grafikBiaya(v: Extract<VisualP5, { type: 'grafikBiaya' }>): string {
   });
   if (v.impas != null && v.garis.length >= 2) { const g = v.garis[0], yi = g.tetap + g.per * v.impas; s += garis(X(v.impas), Y(yi), X(v.impas), top + ch, MERAH, 2, PUTUS) + bulat(X(v.impas), Y(yi), 6, MERAH, '#fff', 2); }
   if (v.tanda != null) s += garis(X(v.tanda), top, X(v.tanda), top + ch, HIJAU, 2.4, PUTUS) + teks(X(v.tanda), top - 6, 'pemakaianmu', { size: 10.5, w: 800, fill: HIJAU });
-  return s + '</svg>';
+  return bersumbu(s + '</svg>', { x: 'Pemakaian (GB)', y: 'Biaya (rupiah)' });
 }
 
 // ---------- garis bilangan pertidaksamaan ----------

@@ -2,6 +2,7 @@
    Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang,
    ditambah level tambahan dan misi Peta Harta Karun. Polanya sama dengan Pulau 1 sampai 3: kunci, pengecoh dengan penjelasan,
    lima tingkat petunjuk (petunjuk 1 sampai 4 tidak menyebut jawaban), dan gambar bantu. Tanpa DOM, supaya bisa diuji dengan Node. */
+import type { Sumbu } from './sumbu.ts';
 import { pick, ri, shuffle, susun as susunA, susunP as susunPA } from './acak.ts';
 import type { Calon as CalonE, InfoNode, Nilai, Pilihan, Soal, Visual } from './engine.ts';
 import { fmtN, type Titik } from './pulau2.ts';
@@ -30,7 +31,7 @@ export type VisualP4 =
   | { type: 'jaringBalok'; p: number; l: number; t: number; satuan: string }
   | { type: 'kongruen'; a: Titik[]; b: Titik[]; na: string[]; nb: string[]; sisiA: (string | null)[]; sudutA?: (string | null)[] }
   | { type: 'balokUkur'; p: number; l: number; t: number; satuan: string; label?: boolean }
-  | { type: 'batangGanda'; judul: string; kategori: string[]; seri: { nama: string; ns: number[] }[]; skala: number; maks: number }
+  | { type: 'batangGanda'; judul: string; sumbu: Sumbu; kategori: string[]; seri: { nama: string; ns: number[] }[]; skala: number; maks: number }
   | { type: 'pencar'; judul: string; sx: string; sy: string; titik: Titik[]; xmaks: number; ymaks: number; xstep: number; ystep: number; garisY?: number }
   | { type: 'skalaPeluang'; titik: { label: string; p: number }[] }
   | { type: 'petaHarta'; maks: number; tempat: { n: string; x: number; y: number }[]; rute?: Titik[]; harta?: Titik | null; skala?: string };
@@ -1360,7 +1361,7 @@ function genD43(): Soal {
     const A = kat.map(() => skala * ri(1, 8)), B = kat.map(() => skala * ri(1, 8)), i = ri(0, 3), selisih = Math.random() < 0.5;
     if (A[i] === B[i]) return genD43();
     const ans = selisih ? Math.abs(A[i] - B[i]) : A.reduce((a, b) => a + b, 0);
-    const vis = { type: 'batangGanda' as const, judul: 'Buku yang dipinjam', kategori: kat, seri: [{ nama: '7A', ns: A }, { nama: '7B', ns: B }], skala, maks };
+    const vis = { type: 'batangGanda' as const, judul: 'Buku yang dipinjam', sumbu: { x: 'Hari', y: 'Banyak buku' }, kategori: kat, seri: [{ nama: '7A', ns: A }, { nama: '7B', ns: B }], skala, maks };
     return {
       node: 'd43', kind: selisih ? 'batangGandaSelisih' : 'batangGandaJumlah', prompt: selisih ? 'Berapa selisih buku yang dipinjam kelas 7A dan 7B pada hari ' + kat[i] + '?' : 'Berapa jumlah buku yang dipinjam kelas 7A selama empat hari itu?', visual: vis, answer: ans,
       choices: susunZ(ans, selisih ? [{ v: A[i] + B[i], why: 'Itu jumlahnya. Selisih = yang besar − yang kecil.' }, { v: Math.max(A[i], B[i]), why: 'Itu batang yang lebih tinggi saja.' }, { v: Math.abs(A[i] - B[i]) / skala, why: 'Setiap garis bernilai ' + skala + ', bukan 1.' }] : [{ v: A.reduce((a, b) => a + b, 0) + B.reduce((a, b) => a + b, 0), why: 'Itu jumlah kedua kelas. Yang ditanya kelas 7A saja.' }, { v: B.reduce((a, b) => a + b, 0), why: 'Itu kelas 7B.' }, { v: A.reduce((a, b) => a + b, 0) / skala, why: 'Setiap garis bernilai ' + skala + ', bukan 1.' }]),

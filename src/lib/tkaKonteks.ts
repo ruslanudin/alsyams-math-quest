@@ -130,7 +130,7 @@ const SD: [string, ElemenTka, () => Cerita][] = [
   ['pinjam', 'data', () => {
     const ns = shuffle([10, 15, 20, 25, 30, 35, 40, 45]).slice(0, 4), H = ['Senin', 'Selasa', 'Rabu', 'Kamis'], tot = ns.reduce((x, y) => x + y, 0);
     const hi = Math.max(...ns), lo = Math.min(...ns), i = ns.indexOf(hi), j = ns.indexOf(lo), kiri = ns[0] + ns[1], kanan = ns[2] + ns[3], banding = kiri > kanan ? 'lebih banyak daripada' : kiri < kanan ? 'lebih sedikit daripada' : 'sama dengan';
-    return { teks: 'Diagram ini menunjukkan banyak buku yang dipinjam dari perpustakaan selama empat hari.', visual: { type: 'batang3', judul: 'Buku yang dipinjam', baris: H.map((label, k) => ({ label, n: ns[k] })), skala: 5, maks: 45 } as Visual, fakta: [
+    return { teks: 'Diagram ini menunjukkan banyak buku yang dipinjam dari perpustakaan selama empat hari.', visual: { type: 'batang3', judul: 'Buku yang dipinjam', sumbu: { x: 'Hari', y: 'Banyak buku' }, baris: H.map((label, k) => ({ label, n: ns[k] })), skala: 5, maks: 45 } as Visual, fakta: [
       f('Buku paling banyak dipinjam pada hari ' + H[i] + '.', 'Buku paling banyak dipinjam pada hari ' + H[(i + 1) % 4] + '.', 'Batang tertinggi ada di hari ' + H[i] + ', yaitu ' + hi + ' buku.'),
       f('Selama empat hari, ' + tot + ' buku dipinjam.', 'Selama empat hari, ' + (tot - 5) + ' buku dipinjam.', ns.join(' + ') + ' = ' + tot + '.'),
       f('Selisih hari paling ramai dan paling sepi adalah ' + (hi - lo) + ' buku.', 'Selisih hari paling ramai dan paling sepi adalah ' + (hi - lo + 5) + ' buku.', H[i] + ' ' + hi + ', ' + H[j] + ' ' + lo + '. Selisihnya ' + (hi - lo) + '.'),

@@ -108,7 +108,7 @@ test('gambar menghitung dengan benar: nilai tempat, ekor bilangan, lingkaran, da
   assert.equal(n(G.visual({ type: 'jumlahAngka', n: 1240, ekor: 3 }), '#ffe9bd'), 3);
   assert.equal(n(G.visual({ type: 'lingkaranJajar', n: 4 }), 'stroke="#1ca3cc"'), 4);
   // Tinggi setiap titik diagram harus sebanding dengan nilainya.
-  const s = G.visual({ type: 'diagramGaris', judul: 'x', satuan: 'y', x: ['1', '2', '3'], y: [10, 30, 20], step: 10, maks: 40 }), t = s.match(/points="([^"]+)"/)![1].split(' ').map((q) => Number(q.split(',')[1]));
+  const s = G.visual({ type: 'diagramGaris', judul: 'x', sumbu: { x: 'a', y: 'b' }, satuan: 'y', x: ['1', '2', '3'], y: [10, 30, 20], step: 10, maks: 40 }), t = s.match(/points="([^"]+)"/)![1].split(' ').map((q) => Number(q.split(',')[1]));
   assert.ok(Math.abs(t[0] - t[1] - 2 * (t[0] - t[2])) < 0.2 && t[0] > t[2]);
   // Koma dan angka jatuh di kolom yang sama untuk semua bilangan.
   const d = G.visual({ type: 'tempatDes', ns: ['1,5', '0,275'] }), x = [...d.matchAll(/<text x="([\d.]+)"[^>]*font-size="26"/g)].map((m) => m[1]); assert.equal(new Set(x).size, 1);

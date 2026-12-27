@@ -1,5 +1,6 @@
 /* Gambar untuk level lanjutan Benteng Pecahan (pulau3b.ts). SVG teks, tanpa DOM. */
 import type { VisualP3b } from './pulau3b.ts';
+import { bersumbu, ujung } from './sumbu.ts';
 
 const f1 = (x: number) => String(Math.round(x * 10) / 10);
 const buka = (w: number, h: number, label: string) => '<svg viewBox="0 0 ' + f1(w) + ' ' + f1(h) + '" width="' + f1(w) + '" role="img" aria-label="' + label + '">';
@@ -86,13 +87,13 @@ function lingkaranJajar(n: number, label?: string): string {
 }
 function diagramGaris(v: Extract<VisualP3b, { type: 'diagramGaris' }>): string {
   const n = v.maks / v.step, rh = Math.max(15, Math.min(24, 180 / n)), x0 = 44, W = 326, y0 = 36, H0 = n * rh, dx = (W - x0 - 14) / v.x.length, X = (i: number) => x0 + dx * (i + 0.5), Y = (z: number) => y0 + H0 - (z / v.step) * rh;
-  let s = buka(W, y0 + H0 + 30, 'diagram garis ' + v.judul) + teks(W / 2, 16, v.judul + ' (' + v.satuan + ')', 14);
+  let s = buka(W, y0 + H0 + 26, 'diagram garis ' + v.judul) + teks(W / 2, 16, v.judul, 14);
   for (let i = 0; i <= n; i++) s += garis(x0, y0 + H0 - i * rh, W - 8, y0 + H0 - i * rh, i ? 'var(--line)' : 'var(--ink)', i ? 1.2 : 2.4) + teks(x0 - 8, y0 + H0 - i * rh + 4.5, i * v.step, 12, 'var(--ink)', 'end');
-  s += garis(x0, y0 - 4, x0, y0 + H0, 'var(--ink)', 2.4) + v.x.map((t, i) => garis(X(i), y0 + H0, X(i), y0 + H0 + 5, 'var(--ink)', 2) + teks(X(i), y0 + H0 + 21, t, 13)).join('');
+  s += garis(x0, y0 - 6, x0, y0 + H0, 'var(--ink)', 2.4) + ujung(x0, y0 - 15, 'atas') + ujung(W, y0 + H0, 'kanan') + v.x.map((t, i) => garis(X(i), y0 + H0, X(i), y0 + H0 + 5, 'var(--ink)', 2) + teks(X(i), y0 + H0 + 21, t, 13)).join('');
   for (const i of new Set(v.sorot ?? [])) s += garis(X(i), y0 + H0, X(i), Y(v.y[i]), MERAH, 2, '5 5');
   s += '<polyline points="' + v.y.map((z, i) => f1(X(i)) + ',' + f1(Y(z))).join(' ') + '" fill="none" stroke="#1ca3cc" stroke-width="3.5" stroke-linejoin="round"/>';
   v.y.forEach((z, i) => { const on = v.sorot?.includes(i); s += '<circle cx="' + f1(X(i)) + '" cy="' + f1(Y(z)) + '" r="' + (on ? 8 : 5.5) + '" fill="' + (on ? '#ff6b4a' : '#0b7a96') + '" stroke="var(--card)" stroke-width="2"/>'; });
-  return s + '</svg>';
+  return bersumbu(s + '</svg>', v.sumbu);
 }
 export function visualP3b(v: VisualP3b): string {
   switch (v.type) {

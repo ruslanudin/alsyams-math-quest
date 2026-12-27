@@ -4,6 +4,7 @@ import type { Titik } from './pulau2.ts';
 import { fmtN } from './pulau2.ts';
 import type { Sel, VisualP3 } from './pulau3.ts';
 import { KOLOM, RUANG3, des, jamT, pec } from './pulau3.ts';
+import { bersumbu, namaXY, ujung, type Sumbu } from './sumbu.ts';
 
 const esc = (s: unknown): string => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
 const r1 = (x: number) => Math.round(x * 10) / 10;
@@ -361,7 +362,7 @@ function koord4(titik: { n: string; x: number; y: number }[], maks: number): str
   for (let i = 0; i <= n; i++) { const p = x0 + i * c; s += garis(p, x0, p, x0 + n * c, 'var(--line)', 1) + garis(x0, p, x0 + n * c, p, 'var(--line)', 1); }
   s += garis(x0 - 6, oy, x0 + n * c + 6, oy, 'var(--ink)', 2.4) + garis(ox, x0 - 6, ox, x0 + n * c + 6, 'var(--ink)', 2.4);
   for (let v = -maks; v <= maks; v++) if (v) s += teks(ox + v * c, oy + 14, fmtN(v), { size: 9.5, w: 800, fill: 'var(--muted)' }) + teks(ox - 6, oy - v * c + 4, fmtN(v), { size: 9.5, w: 800, fill: 'var(--muted)', anchor: 'end' });
-  s += teks(x0 + n * c + 2, oy - 6, 'x', { size: 12, w: 800, anchor: 'end' }) + teks(ox + 8, x0 + 4, 'y', { size: 12, w: 800, anchor: 'start' });
+  s += namaXY(x0 + n * c + 15, oy, ox, x0 - 15);
   if (!titik.length || titik.every((t) => t.n === '?')) [['I', 1, 1], ['II', -1, 1], ['III', -1, -1], ['IV', 1, -1]].forEach(([k, sx, sy]) => { s += teks(ox + (sx as number) * maks * c * 0.6, oy - (sy as number) * maks * c * 0.6 + 8, k as string, { size: 22, w: 800, fill: 'rgba(28,163,204,.45)' }); });
   for (const t of titik) {
     const X = ox + t.x * c, Y = oy - t.y * c;
@@ -392,13 +393,13 @@ function dataMentah(judul: string, nilai: (number | string)[], urut?: boolean): 
   });
   return s + '</svg>';
 }
-function batang3(judul: string, baris: { label: string; n: number }[], skala: number, maks: number, bantu?: boolean): string {
+function batang3(judul: string, baris: { label: string; n: number }[], skala: number, maks: number, sumbu: Sumbu, bantu?: boolean): string {
   const garisN = maks / skala, ch = Math.min(22, 176 / garisN), x0 = 40, bw = baris.length > 4 ? 38 : 46, gap = baris.length > 4 ? 14 : 18;
-  const W = x0 + baris.length * (bw + gap) + 8, y0 = 26 + garisN * ch, H = y0 + 30;
+  const W = x0 + baris.length * (bw + gap) + 8, y0 = 34 + garisN * ch, H = y0 + 24;
   const Y = (v: number) => y0 - (v / skala) * ch;
   let s = buka(W, H, 'diagram batang ' + judul + ', skala ' + skala) + teks(W / 2, 15, judul, { size: 12.5, w: 800 });
   for (let i = 0; i <= garisN; i++) {
-    s += garis(x0, Y(i * skala), W - 4, Y(i * skala), i ? 'var(--line)' : 'var(--ink)', i ? 1.1 : 2.2) + teks(x0 - 6, Y(i * skala) + 4, fmtN(i * skala), { size: 10, w: 700, anchor: 'end' });
+    s += garis(x0, Y(i * skala), W - 4, Y(i * skala), i ? 'var(--line)' : 'var(--ink)', i ? 1.1 : 2.2) + teks(x0 - 6, Y(i * skala) + 4, fmtN(i * skala), { size: 11, w: 800, anchor: 'end' });
     if (i < garisN) s += garis(x0, Y((i + 0.5) * skala), W - 4, Y((i + 0.5) * skala), 'var(--line)', 0.8, ' stroke-dasharray="2 4"');
   }
   baris.forEach((b, i) => {
@@ -407,7 +408,7 @@ function batang3(judul: string, baris: { label: string; n: number }[], skala: nu
     if (bantu) s += garis(x0, Y(b.n), x, Y(b.n), 'var(--coral)', 1.6, ' stroke-dasharray="4 3"');
     s += teks(x + bw / 2, y0 + 15, b.label, { size: b.label.length > 7 ? 8.5 : 10.5, w: 800 });
   });
-  return s + garis(x0, y0, x0, 22, 'var(--ink)', 2.2) + '</svg>';
+  return bersumbu(s + garis(x0, y0, x0, 28, 'var(--ink)', 2.2) + ujung(x0, 19, 'atas') + '</svg>', sumbu);
 }
 function sektorPath(cx: number, cy: number, r: number, a0: number, a1: number): string {
   const p0 = [cx + r * Math.sin(a0), cy - r * Math.cos(a0)], p1 = [cx + r * Math.sin(a1), cy - r * Math.cos(a1)];
@@ -494,7 +495,7 @@ export function visualP3(v: VisualP3): string {
     case 'koord4': return koord4(v.titik, v.maks);
     case 'transGrid': return transGrid(v);
     case 'dataMentah': return dataMentah(v.judul, v.nilai, v.urut);
-    case 'batang3': return batang3(v.judul, v.baris, v.skala, v.maks, v.bantu);
+    case 'batang3': return batang3(v.judul, v.baris, v.skala, v.maks, v.sumbu, v.bantu);
     case 'putar3': return putar3(v.sektor);
     case 'dadu': return dadu(v.sisi);
     case 'lingkaran': return lingkaran(v.judul, v.bagian, v.bantu);

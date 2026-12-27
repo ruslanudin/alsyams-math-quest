@@ -2,6 +2,7 @@
    Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang, ditambah level tambahan
    dan misi Taman Sekolah. Polanya sama dengan Pulau 1 dan 2: kunci, pengecoh dengan penjelasan, lima tingkat petunjuk
    (petunjuk 1 sampai 4 tidak menyebut jawaban), dan gambar bantu. Tanpa DOM, supaya bisa diuji dengan Node. */
+import type { Sumbu } from './sumbu.ts';
 import { pick, ri, shuffle, susun as susunA, susunP as susunPA } from './acak.ts';
 import type { Calon as CalonE, InfoNode, Nilai, Pilihan, Soal, Visual } from './engine.ts';
 import { fmtN, katab, type Titik } from './pulau2.ts';
@@ -36,7 +37,7 @@ export type VisualP3 =
   | { type: 'koord4'; titik: { n: string; x: number; y: number }[]; maks: number }
   | { type: 'transGrid'; w: number; h: number; asal: Sel[]; hasil?: Sel[]; cermin?: { x?: number; y?: number }; pusat?: Sel }
   | { type: 'dataMentah'; judul: string; nilai: (number | string)[]; urut?: boolean }
-  | { type: 'batang3'; judul: string; baris: { label: string; n: number }[]; skala: number; maks: number; bantu?: boolean }
+  | { type: 'batang3'; judul: string; sumbu: Sumbu; baris: { label: string; n: number }[]; skala: number; maks: number; bantu?: boolean }
   | { type: 'putar3'; sektor: string[] }
   | { type: 'dadu'; sisi: number[] }
   | { type: 'lingkaran'; judul: string; bagian: { label: string; n: number }[]; bantu?: boolean }
@@ -1377,18 +1378,22 @@ function genD31(): Soal {
     hintVisual: { type: 'tabel', judul: 'Tabel frekuensi nilai', kolom: ['Nilai', 'Banyak anak'], baris },
   };
 }
-const KONTEKS_BATANG3 = [{ judul: 'Buku dibaca dalam sebulan', label: ['Kelas 5A', 'Kelas 5B', 'Kelas 5C', 'Kelas 5D'] }, { judul: 'Botol plastik terkumpul', label: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] }, { judul: 'Pengunjung perpustakaan', label: ['Januari', 'Februari', 'Maret', 'April'] }];
+const KONTEKS_BATANG3 = [
+  { judul: 'Buku dibaca dalam sebulan', sumbu: { x: 'Kelas', y: 'Banyak buku' }, label: ['Kelas 5A', 'Kelas 5B', 'Kelas 5C', 'Kelas 5D'], tanya: (l: string) => 'Berapa buku yang dibaca ' + l + ' dalam sebulan?', beda: (a: string, b: string) => 'Berapa lebih banyak buku yang dibaca ' + a + ' daripada ' + b + '?', total: 'Berapa buku yang dibaca keempat kelas itu seluruhnya?' },
+  { judul: 'Botol plastik terkumpul', sumbu: { x: 'Hari', y: 'Banyak botol' }, label: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'], tanya: (l: string) => 'Berapa botol plastik yang terkumpul pada hari ' + l + '?', beda: (a: string, b: string) => 'Berapa lebih banyak botol yang terkumpul pada hari ' + a + ' daripada hari ' + b + '?', total: 'Berapa botol yang terkumpul selama lima hari itu?' },
+  { judul: 'Pengunjung perpustakaan', sumbu: { x: 'Bulan', y: 'Banyak pengunjung' }, label: ['Januari', 'Februari', 'Maret', 'April'], tanya: (l: string) => 'Berapa pengunjung perpustakaan pada bulan ' + l + '?', beda: (a: string, b: string) => 'Berapa lebih banyak pengunjung pada bulan ' + a + ' daripada bulan ' + b + '?', total: 'Berapa pengunjung perpustakaan selama empat bulan itu?' },
+];
 function genD32(): Soal {
   const k = pick(KONTEKS_BATANG3), skala = pick([2, 5, 10]), maks = skala * 8;
   const step = skala === 5 ? 5 : skala / 2;
   let ns: number[];
   do { ns = k.label.map(() => ri(2, Math.floor(maks / step)) * step); } while (new Set(ns).size < ns.length);
   const baris = k.label.map((label, i) => ({ label, n: ns[i] }));
-  const r = Math.random(), vis: Visual = { type: 'batang3', judul: k.judul, baris, skala, maks };
+  const r = Math.random(), vis: Visual = { type: 'batang3', judul: k.judul, sumbu: k.sumbu, baris, skala, maks };
   if (r < 0.35) {
     const b = pick(baris), ans = b.n;
     return {
-      node: 'd32', kind: 'bacaBatang3', prompt: 'Berapa nilai untuk ' + b.label + '?', visual: vis, answer: ans,
+      node: 'd32', kind: 'bacaBatang3', prompt: k.tanya(b.label), visual: vis, answer: ans,
       choices: susun(ans, [{ v: ans / skala === Math.floor(ans / skala) ? ans / skala : null, why: 'Itu banyak kotaknya. Setiap garis bernilai ' + skala + '.' }, { v: ans + skala, why: 'Lewat satu garis. Baca garis tepat di puncak batang.' }, { v: ans - step > 0 ? ans - step : null, why: 'Puncak batangnya tepat di garis atau di tengah dua garis. Baca lagi skalanya.' }, { v: ans + 1, why: 'Hampir! Lihat skalanya.' }], 4),
       hints: ['Lihat dulu skala di sumbu tegak: setiap garis naik berapa?', 'Garis skala naik ' + skala + '. Puncak batang bisa tepat di garis atau di tengah dua garis.', 'Lihat garis bantu dari puncak batang ke sumbu.', 'Telusuri puncak batang ' + b.label + ' ke kiri sampai sumbu tegak.', contohLain('Contoh: skala 10 dan puncak batang di tengah 30 dan 40, nilainya 35.')],
       hintVisual: { ...vis, bantu: true } as Visual,
@@ -1397,7 +1402,7 @@ function genD32(): Soal {
   if (r < 0.7) {
     const [a, b] = shuffle(baris).slice(0, 2), [x, y] = a.n > b.n ? [a, b] : [b, a], ans = x.n - y.n;
     return {
-      node: 'd32', kind: 'bedaBatang3', prompt: 'Berapa selisih ' + x.label + ' dan ' + y.label + '?', visual: vis, answer: ans,
+      node: 'd32', kind: 'bedaBatang3', prompt: k.beda(x.label, y.label), visual: vis, answer: ans,
       choices: susun(ans, [{ v: x.n + y.n, why: 'Itu jumlahnya. Selisih berarti dikurangkan.' }, { v: x.n, why: 'Itu nilai ' + x.label + '.' }, { v: ans / skala === Math.floor(ans / skala) && ans / skala !== ans ? ans / skala : null, why: 'Itu selisih banyak kotaknya. Kalikan dengan skala ' + skala + '.' }, { v: ans + skala, why: 'Hampir! Baca lagi kedua batang.' }], 4),
       hints: ['Baca nilai kedua batang dulu.', 'Selisih = nilai yang besar dikurangi nilai yang kecil.', 'Lihat garis bantu dari puncak batang.', 'Baca ' + x.label + ' dan ' + y.label + ' dengan skala ' + skala + ', lalu kurangkan.', contohLain('Contoh: 45 dan 30. Selisihnya 15.')],
       hintVisual: { ...vis, bantu: true } as Visual,
@@ -1405,7 +1410,7 @@ function genD32(): Soal {
   }
   const ans = ns.reduce((s, x) => s + x, 0);
   return {
-    node: 'd32', kind: 'totalBatang3', prompt: 'Berapa jumlah semuanya?', visual: vis, answer: ans,
+    node: 'd32', kind: 'totalBatang3', prompt: k.total, visual: vis, answer: ans,
     choices: susun(ans, [{ v: ns.reduce((s, x) => s + x, 0) / skala === Math.floor(ans / skala) ? ans / skala : null, why: 'Itu jumlah kotaknya. Setiap garis bernilai ' + skala + '.' }, { v: ans - ns[0], why: 'Ada batang yang belum dijumlahkan.' }, { v: Math.max(...ns), why: 'Itu nilai terbesar saja.' }, { v: ans + skala, why: 'Hampir! Baca lagi setiap batang.' }], 4, { max: 1000 }),
     hints: ['Baca nilai setiap batang, lalu jumlahkan.', 'Perhatikan skalanya: setiap garis bernilai ' + skala + '.', 'Lihat garis bantu dari setiap puncak batang.', 'Tulis nilai setiap batang dari kiri ke kanan, lalu jumlahkan.', contohLain('Contoh: 20 + 35 + 15 + 40 = 110.')],
     hintVisual: { ...vis, bantu: true } as Visual,

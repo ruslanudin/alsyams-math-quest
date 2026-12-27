@@ -2,6 +2,7 @@
    Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang,
    ditambah level tambahan dan misi Tangga Pemadam. Polanya sama dengan Pulau 1 sampai 5: kunci, pengecoh dengan penjelasan,
    lima tingkat petunjuk (petunjuk 1 sampai 4 tidak menyebut jawaban), dan gambar bantu. Tanpa DOM, supaya bisa diuji dengan Node. */
+import type { Sumbu } from './sumbu.ts';
 import { pick, ri, shuffle, susun as susunA, susunP as susunPA } from './acak.ts';
 import type { Calon as CalonE, InfoNode, Nilai, NodeId, Pilihan, Soal, Visual } from './engine.ts';
 import { fmtN, type Titik } from './pulau2.ts';
@@ -32,8 +33,8 @@ export type VisualP6 =
   | { type: 'luasModel'; a: string; b: string; isi?: string[] }
   | { type: 'kuadratTitik'; n: number; a: number }
   | { type: 'kurva6'; a: number; titik?: { x: number; y: number }[]; puncak?: boolean }
-  | { type: 'titikData'; judul: string; data: number[]; baru?: number; rata?: number }
-  | { type: 'batangSumbu'; judul: string; kategori: string[]; ns: number[]; dasar: number; langkah: number; maks: number; tak?: boolean }
+  | { type: 'titikData'; judul: string; sumbu: Sumbu; data: number[]; baru?: number; rata?: number }
+  | { type: 'batangSumbu'; judul: string; sumbu: Sumbu; kategori: string[]; ns: number[]; dasar: number; langkah: number; maks: number; tak?: boolean }
   | { type: 'pohon6'; tahap1: { n: string; p: string }[]; tahap2: { n: string; p: string }[] }
   | { type: 'juringWarna'; bagian: { n: string; k: number }[] }
   | { type: 'pemadam6'; d: number; bak: number; hA: number; hB: number; LA?: number | null; LB?: number | null; ld?: string };
@@ -1238,7 +1239,7 @@ function genD61(): Soal {
   return S6('d61', 'geserSemua', (ukur === 'rata-rata' ? 'Rata-rata' : ukur === 'median' ? 'Median' : 'Jangkauan') + ' sekelompok data ' + v + '. Setiap data ' + (kali ? 'dikali 2' : 'ditambah ' + k) + '. Berapa ' + ukur + ' data yang baru?', null, ans,
     susunN(ans, [{ v: kali ? v : ukur === 'jangkauan' ? v + k : v, why: kali ? 'Semua data berubah, jadi ukurannya ikut berubah.' : ukur === 'jangkauan' ? 'Data terbesar dan terkecil sama-sama bertambah, jadi selisihnya tetap.' : 'Semua data naik ' + k + ', jadi ' + ukur + ' ikut naik.' }, { v: kali ? v + 2 : ukur === 'jangkauan' ? v + 2 * k : v * k <= 999 ? v * k : null, why: kali ? 'Setiap data dikali, bukan ditambah.' : 'Setiap data ditambah ' + k + ' satu kali saja.' }, { v: kali ? v * 4 : v - k > 0 ? v - k : null, why: 'Coba dengan data sederhana, misalnya 1, 2, 3.' }]),
     ['Coba dengan data kecil dulu, misalnya 1, 2, 3.', ukur === 'jangkauan' ? 'Jangkauan adalah selisih data terbesar dan terkecil.' : 'Bayangkan semua titik data bergeser bersama.', 'Lihat gambar: semua data bergerak bersama.', kali ? 'Kalau setiap data dikali 2, apa yang terjadi pada ' + ukur + '?' : ukur === 'jangkauan' ? 'Data terbesar dan terkecil bergeser sama jauh. Apakah selisihnya berubah?' : 'Tengah data ikut bergeser sejauh ' + k + '.', 'Contoh: data 1, 2, 3 (rata-rata 2, jangkauan 2) ditambah 10 menjadi 11, 12, 13 (rata-rata 12, jangkauan 2).'],
-    { type: 'titikData', judul: 'Contoh data', data: [1, 2, 2, 3, 5] });
+    { type: 'titikData', judul: 'Contoh data', sumbu: { x: 'Nilai data', y: 'Banyak data' }, data: [1, 2, 2, 3, 5] });
 }
 
 // D62: pencilan dan ukuran pemusatan
@@ -1253,7 +1254,7 @@ function dataPencilan(): { xs: number[]; baru: number } {
 }
 function genD62(): Soal {
   const r = Math.random(), { xs, baru } = dataPencilan(), sm = [...xs, baru], n = sm.length;
-  const K = pick([['Lama belajar 1 hari (jam)', 'jam belajar'], ['Banyak buku yang dibaca', 'buku'], ['Uang jajan (ribu rupiah)', 'ribu rupiah']]), vis: Visual = { type: 'titikData', judul: K[0], data: xs, baru };
+  const K = pick([['Lama belajar 1 hari (jam)', 'jam belajar'], ['Banyak buku yang dibaca', 'buku'], ['Uang jajan (ribu rupiah)', 'ribu rupiah']]), vis: Visual = { type: 'titikData', judul: 'Data beberapa siswa', sumbu: { x: K[0], y: 'Banyak siswa' }, data: xs, baru };
   const R0 = jumlah(xs) / xs.length, R1 = jumlah(sm) / n, m0 = median(xs), m1 = median(sm);
   const opsi = [{ v: 'rata', label: 'Rata-rata' }, { v: 'median', label: 'Median' }, { v: 'modus', label: 'Modus' }];
   if (r < 0.4) {
@@ -1347,9 +1348,9 @@ function genD64(): Soal {
 
 // D65: diagram yang menyesatkan
 function genD65(): Soal {
-  const r = Math.random(), dasar = pick([50, 80, 100, 200]), langkah = pick([2, 5, 10]), kat = pick([['Merek A', 'Merek B'], ['Toko A', 'Toko B'], ['Tim A', 'Tim B']]), judul = pick(['Penjualan (unit)', 'Banyak pendukung', 'Pengunjung (orang)']);
+  const r = Math.random(), dasar = pick([50, 80, 100, 200]), langkah = pick([2, 5, 10]), [judul, benda, tegak] = pick([['Penjualan bulan ini', 'Merek', 'Barang terjual (unit)'], ['Banyak pendukung', 'Tim', 'Pendukung (orang)'], ['Pengunjung hari ini', 'Toko', 'Pengunjung (orang)']]), kat = [benda + ' A', benda + ' B'], sumbu: Sumbu = { x: benda, y: tegak };
   if (r < 0.62) {
-    const a = ri(1, 3), k = ri(2, Math.floor(6 / a) >= 2 ? Math.min(4, Math.floor(6 / a)) : 2), b = a * k, A = dasar + a * langkah, B = dasar + b * langkah, vis: Visual = { type: 'batangSumbu', judul, kategori: kat, ns: [A, B], dasar, langkah, maks: dasar + 6 * langkah };
+    const a = ri(1, 3), k = ri(2, Math.floor(6 / a) >= 2 ? Math.min(4, Math.floor(6 / a)) : 2), b = a * k, A = dasar + a * langkah, B = dasar + b * langkah, vis: Visual = { type: 'batangSumbu', judul, sumbu, kategori: kat, ns: [A, B], dasar, langkah, maks: dasar + 6 * langkah };
     if (r < 0.32) {
       const ans = B - A;
       return S6('d65', 'selisihDiagram', 'Berapa selisih sebenarnya antara ' + kat[1] + ' dan ' + kat[0] + '?', vis, ans,
@@ -1361,8 +1362,8 @@ function genD65(): Soal {
       ['Yang dibandingkan tinggi gambar batangnya, bukan nilainya.', 'Hitung tinggi setiap batang dalam kotak, mulai dari dasar gambar.', 'Lihat garis bantu di belakang batang.', 'Batang ' + kat[0] + ' setinggi ' + a + ' kotak dan batang ' + kat[1] + ' setinggi ' + b + ' kotak. Bagi keduanya.', 'Contoh: nilai 302 dan 310 dengan sumbu mulai dari 300 tampak seperti 1 banding 5, padahal nilainya hampir sama.'], vis);
   }
   const mode = pick(['potong', 'takRata', 'baik']), a = ri(2, 4), b = a + ri(1, 2);
-  const vis: Visual = mode === 'potong' ? { type: 'batangSumbu', judul, kategori: kat, ns: [dasar + a * langkah, dasar + b * langkah], dasar, langkah, maks: dasar + 6 * langkah }
-    : mode === 'takRata' ? { type: 'batangSumbu', judul, kategori: kat, ns: [a * 10, b * 10], dasar: 0, langkah: 10, maks: 60, tak: true } : { type: 'batangSumbu', judul, kategori: kat, ns: [a * 10, b * 10], dasar: 0, langkah: 10, maks: 60 };
+  const vis: Visual = mode === 'potong' ? { type: 'batangSumbu', judul, sumbu, kategori: kat, ns: [dasar + a * langkah, dasar + b * langkah], dasar, langkah, maks: dasar + 6 * langkah }
+    : mode === 'takRata' ? { type: 'batangSumbu', judul, sumbu, kategori: kat, ns: [a * 10, b * 10], dasar: 0, langkah: 10, maks: 60, tak: true } : { type: 'batangSumbu', judul, sumbu, kategori: kat, ns: [a * 10, b * 10], dasar: 0, langkah: 10, maks: 60 };
   return S6('d65', 'cacatDiagram', 'Periksa diagram ini. Manakah pernyataan yang benar?', vis, mode,
     pilihKata(mode, [{ v: 'potong', label: 'Sumbu tegaknya tidak dimulai dari 0', why: 'Lihat angka paling bawah pada sumbu tegak: angkanya 0.' }, { v: 'takRata', label: 'Jarak antarangka di sumbu tegaknya tidak sama', why: 'Angka pada sumbu tegaknya naik dengan jarak yang sama.' }, { v: 'baik', label: 'Sumbu tegaknya sudah benar', why: mode === 'potong' ? 'Lihat angka paling bawah pada sumbu tegak: bukan 0.' : 'Bandingkan jarak antargaris dengan kenaikan angkanya.' }]),
     ['Periksa sumbu tegaknya sebelum membandingkan tinggi batang.', 'Pertama, lihat angka paling bawah. Apakah 0?', 'Kedua, lihat angka-angkanya. Apakah naik dengan jumlah yang sama di setiap garis?', 'Kalau kedua pemeriksaan itu lolos, diagramnya jujur.', 'Contoh: sumbu 0, 10, 20, 50, 100 dengan jarak garis yang sama membuat perbedaan besar tampak kecil.'], vis);

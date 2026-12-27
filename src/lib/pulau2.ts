@@ -2,6 +2,7 @@
    Lima zona sesuai elemen CP: Bilangan, Aljabar, Pengukuran, Geometri, Analisis Data dan Peluang, ditambah level tambahan
    dan misi Pesta Kelas. Polanya sama dengan Pulau 1: kunci, pengecoh dengan penjelasan, lima tingkat petunjuk
    (petunjuk 1 sampai 4 tidak menyebut jawaban), dan gambar bantu. Tanpa DOM, supaya bisa diuji dengan Node. */
+import type { Sumbu } from './sumbu.ts';
 import { pick, ri, shuffle, susun as susunA, susunP as susunPA } from './acak.ts';
 import type { Calon as CalonE, InfoNode, Nilai, NodeId, Pilihan, Soal, Visual } from './engine.ts';
 
@@ -41,8 +42,8 @@ export type VisualP2 =
   | { type: 'koord'; titik: { n: string; x: number; y: number }[]; maks: number; bantu?: boolean }
   | { type: 'tabel'; judul: string; kolom: string[]; baris: { label: string; n: number }[] }
   | { type: 'pikto2'; baris: { id: string; n: number }[]; kunci: number; bantu?: boolean }
-  | { type: 'batang'; judul: string; baris: { label: string; n: number | null }[]; maks: number; bantu?: boolean }
-  | { type: 'dotplot'; judul: string; lo: number; nilai: number[]; satuan: string }
+  | { type: 'batang'; judul: string; sumbu: Sumbu; baris: { label: string; n: number | null }[]; maks: number; bantu?: boolean }
+  | { type: 'dotplot'; judul: string; sumbu: Sumbu; lo: number; nilai: number[]; satuan: string }
   | { type: 'kantong'; isi: Record<string, number> };
 
 // ---------- alat bantu ----------
@@ -1639,10 +1640,11 @@ function genD22(): Soal {
 }
 // D23: diagram batang
 export const HEWAN = ['kucing', 'ikan', 'burung', 'kelinci', 'ayam'];
+const SUMBU_HEWAN: Sumbu = { x: 'Hewan peliharaan', y: 'Banyak murid' }, SUMBU_BUAH: Sumbu = { x: 'Buah', y: 'Banyak anak' };
 const KONTEKS_BATANG = { judul: 'Hewan peliharaan murid kelas 3', kolom: ['Hewan', 'Banyak murid'], label: HEWAN, satuan: 'murid', baca: (l: string) => 'Berapa murid yang memelihara ' + l + '?', paling: (b: boolean) => 'Hewan apa yang paling ' + (b ? 'banyak' : 'sedikit') + ' dipelihara?', beda: (a: string, b: string) => 'Berapa murid lebih banyak yang memelihara ' + a + ' daripada ' + b + '?', total: 'Berapa murid yang ditanya semuanya?' };
 function genD23(): Soal {
   const baris = dataUnik(HEWAN, 1, 12, ri(3, 5));
-  return soalData('d23', 'Batang', baris, KONTEKS_BATANG, { type: 'batang', judul: KONTEKS_BATANG.judul, baris, maks: 12 }, { type: 'batang', judul: KONTEKS_BATANG.judul, baris, maks: 12, bantu: true }, 'Lihat garis bantu di puncak batang, lalu telusuri ke angka di kiri.');
+  return soalData('d23', 'Batang', baris, KONTEKS_BATANG, { type: 'batang', judul: KONTEKS_BATANG.judul, sumbu: SUMBU_HEWAN, baris, maks: 12 }, { type: 'batang', judul: KONTEKS_BATANG.judul, sumbu: SUMBU_HEWAN, baris, maks: 12, bantu: true }, 'Lihat garis bantu di puncak batang, lalu telusuri ke angka di kiri.');
 }
 // D24: menyajikan data dalam diagram batang
 const ubahData = (b: { label: string; n: number }[], cara: number): { label: string; n: number }[] => {
@@ -1667,22 +1669,22 @@ function genD24(): Soal {
     return {
       node: 'd24', kind: dariTurus ? 'turusKeBatang' : 'tabelKeBatang', prompt: 'Diagram batang mana yang cocok dengan ' + (dariTurus ? 'catatan turus' : 'tabel') + ' ini?',
       visual: dariTurus ? { type: 'turus', baris } : { type: 'tabel', judul, kolom: ['Hewan', 'Banyak'], baris }, answer: 'cocok',
-      choices: opsi.map((o, i) => ({ v: o.v, label: 'Diagram ' + 'ABCD'[i], why: o.v === 'cocok' ? null : 'Ada batang yang tingginya tidak sama dengan datanya. Periksa setiap batang satu per satu.', gambar: { type: 'batang', judul, baris: o.data, maks: 12 } as Visual })),
+      choices: opsi.map((o, i) => ({ v: o.v, label: 'Diagram ' + 'ABCD'[i], why: o.v === 'cocok' ? null : 'Ada batang yang tingginya tidak sama dengan datanya. Periksa setiap batang satu per satu.', gambar: { type: 'batang', judul, sumbu: dariTurus ? SUMBU_BUAH : SUMBU_HEWAN, baris: o.data, maks: 12 } as Visual })),
       hints: ['Setiap batang harus setinggi data' + (dariTurus ? ' turusnya' : ' di tabel') + '.', dariTurus ? 'Hitung turus setiap buah dulu. Satu ikat turus berisi 5.' : 'Baca setiap baris tabel dulu.',
         'Lihat diagram dengan garis bantu.', 'Periksa batang ' + baris[0].label + ' di setiap diagram. Coret diagram yang batangnya salah, lalu periksa batang berikutnya.',
         contohLain(() => 'Contoh: kalau tabel menulis kucing 5, batang kucing harus berhenti tepat di garis 5.')],
-      hintVisual: { type: 'batang', judul, baris: baris.map((b, i) => ({ label: b.label, n: i === 0 ? b.n : null })), maks: 12, bantu: true },
+      hintVisual: { type: 'batang', judul, sumbu: dariTurus ? SUMBU_BUAH : SUMBU_HEWAN, baris: baris.map((b, i) => ({ label: b.label, n: i === 0 ? b.n : null })), maks: 12, bantu: true },
     };
   }
   const baris = dataUnik(HEWAN, 2, 11, 3);
   const teks = (d: { label: string; n: number }[]) => d.map((x) => besar1(x.label) + ' ' + x.n).join(', ');
   const salah = [ubahData(baris, 0), ubahData(baris, 1), ubahData(baris, 3)].map(teks).filter((t, i, arr) => t !== teks(baris) && arr.indexOf(t) === i);
   return {
-    node: 'd24', kind: 'batangKeTabel', prompt: 'Data mana yang cocok dengan diagram batang ini?', visual: { type: 'batang', judul: 'Hewan peliharaan', baris, maks: 12 }, answer: teks(baris),
+    node: 'd24', kind: 'batangKeTabel', prompt: 'Data mana yang cocok dengan diagram batang ini?', visual: { type: 'batang', judul: 'Hewan peliharaan', sumbu: SUMBU_HEWAN, baris, maks: 12 }, answer: teks(baris),
     choices: susunP({ v: teks(baris), why: null }, salah.map((t) => ({ v: t, why: 'Ada data yang tidak sama dengan tinggi batangnya. Baca setiap batang lagi.' }))),
     hints: ['Baca tinggi setiap batang, lalu cocokkan dengan pilihan.', 'Telusuri puncak setiap batang ke angka di sumbu kiri.', 'Lihat diagram dengan garis bantu.', 'Baca batang ' + baris[0].label + ' dulu, lalu coret pilihan yang tidak sesuai.',
       contohLain(() => 'Contoh: batang ikan berhenti di garis 4, jadi datanya ikan 4.')],
-    hintVisual: { type: 'batang', judul: 'Hewan peliharaan', baris, maks: 12, bantu: true },
+    hintVisual: { type: 'batang', judul: 'Hewan peliharaan', sumbu: SUMBU_HEWAN, baris, maks: 12, bantu: true },
   };
 }
 // Tambahan: diagram titik (dot plot)
@@ -1690,7 +1692,7 @@ function genD2D(): Soal {
   const r = Math.random(), lo = 0;
   let nilai: number[];
   do { nilai = Array.from({ length: 5 }, () => ri(0, 6)); } while (nilai.filter((x) => x === Math.max(...nilai)).length > 1 || nilai.reduce((s, x) => s + x, 0) < 8);
-  const vis: Visual = { type: 'dotplot', judul: 'Banyak saudara kandung', lo, nilai, satuan: 'saudara' };
+  const vis: Visual = { type: 'dotplot', judul: 'Banyak saudara kandung', sumbu: { x: 'Banyak saudara kandung', y: 'Banyak anak' }, lo, nilai, satuan: 'saudara' };
   const hint3 = 'Lihat diagram titik yang diberi nomor pada setiap titik.';
   if (r < 0.4) {
     const x = ri(0, 4), ans = nilai[x];
