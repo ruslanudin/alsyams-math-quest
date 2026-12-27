@@ -68,7 +68,7 @@ function susunZ(answer: number, cands: (Calon | null)[], n = 4): Pilihan[] {
   return susunA(answer, bersih(cands), n, { min: -10000000, max: 10000000, fmt: (v) => fmtN(Number(v)) });
 }
 /** Pilihan berupa label. Label bilangan (pecahan, desimal, persen) dibandingkan nilainya, supaya tidak ada dua pilihan yang sama-sama benar. */
-function susunQ(jawab: string, cands: ({ v: string | null; why: string } | null)[], k = 4): Pilihan[] {
+export function susunQ(jawab: string, cands: ({ v: string | null; why: string } | null)[], k = 4): Pilihan[] {
   const out: CalonE[] = [], lbl = new Set([jawab]), v0 = nilaiQ(jawab), vals = Number.isFinite(v0) ? [v0] : [];
   for (const c of cands) {
     if (!c || c.v == null || out.length >= k - 1 || lbl.has(c.v)) continue;
