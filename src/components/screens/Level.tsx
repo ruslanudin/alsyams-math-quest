@@ -7,7 +7,7 @@ import { LENCANA, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib
 import { infoPola, kasusAktif } from '@/lib/pola.ts';
 import { misiTopik, polaLevel, tandaiRumah } from '@/lib/topik.ts';
 import { catatHasil, catatJawaban, catatKuasai } from '@/lib/rapor.ts';
-import { NAMA_CARA, kartu, periksaIsi, type Kartu } from '@/lib/ragam.ts';
+import { NAMA_CARA, kartu, namaKartu, periksaIsi, type Kartu } from '@/lib/ragam.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { bagian, tahapKampung, warnaLayar, type Elemen } from '@/lib/kampung.ts';
 import { gambarBagian } from '@/lib/seniKampung.ts';
@@ -73,7 +73,7 @@ export function Level() {
     if (k.cara === 'tahap' || cur.selesai || salah.includes(idx)) return;
     const c = k.q.choices[idx], ok = c.v === k.q.answer;
     catat(ok, idx);
-    if (ok) { setBenar(idx); tepat(el, k.cara === 'periksa' ? k.q.bahas : ''); }
+    if (ok) { setBenar(idx); tepat(el, k.cara === 'periksa' || k.cerita ? k.q.bahas : ''); }
     else { setSalah([...salah, idx]); keliru(c.why ?? 'Belum tepat.'); }
   };
   const kirim = (teks: string, el: Element): boolean => {
@@ -82,12 +82,12 @@ export function Level() {
     if (!h) { setPesan('Tulisannya belum lengkap. Periksa lagi angkanya.'); return false; }
     if (h.lunak) { setPesan(h.pesan); return false; }
     catat(h.benar, h.idx);
-    if (h.benar) { setBenar(h.idx); tepat(el); return true; }
+    if (h.benar) { setBenar(h.idx); tepat(el, k.cerita ? k.q.bahas : ''); return true; }
     if (h.idx >= 0 && !salah.includes(h.idx)) setSalah([...salah, h.idx]);
     keliru(h.pesan);
     return false;
   };
-  const lihatPilihan = () => { if (k.cara === 'isi') { setK({ cara: 'pilih', q: k.q }); setPesan('Ini pilihannya. Coret yang tidak mungkin dulu.'); } };
+  const lihatPilihan = () => { if (k.cara === 'isi') { setK({ ...k, cara: 'pilih' }); setPesan('Ini pilihannya. Coret yang tidak mungkin dulu.'); } };
   const petunjuk = () => {
     if (tier >= petunjukSoal.length || cur.selesai) return;
     const t = tier + 1, h = petunjukSoal[t - 1];
@@ -140,9 +140,9 @@ export function Level() {
             onBuka={() => { catat(false); setCur({ ...cur, pertamaBenar: false, petunjuk: 5 }); }}
             onSelesai={(el, dibuka) => { catat(true); tepat(el, k.t.akhir, dibuka); }} />
         ) : k.cara === 'isi' ? (
-          <KartuIsi key={i} q={k.q} selesai={cur.selesai} hintVis={tier >= 3} jenis={NAMA_CARA.isi} onKirim={kirim} />
+          <KartuIsi key={i} q={k.q} selesai={cur.selesai} hintVis={tier >= 3} jenis={namaKartu(k)!} onKirim={kirim} />
         ) : (
-          <KartuSoal key={i} q={k.q} salah={salah} benar={benar} kunci={cur.selesai} hintVis={tier >= 3} jenis={k.cara === 'pilih' ? undefined : NAMA_CARA[k.cara]} sisipan={k.teman ? <Teman {...k.teman} singkat={k.q.choices.length === 2} /> : undefined} onJawab={jawab} />
+          <KartuSoal key={i} q={k.q} salah={salah} benar={benar} kunci={cur.selesai} hintVis={tier >= 3} jenis={namaKartu(k)} sisipan={k.teman ? <Teman {...k.teman} singkat={k.q.choices.length === 2} /> : undefined} onJawab={jawab} />
         )}
       </div>
       <Mentor pesan={pesan} mood={cur.selesai ? 'riang' : undefined} label={tier && !cur.selesai ? (petunjukSoal.length === 5 ? TINGKAT[tier - 1] : 'Petunjuk') : undefined}>
