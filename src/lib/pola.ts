@@ -309,8 +309,9 @@ export const tertangkap = (S: State): { pola: Pola; tanggal: string }[] =>
 const berisi = (q: Soal, id: string) => jebakanSoal(q).includes(id);
 /** Level yang memuat jebakan ini: tempat anak tertipu lebih dulu, lalu level lain yang sudah terbuka supaya triknya terpakai di tempat baru. */
 export function sumberPola(S: State, id: string): NodeId[] {
-  const punya = (n: NodeId) => { for (let k = 0; k < 25; k++) if (berisi(E.soal(n), id)) return true; return false; };
-  const utama = (S.pola?.[id]?.n ?? []).filter(punya);
+  // Level yang sudah tercatat dicoba lebih lama: jebakannya pasti ada di sana, walau jarang muncul.
+  const punya = (n: NodeId, coba = 25) => { for (let k = 0; k < coba; k++) if (berisi(E.soal(n), id)) return true; return false; };
+  const utama = (S.pola?.[id]?.n ?? []).filter((n) => punya(n, 600));
   const pulau = Math.max(1, ...utama.map((n) => E.ZONA_BY[E.NODE[n].zona].pulau));
   const lain = E.NODES.filter((n) => !utama.includes(n.id) && E.ZONA_BY[n.zona].pulau <= pulau && terbuka(S, n.id) && punya(n.id)).map((n) => n.id);
   return [...utama, ...lain.reverse()];
@@ -318,7 +319,7 @@ export function sumberPola(S: State, id: string): NodeId[] {
 /** Satu soal yang pasti memuat jebakan `id`, atau null bila tidak ditemukan. */
 export function soalPola(id: string, nodes: NodeId[], hindari: Set<string> = new Set()): Soal | null {
   let cadangan: Soal | null = null;
-  for (const n of nodes) for (let k = 0; k < 120; k++) {
+  for (const n of nodes) for (let k = 0; k < 600; k++) {
     const q = E.soal(n);
     if (!berisi(q, id)) continue;
     if (!hindari.has(tandaSoal(q))) return q;
