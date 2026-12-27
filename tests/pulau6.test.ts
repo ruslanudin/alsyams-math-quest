@@ -3,6 +3,7 @@
    transformasi dari rumus koordinat, peluang dari daftar semua hasil), tanpa memakai kunci dari mesin. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { NODES6B } from '../src/lib/pulau6b.ts';
 import * as E from '../src/lib/engine.ts';
 import * as P from '../src/lib/pulau6.ts';
 import * as G from '../src/lib/gfx.ts';
@@ -258,7 +259,7 @@ function hitungUlang(q: Soal): number | string | null {
 }
 
 const ZONA6 = E.zonaPulau(6);
-const NODES6 = E.NODES.filter((n) => E.ZONA_BY[n.zona].pulau === 6);
+const NODES6 = E.NODES.filter((n) => E.ZONA_BY[n.zona].pulau === 6 && !NODES6B.includes(n));
 /** Jenis soal yang pilihannya bilangan bukan bulat: nilainya harus berbeda semua. */
 const bilanganSemua = (q: Soal) => { try { return q.choices.map((c) => nilai(String(c.v))); } catch { return null; } };
 

@@ -10,6 +10,8 @@ import { visualP3b } from './gfx3b.ts';
 import type { VisualP3b } from './pulau3b.ts';
 import { visualP4b } from './gfx4b.ts';
 import type { VisualP4b } from './pulau4b.ts';
+import { visualP6b } from './gfx6b.ts';
+import type { VisualP6b } from './pulau6b.ts';
 import { visualP5b } from './gfx5b.ts';
 import type { VisualP5b } from './pulau5b.ts';
 import type { VisualP1b } from './pulau1b.ts';
@@ -116,7 +118,7 @@ export function visual(v: Visual | null | undefined): string {
     case 'line': return line(v.lo, v.hi, v.mark, v.ask);
     case 'jumps': return jumps(v.seq, v.step);
   }
-  return visualZona(v as VisualZona) || visualP1b(v as VisualP1b, benda) || visualP2(v as VisualP2, { benda, starPts }) || visualP2b(v as VisualP2b) || visualP3(v as VisualP3) || visualP3b(v as VisualP3b) || visualP4(v as VisualP4) || visualP4b(v as VisualP4b) || visualP5(v as VisualP5) || visualP5b(v as VisualP5b) || visualP6(v as VisualP6);
+  return visualZona(v as VisualZona) || visualP1b(v as VisualP1b, benda) || visualP2(v as VisualP2, { benda, starPts }) || visualP2b(v as VisualP2b) || visualP3(v as VisualP3) || visualP3b(v as VisualP3b) || visualP4(v as VisualP4) || visualP4b(v as VisualP4b) || visualP5(v as VisualP5) || visualP5b(v as VisualP5b) || visualP6(v as VisualP6) || visualP6b(v as VisualP6b);
 }
 
 // Barang warung
