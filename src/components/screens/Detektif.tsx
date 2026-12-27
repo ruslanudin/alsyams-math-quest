@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
-import type { HasilSoal, Soal } from '@/lib/engine.ts';
+import type { HasilSoal, NodeId, Soal } from '@/lib/engine.ts';
 import { SOAL_LATIHAN, contohPola, daftarKasus, infoPola, latihanPola, polaDari, selesaiLatihan, tertangkap } from '@/lib/pola.ts';
 import { catatJawaban } from '@/lib/rapor.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
@@ -59,8 +59,8 @@ const isi = (c: E.Pilihan) => (c.gambar ? <span className="jgambar" role="img" a
 /** Latihan untuk satu jebakan: lihat buktinya, pelajari triknya, lalu lima soal yang semuanya memuat jebakan itu. */
 export function Latihan() {
   const { S, ubah, go, data, bacakan } = useGame();
-  const id = String(data.pola ?? ''), P = infoPola(id);
-  const [bukti] = useState(() => (P ? contohPola(S, id) : null));
+  const id = String(data.pola ?? ''), P = infoPola(id), dari = data.node as NodeId | undefined;
+  const [bukti] = useState(() => (P ? contohPola(S, id, dari) : null));
   const [soal, setSoal] = useState<Soal[]>([]);
   const [tahap, setTahap] = useState<'bukti' | 'main' | 'akhir'>('bukti');
   const [i, setI] = useState(0);
@@ -79,7 +79,7 @@ export function Latihan() {
   );
   const AWAL = 'Awas, ada jebakan di setiap soal. Ingat triknya!';
   const bersih = () => { setCur({ pertamaBenar: null, petunjuk: 0, selesai: false }); setSalah([]); setBenar(null); setTier(0); setPesan(AWAL); };
-  const mulai = () => { setSoal(latihanPola(S, id)); setI(0); setHasil([]); bersih(); setTahap('main'); };
+  const mulai = () => { setSoal(latihanPola(S, id, dari)); setI(0); setHasil([]); bersih(); setTahap('main'); };
   const jawab = (idx: number, el: Element) => {
     if (cur.selesai || salah.includes(idx)) return;
     const c = q.choices[idx];

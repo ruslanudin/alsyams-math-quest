@@ -5,8 +5,9 @@ import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { BEKAL, balasPotong, balasTebak, pas, potong, type Bekal as Isi, type Pecahan } from '@/lib/bekal.ts';
 import { infoPola } from '@/lib/pola.ts';
+import { bekalTopik, tandaiRumah } from '@/lib/topik.ts';
 import { rayakanBenar } from '@/lib/perayaan.ts';
-import { Mentor, Svg, useGame } from '../ui.tsx';
+import { KartuSoal, Mentor, Svg, useGame } from '../ui.tsx';
 import s from './Bekal.module.css';
 
 /** Teks dengan pecahan {a/b} yang disusun atas-bawah. */
@@ -121,16 +122,10 @@ function Gelas({ isi, selesai, bilang }: { isi: Isi['rumah'] } & Langkah) {
 
 const NAMA = ['Coba dulu', 'Awas jebakan', 'Pakai di rumah'];
 
-export function Bekal() {
-  const { S, ubah, go, data, bacakan } = useGame();
-  const node = data.node as NodeId, B = BEKAL[node]!;
-  const awal = [B.coba.cerita + ' ' + B.coba.ronde[0].ajak, B.jebak.tanya, 'Tebak dulu dengan karet gelang, baru tuang airnya.'];
-  const [i, setI] = useState(0), [selesai, setSelesai] = useState(false), [pesan, setPesan] = useState(B.coba.cerita + ' Bantu dia menghitung panjangnya.');
-  const bilang = (t: string) => { setPesan(t); bacakan(lisan(t)); };
-  const beres = (t: string) => { bilang(t); setSelesai(true); };
+/** Kerangka bekal: judul, tiga bagian, isi, dan Kapten Syams di bawah. */
+function Rangka({ node, i, pesan, selesai, onLanjut, children }: { node: NodeId; i: number; pesan: string; selesai: boolean; onLanjut: () => void; children: React.ReactNode }) {
+  const { S, ubah, go } = useGame();
   const main = () => { ubah((x) => { x.bekal = { ...(x.bekal ?? {}), [node]: true }; }); go('level', { node, langsung: true }); };
-  const lanjut = () => { setI(i + 1); setSelesai(false); bilang(awal[i + 1]); };
-  const alat = { selesai: beres, bilang };
   return (
     <>
       <div className="wrap main">
@@ -140,12 +135,79 @@ export function Bekal() {
           <button className={'link ' + s.lewat} onClick={main}>{S.bekal?.[node] ? 'Ke level' : 'Lewati'}</button>
         </div>
         <ol className={s.tahap} aria-label={'Bagian ' + (i + 1) + ' dari 3'}>{NAMA.map((x, k) => <li key={x} aria-current={k === i ? 'step' : undefined} className={k < i ? s.lewati : ''}>{x}</li>)}</ol>
-        {i === 0 ? <Jembatan isi={B.coba} {...alat} /> : i === 1 ? <Jebakan isi={B.jebak} {...alat} /> : <Gelas isi={B.rumah} {...alat} />}
+        {children}
       </div>
       <Mentor2 pesan={pesan} mood={selesai ? 'riang' : undefined}>
-        {selesai ? <button className="btn" onClick={i < 2 ? lanjut : main}>{i < 2 ? NAMA[i + 1] : 'Bekal siap, main level'}</button> : null}
+        {selesai ? <button className="btn" onClick={i < 2 ? onLanjut : main}>{i < 2 ? NAMA[i + 1] : 'Bekal siap, main level'}</button> : null}
       </Mentor2>
     </>
+  );
+}
+
+export function Bekal() {
+  const { data } = useGame(), node = data.node as NodeId;
+  return BEKAL[node] ? <Khusus key={node} node={node} /> : <Umum key={node} node={node} />;
+}
+
+/** Bekal yang dirancang khusus dengan alat peraga sendiri. */
+function Khusus({ node }: { node: NodeId }) {
+  const { bacakan } = useGame(), B = BEKAL[node]!;
+  const awal = [B.coba.cerita + ' ' + B.coba.ronde[0].ajak, B.jebak.tanya, 'Tebak dulu dengan karet gelang, baru tuang airnya.'];
+  const [i, setI] = useState(0), [selesai, setSelesai] = useState(false), [pesan, setPesan] = useState(B.coba.cerita + ' Bantu dia menghitung panjangnya.');
+  const bilang = (t: string) => { setPesan(t); bacakan(lisan(t)); };
+  const beres = (t: string) => { bilang(t); setSelesai(true); };
+  const alat = { selesai: beres, bilang };
+  return (
+    <Rangka node={node} i={i} pesan={pesan} selesai={selesai} onLanjut={() => { setI(i + 1); setSelesai(false); bilang(awal[i + 1]); }}>
+      {i === 0 ? <Jembatan isi={B.coba} {...alat} /> : i === 1 ? <Jebakan isi={B.jebak} {...alat} /> : <Gelas isi={B.rumah} {...alat} />}
+    </Rangka>
+  );
+}
+
+/** Bekal umum: contoh dan soal bergambar, bisikan jebakan yang harus dibantah, lalu kegiatan rumah. Tidak dinilai. */
+function Umum({ node }: { node: NodeId }) {
+  const { S, ubah, go, bacakan } = useGame();
+  const [B] = useState(() => bekalTopik(node)), J = B.jebak;
+  const [i, setI] = useState(0), [selesai, setSelesai] = useState(false), [pesan, setPesan] = useState(B.contoh + ' Coba yang ini. Gambarnya sudah Kapten buka.');
+  const [salah, setSalah] = useState<number[]>([]), [ok, setOk] = useState<number | null>(null);
+  const bilang = (t: string) => { setPesan(t); bacakan(E.lisan(t)); };
+  const jawab = (k: number, el: Element) => {
+    const c = B.q.choices[k];
+    if (c.v === B.q.answer) { rayakanBenar(0, el); setOk(k); setSelesai(true); bilang('Betul! Sekarang kamu siap mengenali jebakannya.'); } else { setSalah([...salah, k]); bilang(c.why ?? 'Belum tepat. Lihat gambarnya lagi.'); }
+  };
+  const bantah = (k: number, el: Element) => {
+    const a = J!.alasan[k];
+    if (a.benar) { rayakanBenar(0, el); setOk(k); setSelesai(true); } else setSalah([...salah, k]);
+    bilang(a.balas);
+  };
+  const lanjut = () => {
+    const ke = i === 0 && !J ? 2 : i + 1; setI(ke); setSalah([]); setOk(null); setSelesai(ke === 2);
+    bilang(ke === 1 ? 'Awas, ada jebakan yang berbisik. Bantah dengan alasan yang tepat.' : 'Topik ini juga ada di sekitarmu. Coba bersama keluarga, sebelum atau sesudah main.');
+  };
+  const pola = J?.pola, sudah = S.rumah?.[node];
+  return (
+    <Rangka node={node} i={i} pesan={pesan} selesai={selesai} onLanjut={lanjut}>
+      {i === 0 ? <KartuSoal q={B.q} hintVis salah={salah} benar={ok} kunci={selesai} jenis="Tidak dinilai, coba saja" onJawab={jawab} />
+        : i === 1 && J ? (
+          <div className={'card ' + s.kotak}>
+            <p className={s.soal}>{J.q.prompt.replaceAll('__', '…')}</p>
+            {J.q.visual ? <div className="vis"><Svg html={G.visual(J.q.visual)} /></div> : null}
+            <div className={s.bisik}><Svg html={G.detektif(56)} /><p><small>Bisikan jebakan</small>{J.bisik.gambar ? <Svg html={G.visual(J.bisik.gambar)} /> : <b>{J.bisik.label}</b>}</p></div>
+            <h2 className="h3">Apa yang keliru dari bisikan itu?</h2>
+            <div className={s.alasan}>
+              {J.alasan.map((a, k) => <button key={k} className={'ch txt' + (salah.includes(k) ? ' no' : '') + (ok === k ? ' yes' : '')} disabled={ok !== null || salah.includes(k)} onClick={(e) => bantah(k, e.currentTarget)}>{a.t}</button>)}
+            </div>
+            {ok !== null ? <p className={s.trik}><Svg html={G.detektif(64, 'riang')} /><span><b>Trik lolos dari {J.pola.nama}</b>{J.pola.trik}</span></p> : null}
+          </div>
+        ) : (
+          <div className={'card ' + s.kotak}>
+            <h2 className="h3">Kegiatan di rumah</h2>
+            <p className={s.soal}>{E.NODE[node].rumah}</p>
+            <button className={'btn alt ' + s.centang} aria-pressed={!!sudah} onClick={() => ubah((x) => tandaiRumah(x, node))}>{sudah ? <><Svg html={G.icon('check', 20)} />Sudah kami coba</> : 'Tandai sudah dicoba'}</button>
+            {pola ? <p className="small muted">Untuk orang tua: kesalahan yang perlu diwaspadai di topik ini adalah {pola.ortu}. <button className="link" onClick={() => go('latihan', { pola: pola.id, node })}>Latih di Kantor Detektif</button></p> : null}
+          </div>
+        )}
+    </Rangka>
   );
 }
 /** Mentor dengan pecahan tersusun di dalam kalimatnya. */

@@ -172,11 +172,11 @@ export const POLA: Pola[] = [
     [/^(u4v|u4s|u51|u52|u53|u54|u55|u62|u63|u64|u65)$/, /^Itu (volumenya|luas (permukaannya|selimut|sisi tegak|alasnya))|untuk (volume|luas)|ukuran|Volume (=|tidak hanya)|Luas tidak hanya|bukan volume dibagi/]),
   p('jarijari', 'Jebakan Jari-Jari', 'ukur', 'Jebakan ini menukar jari-jari dengan diameter, atau menyembunyikan π.', 'Tulis r = … dulu sebelum memakai rumus. Diameter dua kali jari-jari.',
     'menukar jari-jari dengan diameter, atau keliru memakai π', 'Ukur diameter piring, lalu kelilingnya dengan tali. Bagi keliling dengan diameter: hasilnya sekitar 3,14.',
-    [/^g6j$/, /garis tengah(\.| lingkarannya)/], [/^g3l$/, /jari-jari|[Dd]iameter/], [/^(u41|u42|u53|u54|u61|u62|u63|u64|u65|u6g|g66)$/, /[Jj]ari-jari|[Dd]iameter|π|r × r|setengah kelilingnya/]),
+    [/^u41$/, /jari-jari|[Dd]iameter|sudah diketahui/], [/^g6j$/, /garis tengah(\.| lingkarannya)/], [/^g3l$/, /jari-jari|[Dd]iameter/], [/^(u41|u42|u53|u54|u61|u62|u63|u64|u65|u6g|g66)$/, /[Jj]ari-jari|[Dd]iameter|π|r × r|setengah kelilingnya/]),
   // ---------- Geometri ----------
   p('jenissudut', 'Jebakan Jenis Sudut', 'geo', 'Jebakan ini memberi nama yang salah pada sudut.', 'Bandingkan dengan pojok buku. Lebih sempit: lancip. Lebih lebar: tumpul. Tepat: siku-siku.',
     'keliru menamai jenis sudut atau pasangan sudut', 'Cari 5 sudut di ruangan, misalnya pintu yang terbuka. Bandingkan dengan pojok buku.',
-    [/^u35$/, /pojok/], [/^gp$/, /[Pp]ojok/], [/^u44$/, /^(Sehadap|Dalam|Luar|Bertolak)|sama besar/], [/^u41$/, /./]),
+    [/^u35$/, /pojok/], [/^gp$/, /[Pp]ojok/], [/^u44$/, /^(Sehadap|Dalam|Luar|Bertolak)|sama besar/]),
   p('sudut', 'Jebakan 180 dan 360', 'geo', 'Jebakan ini menukar jumlah sudut 180° dengan 360°.', 'Garis lurus dan segitiga: 180°. Satu putaran dan segi empat: 360°. Gambar dulu sudutnya.',
     'menukar 180° dan 360° saat mencari sudut', 'Robek ketiga sudut segitiga kertas, lalu susun berdampingan. Hasilnya garis lurus, 180°.',
     [/^(g6s|g6j)$/, /bukan 180/], [/^g5j$/, /180°|siku-siku/], [/^(u35|u3t|u43|u44|g41|g42|g52|g54|g66|g6l|d52|u61|g5b)$/, /^(?!Hitung lagi|Sederhanakan).*(180|360|berpelurus|siku-siku|bukan 90|[Ss]udut (dalam|luar)nya|sudut dalam)/], [/^(g41|g42)$/, /segitiga/]),
@@ -185,7 +185,7 @@ export const POLA: Pola[] = [
     [/^(g34|u5e)$/, /rusuk|sisi|titik sudut/], [/^(g2j|g66)$/, /punya|terdiri atas|jaring-jaring|bertumpuk/]),
   p('ciri', 'Jebakan Mirip Bangun', 'geo', 'Jebakan ini memakai bangun yang mirip untuk mengecohmu.', 'Jangan percaya sekilas. Hitung sisinya, lalu periksa sisi yang sama panjang dan sudut sikunya.',
     'mengenali bangun dari kesannya, belum dari cirinya', 'Cari benda di rumah berbentuk persegi, persegi panjang, dan trapesium. Anak menyebutkan cirinya.',
-    [/^g6j$/, /[Uu]jungnya|keenam titiknya|hanya tiga|menghasilkan segi enam|menjadi empat, bukan|jadi banyaknya|menjadi dua belas/], [/^g4b$/, /lebih tepat|^(Persegi|Belah|Jajar|Trapesium)/], [/^(g1|g2|g21|g22|g23|g24)$/, /sisi|pipih|sudut|bulat|alas|garis|Titik awal/], [/^g3$/, /bentuk/]),
+    [/^u41$/, /./], [/^g6j$/, /[Uu]jungnya|keenam titiknya|hanya tiga|menghasilkan segi enam|menjadi empat, bukan|jadi banyaknya|menjadi dua belas/], [/^g4b$/, /lebih tepat|^(Persegi|Belah|Jajar|Trapesium)/], [/^(g1|g2|g21|g22|g23|g24)$/, /sisi|pipih|sudut|bulat|alas|garis|Titik awal/], [/^g3$/, /bentuk/]),
   p('kirikanan', 'Jebakan Kiri Kanan', 'geo', 'Jebakan ini membalik arah.', 'Tunjuk arahnya dengan tangan sebelum menjawab. Untuk arah angin, mulai dari utara.',
     'membalik arah kiri dan kanan, atau arah mata angin', 'Main navigator: anak memberi petunjuk arah dari kamar ke dapur, dan Anda mengikutinya persis.',
     [/^g4$/, /sebelah/], [/^g33$/, /Arahnya terbalik/], [/^g5b$/, /./]),
@@ -308,10 +308,10 @@ export const tertangkap = (S: State): { pola: Pola; tanggal: string }[] =>
 // ---------- Latihan khusus ----------
 const berisi = (q: Soal, id: string) => jebakanSoal(q).includes(id);
 /** Level yang memuat jebakan ini: tempat anak tertipu lebih dulu, lalu level lain yang sudah terbuka supaya triknya terpakai di tempat baru. */
-export function sumberPola(S: State, id: string): NodeId[] {
+export function sumberPola(S: State, id: string, dari?: NodeId): NodeId[] {
   // Level yang sudah tercatat dicoba lebih lama: jebakannya pasti ada di sana, walau jarang muncul.
   const punya = (n: NodeId, coba = 25) => { for (let k = 0; k < coba; k++) if (berisi(E.soal(n), id)) return true; return false; };
-  const utama = (S.pola?.[id]?.n ?? []).filter((n) => punya(n, 600));
+  const utama = [...new Set([...(dari && E.NODE[dari] ? [dari] : []), ...(S.pola?.[id]?.n ?? [])])].filter((n) => punya(n, 600));
   const pulau = Math.max(1, ...utama.map((n) => E.ZONA_BY[E.NODE[n].zona].pulau));
   const lain = E.NODES.filter((n) => !utama.includes(n.id) && E.ZONA_BY[n.zona].pulau <= pulau && terbuka(S, n.id) && punya(n.id)).map((n) => n.id);
   return [...utama, ...lain.reverse()];
@@ -330,8 +330,8 @@ export function soalPola(id: string, nodes: NodeId[], hindari: Set<string> = new
 export const tandaSoal = (q: Soal) => q.prompt + JSON.stringify(q.visual);
 export const SOAL_LATIHAN = 5;
 /** Lima soal: tiga dari level tempat anak tertipu, dua dari level lain bila ada. */
-export function latihanPola(S: State, id: string): Soal[] {
-  const sumber = sumberPola(S, id), utama = (S.pola?.[id]?.n ?? []).filter((n) => sumber.includes(n)), lain = sumber.filter((n) => !utama.includes(n));
+export function latihanPola(S: State, id: string, dari?: NodeId): Soal[] {
+  const sumber = sumberPola(S, id, dari), utama = [...new Set([...(dari ? [dari] : []), ...(S.pola?.[id]?.n ?? [])])].filter((n) => sumber.includes(n)), lain = sumber.filter((n) => !utama.includes(n));
   const ada = new Set<string>(), out: Soal[] = [];
   for (let i = 0; i < SOAL_LATIHAN; i++) {
     const kolam = i >= 3 && lain.length ? lain.slice(i - 3).concat(lain, utama) : utama.length ? utama.slice(i % utama.length).concat(utama, lain) : lain;
@@ -341,8 +341,8 @@ export function latihanPola(S: State, id: string): Soal[] {
   return out;
 }
 /** Contoh bukti: satu soal beserta pilihan jebakannya. */
-export function contohPola(S: State, id: string): { q: Soal; jebak: Soal['choices'][number]; benar: Soal['choices'][number] } | null {
-  const q = soalPola(id, sumberPola(S, id));
+export function contohPola(S: State, id: string, dari?: NodeId): { q: Soal; jebak: Soal['choices'][number]; benar: Soal['choices'][number] } | null {
+  const q = soalPola(id, sumberPola(S, id, dari));
   if (!q) return null;
   return { q, jebak: q.choices.find((c) => c.v !== q.answer && polaDari(q.node, c.why) === id)!, benar: q.choices.find((c) => c.v === q.answer)! };
 }

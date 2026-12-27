@@ -5,7 +5,7 @@ import * as E from '@/lib/engine.ts';
 import type { HasilSoal, NodeId } from '@/lib/engine.ts';
 import { LENCANA, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib/store.ts';
 import { infoPola, kasusAktif } from '@/lib/pola.ts';
-import { BEKAL } from '@/lib/bekal.ts';
+import { misiTopik, polaLevel, tandaiRumah } from '@/lib/topik.ts';
 import { catatHasil, catatJawaban, catatKuasai } from '@/lib/rapor.ts';
 import { NAMA_CARA, kartu, periksaIsi, type Kartu } from '@/lib/ragam.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
@@ -13,6 +13,7 @@ import { bagian, tahapKampung, warnaLayar, type Elemen } from '@/lib/kampung.ts'
 import { gambarBagian } from '@/lib/seniKampung.ts';
 import { Bintang, KartuSoal, Kaki, Mentor, Svg, useGame } from '../ui.tsx';
 import { KartuIsi, KartuTahap, Teman } from '../Ragam.tsx';
+import sb from './Bekal.module.css';
 
 const PUJI = ['Hebat!', 'Tepat sekali!', 'Keren!', 'Mantap!', 'Pintar!', 'Betul!'];
 const AWAL = 'Coba dulu dengan caramu. Kalau buntu, ada petunjuk untukmu.';
@@ -124,7 +125,7 @@ export function Level() {
         <div className="lvtop">
           <button className="ibtn" onClick={() => go('pulau', { zona: N.zona })} aria-label="Kembali ke pulau"><Svg html={G.icon('back')} /></button>
           <h1>{N.title}</h1>
-          {BEKAL[node] ? <button className="chip tekan" onClick={() => go('bekal', { node })}>Bekal</button> : null}
+          <button className="chip tekan" onClick={() => go('bekal', { node })}>Bekal</button>
           <div className="dots" role="img" aria-label={'Soal ' + (i + 1) + ' dari ' + SOAL_PER_LEVEL}>
             {Array.from({ length: SOAL_PER_LEVEL }, (_, k) => {
               const h = hasil[k];
@@ -158,6 +159,22 @@ export function Level() {
   );
 }
 
+/** Topik yang sama di tempat lain: bekal, jebakan, misi pulau, dan rumah. */
+function TopikLanjut({ node, bekal }: { node: NodeId; bekal: boolean }) {
+  const { S, ubah, go } = useGame();
+  const [pola] = useState(() => polaLevel(node)), misi = misiTopik(node), buka = misi && misiTerbuka(S, misi.pulau), sudah = S.rumah?.[node];
+  return (
+    <section className={'card ' + sb.lanjutan}>
+      <h2 className="h3">Topik ini berlanjut</h2>
+      {bekal ? <div><span><b>Bekal Kapten</b>Contoh bergambar yang tidak dinilai.</span><button className="kecil" onClick={() => go('bekal', { node })}>Buka</button></div> : null}
+      {pola ? <div><span><b>{pola.nama}</b>Jebakan yang sering bersembunyi di topik ini.</span><button className="kecil" onClick={() => go('latihan', { pola: pola.id, node })}>Tangkap</button></div> : null}
+      {misi ? <div><span><b>{misi.nama}</b>Di misi ini kamu memakainya untuk {misi.untuk}.{buka ? '' : ' Misinya belum terbuka.'}</span>{buka ? <button className="kecil" onClick={() => go(LAYAR_MISI[misi.pulau - 1])}>Mainkan</button> : null}</div> : null}
+      <div><span><b>Di rumah</b>{E.NODE[node].rumah}</span><button className="kecil" aria-pressed={!!sudah} onClick={() => ubah((x) => tandaiRumah(x, node))}>{sudah ? 'Sudah dicoba' : 'Tandai'}</button></div>
+    </section>
+  );
+}
+const LAYAR_MISI = ['misi', 'pesta', 'taman', 'harta', 'paket', 'pemadam'] as const;
+
 export function LevelAkhir() {
   const { S, go, data } = useGame();
   const jebak = typeof data.kasus === 'string' && kasusAktif(S, data.kasus) ? infoPola(data.kasus) : undefined;
@@ -190,6 +207,7 @@ export function LevelAkhir() {
           <button className="btn alt" onClick={() => go('level', { node })}>Main lagi</button>
           <button className="btn" onClick={() => go('pulau', { zona: E.NODE[node].zona })} autoFocus>Ke peta pulau</button>
         </div>
+        <TopikLanjut node={node} bekal={b < 3} />
       </div>
       <Kaki />
     </>
