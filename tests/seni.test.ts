@@ -32,3 +32,12 @@ test('setiap nama gambar soal hanya dipakai satu pulau, supaya gambarnya tidak t
   }
   assert.ok(asal.size > 80, String(asal.size));
 });
+
+test('nomor pada pilihan bergambar mengikuti urutannya, jadi tidak membocorkan kunci ke pembaca layar', () => {
+  const kunci = new Map<string, Set<string>>();
+  for (const n of E.NODES) for (let i = 0; i < 300; i++) {
+    const q = E.soal(n.id), L = q.choices.map((c) => c.label); if (!q.choices.every((c) => c.gambar) || !L.every((x) => / (\d|[A-D])$/.test(x))) continue;
+    const k = n.id + ' ' + q.kind; if (!kunci.has(k)) kunci.set(k, new Set()); kunci.get(k)!.add(q.choices.find((c) => c.v === q.answer)!.label);
+  }
+  assert.ok(kunci.size > 5); for (const [k, L] of kunci) assert.ok(L.size > 1, 'kunci selalu bernomor sama: ' + k);
+});
