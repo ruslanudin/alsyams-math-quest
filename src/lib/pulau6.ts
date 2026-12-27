@@ -1254,7 +1254,7 @@ function dataPencilan(): { xs: number[]; baru: number } {
 }
 function genD62(): Soal {
   const r = Math.random(), { xs, baru } = dataPencilan(), sm = [...xs, baru], n = sm.length;
-  const K = pick([['Lama belajar 1 hari (jam)', 'jam belajar'], ['Banyak buku yang dibaca', 'buku'], ['Uang jajan (ribu rupiah)', 'ribu rupiah']]), vis: Visual = { type: 'titikData', judul: 'Data beberapa siswa', sumbu: { x: K[0], y: 'Banyak siswa' }, data: xs, baru };
+  const K = pick([['Lama belajar 1 minggu (jam)', 'jam belajar'], ['Banyak buku yang dibaca', 'buku'], ['Uang jajan (ribu rupiah)', 'ribu rupiah']]), vis: Visual = { type: 'titikData', judul: 'Data beberapa siswa', sumbu: { x: K[0], y: 'Banyak siswa' }, data: xs, baru };
   const R0 = jumlah(xs) / xs.length, R1 = jumlah(sm) / n, m0 = median(xs), m1 = median(sm);
   const opsi = [{ v: 'rata', label: 'Rata-rata' }, { v: 'median', label: 'Median' }, { v: 'modus', label: 'Modus' }];
   if (r < 0.4) {
