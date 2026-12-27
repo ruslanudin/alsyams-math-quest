@@ -3,6 +3,7 @@
    peluang dari isi kantong, dadu, dan piringan), tanpa memakai kunci dari mesin. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { NODES4B } from '../src/lib/pulau4b.ts';
 import * as E from '../src/lib/engine.ts';
 import * as P from '../src/lib/pulau4.ts';
 import * as G from '../src/lib/gfx.ts';
@@ -248,7 +249,7 @@ function hitungUlang(q: Soal): number | string | null {
 }
 
 const ZONA4 = E.zonaPulau(4);
-const NODES4 = E.NODES.filter((n) => E.ZONA_BY[n.zona].pulau === 4);
+const NODES4 = E.NODES.filter((n) => E.ZONA_BY[n.zona].pulau === 4 && !NODES4B.includes(n));
 /** Jenis soal yang pilihannya bilangan pecahan, desimal, atau persen: nilainya harus berbeda semua. */
 const NILAI_KIND = /^(pecKeDes|pecKePersen|tambahDesZ|kurangDesZ|kaliPangkat10|bagiPangkat10|bulatkanDes|komplemen|bentukPeluang|peluangKantong|peluangDadu|peluangPutar|peluangEksperimen)$/;
 

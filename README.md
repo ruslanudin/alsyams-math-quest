@@ -48,10 +48,10 @@ Level "Setengah dan seperempat" wajib di kedua jalur tetapi tidak masuk tangga u
 
 | Zona | Level wajib | Level tambahan (Jalur Dunia) |
 | --- | --- | --- |
-| Bilangan | Bilangan bulat pada garis bilangan, tambah dan kurang bilangan bulat (termasuk suhu), kali dan bagi bilangan bulat, bilangan rasional (pecahan, desimal, persen), pangkat dan akar, rasio dan pembagian dengan rasio, skala peta, laju (kecepatan, harga satuan, debit) | Urutan operasi dengan bilangan bulat, pangkat 10 dan pembulatan desimal |
+| Bilangan | Bilangan bulat pada garis bilangan, tambah dan kurang bilangan bulat (termasuk suhu), kali dan bagi bilangan bulat, bilangan rasional (pecahan, desimal, persen), pangkat dan akar, rasio dan pembagian dengan rasio, skala peta, laju (kecepatan, harga satuan, debit) | Urutan operasi dengan bilangan bulat, pangkat 10 dan pembulatan desimal, hitung cerdas, pecahan campuran, pecahan kali dan bagi pecahan, desimal kali dan bagi desimal |
 | Aljabar | Bentuk aljabar (koefisien, konstanta, substitusi), menyederhanakan dan menjabarkan, kalimat menjadi bentuk aljabar dan rumus sederhana, persamaan linear satu variabel satu langkah, persamaan dua langkah dan soal cerita | Rumus suku ke-n, mesin fungsi |
 | Pengukuran | Unsur lingkaran, keliling lingkaran, hubungan sudut (pelurus, bertolak belakang, sekitar titik), sudut pada garis sejajar, konversi satuan luas dan hektare | Volume kubus dan balok, luas permukaan |
-| Geometri | Segi banyak beraturan (nama, simetri, sudut luar), jumlah sudut dalam segi banyak, koordinat Kartesius (jarak dan geser), simetri dan kongruensi | Pencerminan terhadap sumbu dan putaran terhadap titik asal, dilatasi bilangan bulat dari titik asal |
+| Geometri | Segi banyak beraturan (nama, simetri, sudut luar), jumlah sudut dalam segi banyak, koordinat Kartesius (jarak dan geser), simetri dan kongruensi | Pencerminan terhadap sumbu dan putaran terhadap titik asal, dilatasi bilangan bulat dari titik asal, menggambar bangun dengan jangka dan busur |
 | Data dan Peluang | Jenis data, pertanyaan statistik dan sampel, rata-rata, median, modus, jangkauan (termasuk dari tabel frekuensi dan nilai yang hilang), memilih dan membaca diagram, skala peluang 0 sampai 1, peluang teoretis | Diagram pencar dan hubungan dua data, peluang eksperimen dan prediksi |
 
 - **Gerbang Pulau 4:** 10 soal dari dua level terakhir setiap zona Pulau 3, aturan lulus sama dengan gerbang lain.
@@ -100,6 +100,7 @@ npm run build
 | `src/lib/pulau1b.ts`, `src/lib/gfx1b.ts` | Generator dan gambar 7 level lanjutan Pulau 1 |
 | `src/lib/pulau2b.ts`, `src/lib/gfx2b.ts` | Generator dan gambar 7 level lanjutan Pulau 2 |
 | `src/lib/pulau3b.ts`, `src/lib/gfx3b.ts` | Generator dan gambar 9 level lanjutan Pulau 3 |
+| `src/lib/pulau4b.ts`, `src/lib/gfx4b.ts` | Generator dan gambar 5 level lanjutan Pulau 4 |
 | `src/lib/pulau2.ts` | Generator 25 level Pulau 2, data bangun, dan misi Pesta Kelas |
 | `src/lib/pulau3.ts` | Generator 33 level Pulau 3 (25 wajib, 8 bonus), data bangun ruang dan peta, dan misi Taman Sekolah |
 | `src/lib/gfx3.ts` | Gambar SVG Pulau 3: nilai tempat enam kolom, uang, pecahan campuran, garis desimal, rasio, bangun berukuran, busur derajat, sudut, kubus isometrik, denah, tampak, peta berpetak, bangun ruang, koordinat empat kuadran, transformasi, diagram batang berskala, piringan putar, dadu, diagram lingkaran, denah taman |
@@ -141,6 +142,7 @@ npm run build
 | `tests/pulau1b.test.ts` | Uji 7 level lanjutan Pulau 1 (2.500 soal acak per level): kunci dihitung ulang dari kalimat dan gambar, petunjuk tidak menyebut jawaban, dan titik mulai uji awal tidak bergeser |
 | `tests/pulau2b.test.ts` | Uji 7 level lanjutan Pulau 2 (2.500 soal acak per level): kunci dihitung ulang dari kalimat dan gambar, sumbu simetri diperiksa dengan mencerminkan titik sudut |
 | `tests/pulau3b.test.ts` | Uji 9 level lanjutan Pulau 3 (2.500 soal acak per level): desimal dihitung ulang sebagai pecahan tepat, zona waktu dari selisih UTC, nilai diagram dari titiknya |
+| `tests/pulau4b.test.ts` | Uji 5 level lanjutan Pulau 4 (2.500 soal acak per level): kalimat hitung dihitung ulang sebagai pecahan tepat, segitiga dan segiempat diperiksa dari koordinatnya |
 | `tests/pulau2.test.ts` | Uji Pulau 2 (1.500 soal acak per level): kunci dihitung ulang secara mandiri (bangun dari titik sudut, lipatan kubus, kalimat soal), pengecoh berbeda dari kunci, petunjuk tidak menyebut jawaban, misi Pesta Kelas 3.000 kali, gerbang, tes penempatan lintas pulau, aturan buka zona |
 | `tests/pulau3.test.ts` | Uji Pulau 3 (1.500 soal acak per level): kunci dihitung ulang secara mandiri (pecahan sebagai bilangan rasional, keliling dan luas dari titik sudut, sudut dari koordinat, tampak dan transformasi dari petak), pilihan pecahan dan desimal tidak ada yang bernilai sama, petunjuk tidak menyebut jawaban, gambar tidak terlalu lebar, misi Taman Sekolah 3.000 kali, gerbang, tes penempatan tiga pulau, aturan buka zona dan lencana |
 | `tests/pulau4.test.ts` | Uji Pulau 4 (1.500 soal acak per level): kunci dihitung ulang secara mandiri (bilangan bulat dan rasional, persamaan diperiksa dengan substitusi, bentuk aljabar dibandingkan sebagai fungsi, sudut dari gambar, tabel jenis data, simetri, dan peluang), pilihan tidak ada yang bernilai sama, petunjuk tidak menyebut jawaban, gambar tidak terlalu lebar, misi Peta Harta Karun 3.000 kali, gerbang, tes penempatan kelas 7, aturan buka zona dan lencana |
@@ -152,7 +154,7 @@ npm run build
 | `tests/ragam.test.ts` | Uji ragam soal: setiap jawaban bisa diketik dengan tombol yang ada, pengecoh tetap ditolak, tepat satu balasan benar, semua langkah soal bertahap, dan tidak ada soal kembar dalam satu level |
 | `tests/pemain.test.ts` | Uji beberapa pemain: ganti, tambah, hapus, dua tab, dan penyimpanan penuh |
 | `tests/pola.test.ts` | Uji Detektif Kesalahan: pengenalan jebakan di semua level, tidak menyimpulkan dari satu kesalahan, latihan selalu memuat jebakan yang dicari, tertangkap dan muncul lagi, bahasa yang tidak merendahkan, pemain dari versi lama |
-| `tests/kurikulum.test.ts` | Uji letak ke-223 level di dua jalur, hitungan kemajuan, pemain dari versi lama, dan tidak adanya nama merek atau kode kurikulum pihak lain |
+| `tests/kurikulum.test.ts` | Uji letak ke-228 level di dua jalur, hitungan kemajuan, pemain dari versi lama, dan tidak adanya nama merek atau kode kurikulum pihak lain |
 | `tests/kampung.test.ts` | Uji Kampung Nusantara: tahap naik berurutan dan tidak menyusut, tanda baru sekali saja, data lama utuh, semua gambar sah |
 | `tests/rapor.test.ts` | Uji rapor mingguan: batas minggu, kekuatan dan kesalahan dari minggu itu saja, selalu ada satu kegiatan, catatan lama terhapus, pemain dari versi lama |
 | `tests/tka.test.ts` | Uji Simulasi TKA: jumlah dan bentuk soal, tidak ada soal kembar, kunci cerita dihitung ulang dengan cara lain, penilaian, hasil dan rapor |
