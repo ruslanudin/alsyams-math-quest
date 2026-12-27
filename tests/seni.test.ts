@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import * as A from '../src/lib/seni.ts';
 import * as E from '../src/lib/engine.ts';
 
@@ -22,4 +23,12 @@ test('semua ilustrasi berupa SVG utuh tanpa id, jadi aman dipasang berulang', ()
     assert.doesNotMatch(s, /NaN|undefined|\sid="/);
     assert.equal((s.match(/<g[ >]/g) ?? []).length, (s.match(/<\/g>/g) ?? []).length);
   }
+});
+
+test('setiap nama gambar soal hanya dipakai satu pulau, supaya gambarnya tidak tertukar', () => {
+  const asal = new Map<string, string>(), dir = new URL('../src/lib/', import.meta.url);
+  for (const f of readdirSync(dir).filter((x) => /^(engine|pulau\w+)\.ts$/.test(x))) for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/^\s*\| \{ type: '(\w+)'/gm)) {
+    assert.ok(!asal.has(m[1]), 'gambar "' + m[1] + '" ada di ' + asal.get(m[1]) + ' dan ' + f); asal.set(m[1], f);
+  }
+  assert.ok(asal.size > 80, String(asal.size));
 });
