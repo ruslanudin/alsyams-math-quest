@@ -55,7 +55,7 @@ function hitungUlang(q: Soal): number | string {
     case 'mlKubik': { const n = bul(p)[0]; return p.includes('liter') ? n * 1000 : n; }
     case 'volumeBatu': { const [a, b] = bul(p); return b - a; }
     case 'bedaIsi': return satu(q, (x) => /muat|ditampung/.test(String(x)) === p.includes('kapasitas') && !/panjang/.test(String(x)));
-    case 'namaUnsur': return { jari: 'Jari-jari', diameter: 'Diameter', tali: 'Tali busur', keliling: 'Keliling' }[(v as V<'unsurLingkaran'>).unsur];
+    case 'namaUnsur': return { jari: 'Jari-jari', diameter: 'Diameter', tali: 'Tali busur', keliling: 'Keliling' }[(v as V<'garisLingkaran'>).unsur];
     case 'bukaJangka': case 'diameterKeJari': return bul(p)[0] / 2;
     case 'jariKeDiameter': return bul(p)[0] * 2;
     case 'lingkaranJajar': { const [n, j] = bul(p), g = v as V<'lingkaranJajar'>; assert.equal(g.n, n); assert.equal(g.label, j + ' cm'); return Array(n).fill(j + j).reduce((a, b) => a + b, 0); }

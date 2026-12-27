@@ -102,7 +102,7 @@ export function visualP3b(v: VisualP3b): string {
     case 'jumlahAngka': return jumlahAngka(v.n, v.ekor);
     case 'zonaWaktu': return zonaWaktu(v.zona, v.selisih);
     case 'balokIsi': return balokIsi(v.p, v.l, v.t, v.isi);
-    case 'unsurLingkaran': return unsurLingkaran(v.unsur, v.label);
+    case 'garisLingkaran': return unsurLingkaran(v.unsur, v.label);
     case 'lingkaranJajar': return lingkaranJajar(v.n, v.label);
     case 'diagramGaris': return diagramGaris(v);
   }

@@ -14,7 +14,7 @@ export type VisualP3b =
   | { type: 'jumlahAngka'; n: number; ekor?: number }
   | { type: 'zonaWaktu'; zona: { nama: string; jam: string | null }[]; selisih: number }
   | { type: 'balokIsi'; p: number; l: number; t: number; isi?: boolean }
-  | { type: 'unsurLingkaran'; unsur: UnsurLingkaran; label?: string }
+  | { type: 'garisLingkaran'; unsur: UnsurLingkaran; label?: string }
   | { type: 'lingkaranJajar'; n: number; label?: string }
   | { type: 'diagramGaris'; judul: string; satuan: string; x: string[]; y: number[]; step: number; maks: number; sorot?: number[] };
 /** Huruf pertama dibesarkan. */
@@ -312,10 +312,10 @@ function genJangka(): Soal {
   if (r < 0.24) {
     const u = pick(['jari', 'diameter', 'tali', 'keliling'] as UnsurLingkaran[]);
     return {
-      node: 'g3l', kind: 'namaUnsur', prompt: 'Garis merah pada lingkaran ini disebut …', visual: { type: 'unsurLingkaran', unsur: u }, answer: NAMA_UNSUR[u][0],
+      node: 'g3l', kind: 'namaUnsur', prompt: 'Garis merah pada lingkaran ini disebut …', visual: { type: 'garisLingkaran', unsur: u }, answer: NAMA_UNSUR[u][0],
       choices: susunP({ v: NAMA_UNSUR[u][0], label: NAMA_UNSUR[u][0], why: null }, (Object.keys(NAMA_UNSUR) as UnsurLingkaran[]).filter((k) => k !== u).map((k) => ({ v: NAMA_UNSUR[k][0], label: NAMA_UNSUR[k][0], why: k === 'tali' && u === 'diameter' ? 'Garis ini melewati pusat, jadi punya nama yang lebih tepat.' : NAMA_UNSUR[k][1] }))),
       hints: ['Setiap garis pada lingkaran punya nama sendiri.', 'Periksa dari mana garis itu mulai dan di mana berakhir. Apakah melewati pusat?', 'Bandingkan dengan garis pada lingkaran ini. Garisnya dari pusat ke tepi.', u === 'keliling' ? 'Garis merahnya melengkung mengikuti tepi.' : u === 'jari' ? 'Garis merahnya mulai dari titik pusat.' : u === 'diameter' ? 'Kedua ujungnya di tepi, dan garisnya melewati titik pusat.' : 'Kedua ujungnya di tepi, tetapi garisnya tidak melewati titik pusat.', 'Contoh: jeruji sepeda dari poros ke pelek seperti garis dari pusat ke tepi. Sekarang coba soalmu.'],
-      hintVisual: { type: 'unsurLingkaran', unsur: 'jari', label: 'r' },
+      hintVisual: { type: 'garisLingkaran', unsur: 'jari', label: 'r' },
     };
   }
   if (r < 0.62) {
@@ -325,7 +325,7 @@ function genJangka(): Soal {
       visual: null, answer: ans,
       choices: susun(ans, [{ v: x, why: ke === 'jangka' ? 'Itu diameternya. Jarak jarum ke pensil hanya dari pusat ke tepi.' : ke === 'diameter' ? 'Itu jari-jarinya. Diameter melewati dua jari-jari.' : 'Itu diameternya. Jari-jari hanya dari pusat ke tepi.' }, { v: ke === 'diameter' ? j / 2 : 4 * j, why: ke === 'diameter' ? 'Terbalik. Diameter lebih panjang dari jari-jari.' : 'Terbalik. Jari-jari lebih pendek dari diameter.' }, { v: ke === 'diameter' ? x + 2 : x - 2, why: 'Diameter dua kali jari-jari, bukan selisih 2.' }, { v: ans + 1, why: 'Hampir. Hitung lagi.' }].filter((c) => c.v !== ans), 4, { fmt: cm }),
       hints: [ke === 'jangka' ? 'Jarum jangka menancap di pusat, dan pensilnya berputar di tepi.' : 'Jari-jari dari pusat ke tepi. Diameter dari tepi ke tepi melewati pusat.', 'Satu diameter terdiri dari dua jari-jari yang segaris.', 'Lihat lingkaran ini. Garis merahnya diameter.', ke === 'diameter' ? 'Gandakan jari-jarinya.' : 'Bagi dua diameternya.', 'Contoh: lingkaran berjari-jari 50 cm punya diameter 100 cm. Sekarang coba soalmu.'],
-      hintVisual: { type: 'unsurLingkaran', unsur: 'diameter', label: ke === 'diameter' ? '?' : x + ' cm' },
+      hintVisual: { type: 'garisLingkaran', unsur: 'diameter', label: ke === 'diameter' ? '?' : x + ' cm' },
     };
   }
   if (r < 0.84) {
@@ -342,7 +342,7 @@ function genJangka(): Soal {
     node: 'g3l', kind: 'letakTitik', prompt: 'Lingkaran berjari-jari ' + j + ' cm. Sebuah titik berjarak ' + d + ' cm dari pusatnya. Di mana letak titik itu?', visual: null, answer: jenis,
     choices: susunP({ v: jenis, label: L[jenis], why: null }, ['dalam', 'pada', 'luar'].filter((x) => x !== jenis).map((x) => ({ v: x, label: L[x], why: x === 'pada' ? 'Titik di garis tepi berjarak tepat ' + j + ' cm dari pusat.' : x === 'dalam' ? 'Titik di dalam berjarak kurang dari ' + j + ' cm.' : 'Titik di luar berjarak lebih dari ' + j + ' cm.' }))),
     hints: ['Semua titik di garis tepi berjarak sama dari pusat, yaitu sepanjang jari-jari.', 'Bandingkan jarak titik itu dengan jari-jarinya.', 'Lihat lingkaran ini. Garis merahnya jari-jari.', d === j ? 'Jaraknya sama dengan jari-jarinya.' : d + ' cm ' + (d < j ? 'lebih pendek' : 'lebih panjang') + ' dari ' + j + ' cm.', 'Contoh: kambing diikat tali 3 m. Rumput yang jaraknya 4 m tidak terjangkau. Sekarang coba soalmu.'],
-    hintVisual: { type: 'unsurLingkaran', unsur: 'jari', label: j + ' cm' },
+    hintVisual: { type: 'garisLingkaran', unsur: 'jari', label: j + ' cm' },
   };
 }
 
