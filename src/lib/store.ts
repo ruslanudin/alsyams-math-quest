@@ -81,6 +81,8 @@ export interface State {
   tka?: CatatanTka;
   /** Bekal Kapten yang sudah pernah dibuka, supaya tidak muncul sendiri lagi. */
   bekal?: Partial<Record<NodeId, true>>;
+  /** Kegiatan rumah yang sudah dicoba bersama keluarga, dengan tanggalnya (lihat topik.ts). */
+  rumah?: Partial<Record<NodeId, string>>;
   /** Kampung Nusantara: pilihan anak dan tahap yang sudah pernah dilihat. Besarnya dihitung dari level (lihat kampung.ts). */
   kampung?: { kapal?: string; layar?: number; lihat?: Partial<Record<string, number>> };
 }

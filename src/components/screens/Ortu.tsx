@@ -6,6 +6,7 @@ import { HARI, TARGET_DETIK, addDays, cekLencana, kuasai, parseDay, pelindungAda
 import { JALUR_DUNIA, JALUR_MERDEKA, namaJalur, type Mode } from '@/lib/jalur.ts';
 import { ringkasUji } from '@/lib/ujiawal.ts';
 import { daftarKasus, tertangkap } from '@/lib/pola.ts';
+import { daftarRumah } from '@/lib/topik.ts';
 import { pulau } from '@/lib/seni.ts';
 import { dengarLuring, statusLuring } from '@/lib/luring.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
@@ -69,7 +70,7 @@ export function Ortu() {
   const sulit = (Object.entries(S.stat) as [NodeId, { soal: number; pertama: number; bantu: number }][])
     .filter(([, s]) => s.soal >= 3).map(([id, s]) => ({ id, acc: s.pertama / s.soal, s }))
     .filter((x) => x.acc < 0.8).sort((x, y) => x.acc - y.acc).slice(0, 3);
-  const uji = ringkasUji(S), kasus = daftarKasus(S), beres = tertangkap(S);
+  const rumah = daftarRumah(S), uji = ringkasUji(S), kasus = daftarKasus(S), beres = tertangkap(S);
   const pulauIni = E.PULAU_ISI[pos.pulau - 1] ?? E.PULAU_ISI[0];
   const persenPulau = (p: number) => {
     const zs = E.zonaPulau(p);
@@ -164,6 +165,11 @@ export function Ortu() {
               <p className="small">Di rumah: {E.NODE[x.id].rumah}</p>
             </div>
           )) : <p className="muted">Belum ada. Bagian ini terisi setelah anak mengerjakan minimal 3 soal di satu level dan benarnya di bawah 80 persen.</p>}
+        </div>
+        <div className="card">
+          <h2 className="h3">Kegiatan rumah yang sudah dicoba</h2>
+          {rumah.length ? <><p>{rumah.length} kegiatan. Yang terbaru:</p><ul className="ujiringkas">{rumah.slice(0, 5).map((r) => <li key={r.id}><span>{E.NODE[r.id].title}</span><span>{parseDay(r.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</span></li>)}</ul></>
+            : <p className="muted">Belum ada. Setiap level punya satu kegiatan rumah di Bekal Kapten dan di halaman hasil level. Tandai di sana setelah dicoba bersama.</p>}
         </div>
         <div className="card">
           <h2 className="h3">Galeri hasil misi</h2>
