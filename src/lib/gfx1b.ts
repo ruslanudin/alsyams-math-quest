@@ -164,7 +164,7 @@ function sudut1(der: number, siku?: boolean): string {
 }
 export function visualP1b(v: VisualP1b, benda: Benda): string {
   switch (v.type) {
-    case 'bagi': return bagi(v.b, v.n, v.arsir, v.rata);
+    case 'bagiBentuk': return bagi(v.b, v.n, v.arsir, v.rata);
     case 'bagiKumpulan': return bagiKumpulan(v.n, v.d, v.bagi);
     case 'pasangan': return pasangan(v.n);
     case 'antre': return antre(v.nama, v.nomor, v.sorot);

@@ -26,8 +26,8 @@ function hitungUlang(q: Soal): number | string {
     case 'cariGanjilGenap': { const g = p.includes('genap') ? 0 : 1, c = q.choices.filter((x) => (x.v as number) % 2 === g); assert.equal(c.length, 1); return c[0].v; }
     case 'dobel': return a[0] + a[0];
     case 'bagiDuaSama': return a[0] / 2;
-    case 'namaBagian': { const b = v as V<'bagi'>; assert.ok(b.rata); return ({ 0.25: '1/4', 0.5: '1/2', 0.75: '3/4', 1: '1/1' } as Record<number, string>)[b.arsir / b.n]; }
-    case 'gambarBagian': { const n = p.includes('setengah') ? 2 : 4, c = q.choices.filter((x) => { const b = x.gambar as V<'bagi'>; return b.rata && b.n === n && b.arsir === 1; }); assert.equal(c.length, 1); return c[0].v; }
+    case 'namaBagian': { const b = v as V<'bagiBentuk'>; assert.ok(b.rata); return ({ 0.25: '1/4', 0.5: '1/2', 0.75: '3/4', 1: '1/1' } as Record<number, string>)[b.arsir / b.n]; }
+    case 'gambarBagian': { const n = p.includes('setengah') ? 2 : 4, c = q.choices.filter((x) => { const b = x.gambar as V<'bagiBentuk'>; return b.rata && b.n === n && b.arsir === 1; }); assert.equal(c.length, 1); return c[0].v; }
     case 'bagianKumpulan': assert.equal((v as V<'bagiKumpulan'>).n, a[0]); return a[0] / (p.startsWith('Setengah') ? 2 : 4);
     case 'susunBagian': return (p.includes('menyusun satu') ? 1 : 0.5) / (p.includes('potong setengah') ? 0.5 : 0.25);
     case 'hariTanggal': return NAMA_HARI[((v as V<'kalender'>).hari1 + a[0] - 1) % 7];
