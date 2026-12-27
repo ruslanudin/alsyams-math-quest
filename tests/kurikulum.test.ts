@@ -19,7 +19,7 @@ test('setiap level punya satu letak di peta, dan level tambahan tidak pernah dis
   }
   for (const p of E.PULAU_ISI) assert.ok(p.fase.startsWith('Fase ' + FASE[p.no]));
   assert.equal(LETAK.b2n.ketNas, 'Fase D'); assert.equal(LETAK.d2d.ketNas, 'Belum ada di Fase B');
-  const j = jumlahJenis(semua); assert.equal(j.sama + j.plus, 214);
+  const j = jumlahJenis(semua); assert.equal(j.sama + j.plus, 223);
 });
 test('setiap level menjelaskan yang dilatih dengan kalimat sendiri', () => {
   const isi = E.NODES.map((n) => n.bisa);
