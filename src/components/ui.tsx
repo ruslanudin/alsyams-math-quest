@@ -94,7 +94,7 @@ export function KartuSoal({ q, salah = [], benar = null, kunci = false, hintVis 
   const parts = q.prompt.split('__');
   const kata = q.choices.some((c) => !/^[\d<>=.,%/−]+$/.test(c.label)), panjang = q.choices.some((c) => !c.gambar && c.label.length > 34);
   // Tiga pilihan berdampingan hanya kalau setiap katanya muat di sepertiga layar ponsel.
-  const sempit = !panjang && q.choices.length === 3 && q.choices.some((c) => !c.gambar && c.label.split(' ').some((k) => k.length > 8)), hitung = EQ.test(q.prompt), n = q.prompt.length;
+  const sempit = !panjang && q.choices.length === 3 && q.choices.some((c) => !c.gambar && (c.label.length > 24 || c.label.split(' ').some((k) => k.length > 8))), hitung = EQ.test(q.prompt), n = q.prompt.length;
   return (
     <div className="card q">
       {jenis ? <p className="jenis">{jenis}</p> : null}

@@ -2,6 +2,7 @@
    dengan perhitungan sendiri (geometri dihitung dari titik sudut, jaring-jaring dilipat ulang), tanpa memakai kunci dari mesin. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { NODES2B } from '../src/lib/pulau2b.ts';
 import * as E from '../src/lib/engine.ts';
 import * as P from '../src/lib/pulau2.ts';
 import * as G from '../src/lib/gfx.ts';
@@ -233,7 +234,7 @@ function hitungUlang(q: Soal): number | string {
 
 const YA_TIDAK = new Set(['ya', 'tidak', 'benar', 'salah']);
 const ZONA2 = E.zonaPulau(2);
-const NODES2 = E.NODES.filter((n) => E.ZONA_BY[n.zona].pulau === 2);
+const NODES2 = E.NODES.filter((n) => E.ZONA_BY[n.zona].pulau === 2 && !NODES2B.includes(n));
 
 for (const node of NODES2) {
   test('Pulau 2: kunci, pilihan, petunjuk, gambar: ' + node.title, () => {

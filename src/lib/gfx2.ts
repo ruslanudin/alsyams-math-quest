@@ -165,10 +165,10 @@ function model(total: number | null, bagian: (number | null)[]): string {
   const kosong = bagian.filter((b) => b == null).length, sisa = Math.max(tot - dikenal, tot * 0.25);
   const ws = bagian.map((b) => (b == null ? sisa / kosong : b) / (dikenal + (kosong ? sisa : 0)) * lebar);
   let s = buka(W, 104, 'model batang');
-  s += kotakS(x0, 8, lebar, 34, 'rgba(28,163,204,.18)', 'var(--sea)', 2.5, 6) + teks(W / 2, 31, total == null ? '?' : total, { size: 18, w: 800, fill: total == null ? 'var(--coral)' : 'var(--ink)' });
+  s += kotakS(x0, 8, lebar, 34, 'rgba(28,163,204,.18)', 'var(--sea)', 2.5, 6) + teks(W / 2, 31, total == null ? '?' : fmtN(total), { size: 18, w: 800, fill: total == null ? 'var(--coral)' : 'var(--ink)' });
   let x = x0;
   bagian.forEach((b, i) => {
-    s += kotakS(x, 58, ws[i], 34, b == null ? 'var(--card)' : WARNA[i % 2] === '#1ca3cc' ? 'rgba(255,154,26,.35)' : 'rgba(53,164,87,.3)', b == null ? 'var(--coral)' : 'var(--ink)', 2.5, 6) + teks(x + ws[i] / 2, 81, b == null ? '?' : b, { size: ws[i] < 30 ? 12 : 18, w: 800, fill: b == null ? 'var(--coral)' : 'var(--ink)' });
+    s += kotakS(x, 58, ws[i], 34, b == null ? 'var(--card)' : WARNA[i % 2] === '#1ca3cc' ? 'rgba(255,154,26,.35)' : 'rgba(53,164,87,.3)', b == null ? 'var(--coral)' : 'var(--ink)', 2.5, 6) + teks(x + ws[i] / 2, 81, b == null ? '?' : fmtN(b), { size: ws[i] < 30 ? 12 : 18, w: 800, fill: b == null ? 'var(--coral)' : 'var(--ink)' });
     x += ws[i];
   });
   return s + '</svg>';

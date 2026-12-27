@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --no-warnings --test tests/engine.test.ts tests/zona.test.ts tests/pulau2.test.ts tests/pulau3.test.ts tests/pulau4.test.ts tests/pulau5.test.ts tests/pulau6.test.ts tests/seni.test.ts tests/ujiawal.test.ts tests/pemain.test.ts tests/warna.test.ts tests/pola.test.ts tests/kurikulum.test.ts tests/kampung.test.ts tests/rapor.test.ts tests/tka.test.ts tests/luring.test.ts tests/awal.test.ts tests/peta.test.ts tests/bekal.test.ts tests/ragam.test.ts tests/pulau1b.test.ts"
+    "test": "node --experimental-strip-types --no-warnings --test tests/engine.test.ts tests/zona.test.ts tests/pulau2.test.ts tests/pulau3.test.ts tests/pulau4.test.ts tests/pulau5.test.ts tests/pulau6.test.ts tests/seni.test.ts tests/ujiawal.test.ts tests/pemain.test.ts tests/warna.test.ts tests/pola.test.ts tests/kurikulum.test.ts tests/kampung.test.ts tests/rapor.test.ts tests/tka.test.ts tests/luring.test.ts tests/awal.test.ts tests/peta.test.ts tests/bekal.test.ts tests/ragam.test.ts tests/pulau1b.test.ts tests/pulau2b.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.1",
