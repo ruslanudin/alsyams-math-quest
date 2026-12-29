@@ -192,7 +192,7 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
         <section className={s.hero}>
           <div className={s.isi}>
             <div>
-              <h1>Matematika kelas {terpilih ?? '1–9'}, langsung dimainkan</h1>
+              <h1>Matematika kelas <span className={s.utuh}>{terpilih ?? '1–9'},</span> langsung dimainkan</h1>
               {ada ? (
                 <div className={s.aksi}>
                   <button className={s.tbl} onClick={() => mulai(null)}><span className={s.potong}>{ajakan}</span></button>
