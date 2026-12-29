@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
-import { namaJalur, type Mode } from '@/lib/jalur.ts';
+import { PILIH_JALUR, namaJalur, type Mode } from '@/lib/jalur.ts';
 import { lewatiUji } from '@/lib/store.ts';
 import { terbatas } from '@/lib/bab.ts';
 import { batasUji } from '@/lib/ujiawal.ts';
@@ -31,7 +31,6 @@ export function Kenalan() {
   const [kelas, setKelas] = useState<number | null>(data.kelas ? Number(data.kelas) : null);
   const [mode, setMode] = useState<Mode | null>((data.mode as Mode) ?? null);
   const jenjang = [{ j: 'SD', k: [1, 2, 3, 4, 5, 6] }, { j: 'SMP', k: [7, 8, 9] }];
-  const jalur: [Mode, string][] = [['nasional', 'Materi wajib Kurikulum Merdeka'], ['dunia', 'Materi wajib ditambah topik lanjutan']];
   return (
     <Bingkai langkah={1}>
       <h1 className="sr">Kenalan dengan Kapten Syams</h1>
@@ -54,10 +53,10 @@ export function Kenalan() {
         </div>
         <div className="bagian">
           <h2 className="h3">Pilih jalur</h2>
-          <div className="opts">
-            {jalur.map(([v, d]) => <button key={v} className="opt" aria-pressed={mode === v} onClick={() => setMode(v)}>{namaJalur(v)}<small>{d}</small></button>)}
+          <div className="opts jalur3">
+            {PILIH_JALUR.map(([v, d]) => <button key={v} className="opt" aria-pressed={mode === v} onClick={() => setMode(v)}>{namaJalur(v)}<small>{d}</small></button>)}
           </div>
-          <p className="muted small">Jalur hanya mengubah level yang wajib.</p>
+          <p className="muted small">Jalur mengubah level yang wajib dan urutannya. Orang tua bisa menggantinya nanti.</p>
         </div>
         <button className="btn wide" disabled={!kelas || !mode} onClick={() => go('minat', { nama: nama.trim().slice(0, 20), kelas, mode })}>Lanjut</button>
         {!kelas || !mode ? <p className="muted small tengah">Pilih kelas dan jalur untuk melanjutkan.</p> : null}

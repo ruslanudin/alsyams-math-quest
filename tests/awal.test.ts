@@ -6,6 +6,7 @@ import * as E from '../src/lib/engine.ts';
 import { POLA } from '../src/lib/pola.ts';
 import { FASE } from '../src/lib/kurikulum.ts';
 import { JUMLAH_JADI } from '../src/lib/seni.ts';
+import { tantangan } from '../src/lib/gabungan.ts';
 import { SIAGA } from '../src/lib/siaga.ts';
 
 const kunci = (k: number) => A.SOAL_AWAL[k].jawab.filter((j) => !j.alasan).map((j) => j.t);
@@ -28,7 +29,7 @@ test('contoh Detektif Kesalahan sesuai dengan jebakan di aplikasi', () => {
   for (const k of A.KASUS) assert.ok(POLA.some((p) => p.nama === k.nama), k.nama);
 });
 test('ruas kurikulum menutup sembilan pulau dan cocok dengan peta kurikulum', () => {
-  for (const R of [A.RUAS_MERDEKA, A.RUAS_DUNIA]) {
+  for (const R of [A.RUAS_MERDEKA, A.RUAS_GABUNGAN, A.RUAS_DUNIA]) {
     let di = 1;
     for (const [nama, mulai, n] of R) { assert.equal(mulai, di, nama); di += n; }
     assert.equal(di, 10);
@@ -37,6 +38,8 @@ test('ruas kurikulum menutup sembilan pulau dan cocok dengan peta kurikulum', ()
     assert.equal(A.RUAS_MERDEKA.find(([, a, n]) => p >= a && p < a + n)![0], 'Fase ' + FASE[p]);
     assert.equal(A.RUAS_DUNIA.find(([, a, n]) => p >= a && p < a + n)![0], '+' + E.zonaPulau(p).reduce((n, z) => n + z.bonus.length, 0) + ' topik');
   }
+  for (let p = 1; p <= JUMLAH_JADI; p++) assert.equal(A.RUAS_GABUNGAN[p - 1][0], '+' + E.zonaPulau(p).reduce((n, z) => n + tantangan(z).length, 0) + ' tantangan');
+  assert.equal(A.JUMLAH_TANTANGAN, E.ZONA.reduce((n, z) => n + tantangan(z).length, 0));
   assert.equal(A.JUMLAH_TAMBAHAN, E.NODES.filter((n) => n.bonus).length);
   assert.equal(A.DUNIA.length, JUMLAH_JADI);
 });

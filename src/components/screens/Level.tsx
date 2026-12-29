@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { HasilSoal, NodeId } from '@/lib/engine.ts';
-import { LENCANA, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib/store.ts';
+import { LENCANA, SOAL_PER_LEVEL, cekLencana, kuasai, misiTerbuka, terbuka } from '@/lib/store.ts';
+import { tantangan } from '@/lib/gabungan.ts';
 import { infoPola, kasusAktif } from '@/lib/pola.ts';
 import { kelasGratis, kelasLevel, tamatBab, terbatas } from '@/lib/bab.ts';
 import { misiTopik, polaLevel, tandaiRumah } from '@/lib/topik.ts';
@@ -182,6 +183,9 @@ export function LevelAkhir() {
   const tumbuh = bagian(String(data.tumbuh ?? ''));
   const node = data.node as NodeId, b = Number(data.b), lenc = (data.lenc as string[]) ?? [];
   const bab = terbatas(S), tamat = bab && kelasLevel(node) === kelasGratis(S) && tamatBab(S, kelasGratis(S));
+  // Jalur Gabungan: tantangan dunia untuk topik yang baru dikuasai ditawarkan saat itu juga.
+  const Z = E.ZONA_BY[E.NODE[node].zona], dasar = Z.syarat[node] ?? node;
+  const tantang = S.profil?.mode === 'padu' && !bab && b >= 2 ? tantangan(Z).find((id) => id !== node && Z.syarat[id] === dasar && !kuasai(S, id)) : undefined;
   useEffect(() => { if (b >= 2) kembangApi(b === 3 ? 'besar' : 'kecil'); }, [b]);
   const pesan = b === 3 ? 'Luar biasa! Kamu menjawab sendiri tanpa banyak bantuan.'
     : b === 2 ? 'Bagus! Level ini sudah kamu kuasai. Coba lagi untuk bintang ketiga: jawab tanpa petunjuk 4 dan 5.'
@@ -205,10 +209,13 @@ export function LevelAkhir() {
         {jebak && !bab ? (
           <div className="badge temuan"><Svg html={G.detektif(64)} /><div>Kapten Syams menemukan {jebak.nama}<span className="small">Jebakan ini sudah beberapa kali menipumu.</span></div><button className="kecil" onClick={() => go('latihan', { pola: jebak.id })}>Selidiki</button></div>
         ) : null}
+        {tantang ? (
+          <div className="badge temuan"><Svg html={G.icon('next', 40)} /><div>Tantangan dunia: {E.NODE[tantang].title}<span className="small">{E.NODE[tantang].bisa}.</span></div><button className="btn" onClick={() => go('level', { node: tantang })} autoFocus>Lanjut</button></div>
+        ) : null}
         <div className="row" style={{ justifyContent: 'center' }}>
           <button className="btn alt" onClick={() => go('level', { node })}>Main lagi</button>
           {bab ? <button className="btn" onClick={() => go(tamat ? 'babTamat' : 'bab')} autoFocus>{tamat ? 'Lihat kampungmu' : 'Lanjut Bab 1'}</button>
-            : <button className="btn" onClick={() => go('pulau', { zona: E.NODE[node].zona })} autoFocus>Ke peta pulau</button>}
+            : <button className={tantang ? 'btn alt' : 'btn'} onClick={() => go('pulau', { zona: E.NODE[node].zona })} autoFocus={!tantang}>Ke peta pulau</button>}
         </div>
         <TopikLanjut node={node} bekal={b < 3} />
       </div>

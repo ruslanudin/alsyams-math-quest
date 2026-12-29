@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { DUNIA, JUMLAH_JEBAKAN, JUMLAH_TAMBAHAN, KASUS, MISI_AWAL, RUAS_DUNIA, RUAS_MERDEKA, SOAL_AWAL } from '@/lib/awal.ts';
-import { JALUR_DUNIA, JALUR_MERDEKA } from '@/lib/jalur.ts';
+import { DUNIA, JUMLAH_JEBAKAN, JUMLAH_TAMBAHAN, JUMLAH_TANTANGAN, KASUS, MISI_AWAL, RUAS_DUNIA, RUAS_GABUNGAN, RUAS_MERDEKA, SOAL_AWAL } from '@/lib/awal.ts';
+import { JALUR_DUNIA, JALUR_GABUNGAN, JALUR_MERDEKA } from '@/lib/jalur.ts';
 import type { Pemain } from '@/lib/kunci.ts';
 import { rayakanBenar } from '@/lib/perayaan.ts';
 import { JUMLAH_JADI, JUMLAH_LEVEL, PULAU } from '@/lib/seni.ts';
@@ -113,8 +113,8 @@ function Rute() {
   return (
     <section className={s.rute} id="rute">
       <div className={kls(s.isi, s.jdl, s.jdlrute)}>
-        <div><h2>Satu rute, dua jalur</h2>
-          <p>{JALUR_MERDEKA} mengikuti Capaian Pembelajaran nasional. {JALUR_DUNIA} memuat semuanya, ditambah {JUMLAH_TAMBAHAN} topik lanjutan.</p></div>
+        <div><h2>Satu rute, tiga jalur</h2>
+          <p>{JALUR_MERDEKA} mengikuti Capaian Pembelajaran nasional. {JALUR_GABUNGAN} langsung meneruskan setiap topik ke tantangan dunianya, {JUMLAH_TANTANGAN} level tanpa topik berulang. {JALUR_DUNIA} memuat semuanya, ditambah {JUMLAH_TAMBAHAN} topik lanjutan.</p></div>
         <div className={s.panah}><button onClick={() => geser(-1)} aria-label="Pulau sebelumnya">←</button><button onClick={() => geser(1)} aria-label="Pulau berikutnya">→</button></div>
       </div>
       <div className={s.geser} ref={ref} tabIndex={0} role="group" aria-label="Rute sembilan pulau">
@@ -126,6 +126,7 @@ function Rute() {
             </article>
           ))}
           {ruas(RUAS_MERDEKA, 'Merdeka', s.m)}
+          {ruas(RUAS_GABUNGAN, 'Gabungan', s.p)}
           {ruas(RUAS_DUNIA, JALUR_DUNIA, s.c)}
         </div>
       </div>
@@ -221,7 +222,7 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
             <p><b>{JUMLAH_LEVEL}</b>level permainan</p>
             <p><b>{JUMLAH_JADI}</b>pulau untuk kelas 1–9</p>
             <p><b>{MISI_AWAL.length}</b>misi proyek</p>
-            <p><b>2</b>jalur belajar</p>
+            <p><b>3</b>jalur belajar</p>
           </div>
         </section>
 

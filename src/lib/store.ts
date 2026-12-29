@@ -18,6 +18,7 @@ export const SOAL_PER_LEVEL = 5;
 export const TARGET_DETIK = 600;
 
 import { rapikanMode, type Mode } from './jalur.ts';
+import { ruteGabungan } from './gabungan.ts';
 export type { Mode };
 export interface Profil { nama: string; kelas: number; mode: Mode; minat: string }
 export interface NodeState { bintang: number; tes: boolean; main: number }
@@ -161,16 +162,19 @@ export const SYARAT_MISI: Record<number, NodeId[]> = { 1: ['n5', 'n6'], 2: ['b25
 export const misiTerbuka = (S: State, p = 1) => S.set.ujiBuka || SYARAT_MISI[p].every((id) => kuasai(S, id));
 export const misiSelesai = (S: State, p: number) => (p === 1 ? S.misi.selesai : !!({ 2: S.misi2, 3: S.misi3, 4: S.misi4, 5: S.misi5, 6: S.misi6 } as Record<number, { selesai: boolean } | undefined>)[p]?.selesai);
 export const bonusWajib = (S: State) => !!S.profil && S.profil.mode !== 'nasional';
+/** Level yang dihitung di satu zona menurut jalur anak, urut. Merdeka: level wajib. Dunia: level wajib, lalu semua tambahan. Gabungan: berselang-seling. */
+export const ruteZona = (S: State, z: InfoZona): NodeId[] => (!bonusWajib(S) ? wajibZona(z) : S.profil?.mode === 'padu' ? ruteGabungan(z) : [...wajibZona(z), ...z.bonus]);
+/** Tantangan dari level yang hanya lulus lewat uji awal atau gerbang. Di Jalur Gabungan ini ditunda ke akhir zona, supaya anak mulai dari titik mulainya. */
+const susulan = (S: State, z: InfoZona, id: NodeId) => { const s = z.bonus.includes(id) ? z.syarat[id] : undefined; return !!s && (S.nodes[s]?.bintang ?? 0) < 2 && kuasai(S, s); };
 /** Level berikutnya yang perlu dikerjakan di satu zona, atau null kalau zona itu sudah selesai. */
 export function posisiZona(S: State, z: InfoZona): NodeId | null {
-  for (const id of wajibZona(z)) if (!kuasai(S, id)) return id;
-  if (bonusWajib(S)) for (const id of z.bonus) if (!kuasai(S, id)) return id;
-  return null;
+  const sisa = ruteZona(S, z).filter((id) => !kuasai(S, id));
+  return (S.profil?.mode === 'padu' ? sisa.find((id) => !susulan(S, z, id)) : undefined) ?? sisa[0] ?? null;
 }
 export const zonaSelesai = (S: State, z: InfoZona) => posisiZona(S, z) === null;
 export const pulauSelesai = (S: State, p: number) => zonaPulau(p).every((z) => zonaSelesai(S, z)) && misiSelesai(S, p);
-/** Persentase level utama zona yang sudah dikuasai. */
-export const persenZona = (S: State, z: InfoZona) => Math.round((wajibZona(z).filter((id) => kuasai(S, id)).length / wajibZona(z).length) * 100);
+/** Persentase level utama zona yang sudah dikuasai. Di Jalur Gabungan tantangannya ikut dihitung. */
+export const persenZona = (S: State, z: InfoZona) => { const xs = S.profil?.mode === 'padu' ? ruteGabungan(z) : wajibZona(z); return Math.round((xs.filter((id) => kuasai(S, id)).length / xs.length) * 100); };
 /** Pulau tempat anak mulai: nilai tengah titik mulai kelima bidang di uji awal, atau pulau gerbang tertinggi yang sudah lulus.
     Bonus dan misi di pulau sebelumnya tetap bisa dimainkan sebagai latihan tambahan, tapi tidak wajib lagi. */
 export function pulauAwal(S: State): number {

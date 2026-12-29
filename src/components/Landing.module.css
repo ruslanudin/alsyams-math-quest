@@ -76,7 +76,7 @@
 .kp h3{font-size:24px;margin-top:4px}.awal .kp p{font-size:15px;line-height:1.45;margin-top:4px}.awal .kp .kl{font-weight:700;color:#ffd35c}
 .kp.nanti img{filter:saturate(.35) brightness(.86);opacity:.75}
 .ruas{border-radius:10px;padding:9px 14px;font-weight:700;font-size:15px;line-height:1.3;color:var(--ink)}
-.m{grid-row:2;background:var(--matahari);margin-top:10px}.c{grid-row:3;background:#ff8a5c}
+.m{grid-row:2;background:var(--matahari);margin-top:10px}.p{grid-row:3;background:#ffd9a0}.c{grid-row:4;background:#ff8a5c}
 .ruas.nanti{background:none;color:#fff;box-shadow:inset 0 0 0 2px #ffffff59}
 .awal .rute .ket{margin:6px auto 0;font-size:15px}
 
