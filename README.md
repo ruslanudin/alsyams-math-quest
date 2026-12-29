@@ -84,6 +84,15 @@ Setiap zona terbuka sendiri-sendiri, jadi anak bisa lebih maju di satu bidang. F
 - **Main tanpa internet:** setelah permainan pernah dibuka dengan internet, berkasnya disimpan di perangkat oleh `public/sw.js`. Halaman selalu dicoba dari jaringan dulu, jadi pembaruan tetap sampai. Pemasangannya baru terjadi setelah permainan terunduh, supaya halaman awal tidak bertambah berat. Statusnya terlihat di laporan orang tua. Tidak ada data pemain di simpanan itu.
 - **Laporan orang tua:** posisi di peta, persentase per pulau, skor gerbang, kemajuan per zona, waktu belajar 7 hari, keterampilan yang sedang sulit dengan saran kegiatan di rumah, galeri hasil keenam misi, tabel capaian enam pulau, dan pengaturan.
 
+## Yang gratis dan versi lengkap
+
+- **Gratis:** uji awal dengan pembahasannya, Bab 1 di setiap kelas (tiga level per kelas, 27 dari 239 level, daftarnya di `BAB`), rapor pembuka untuk orang tua, dan satu teka-teki setiap hari.
+- **Bab 1** mendirikan warung, rumah, dan sawah di Kampung Nusantara. Kapal dan mercusuar menunggu Bab 2, jadi ceritanya berlanjut di versi lengkap. Layar anak tidak memuat harga atau ajakan membeli; itu hanya ada di balik gerbang orang tua.
+- **Pemain lama** (dibuat sebelum 29 Desember 2026) tidak punya tanda `paket: 'bab'`, jadi semuanya tetap terbuka.
+- **Kode undangan** membuka versi lengkap di satu perangkat. Pemeriksaannya di browser dan kodenya bisa dibaca di repo ini, jadi hanya untuk uji coba. Penjualan sungguhan harus memeriksa akses di server.
+- **Tantang Ayah Bunda:** tautan `/?teka=<tanggal>-<kelas>` membuka teka-teki hari itu tanpa akun. Isinya hanya tanggal dan kelas.
+- Kodenya: `src/lib/bab.ts`, `src/components/screens/Bab.tsx`, `src/components/Tantangan.tsx`, dan `arahkan` di `src/components/Game.tsx`. Ujinya di `tests/bab.test.ts`.
+
 ## Menjalankan
 
 ```bash

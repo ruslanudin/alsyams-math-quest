@@ -68,6 +68,12 @@ export interface State {
   /** Misi Tangga Pemadam (Pulau 6) dan galerinya. */
   misi6?: { selesai: boolean };
   galeri6?: KaryaPemadam[];
+  /** 'bab': pemain baru yang memainkan Bab 1 (lihat bab.ts). Pemain lama tidak punya tanda ini, jadi semuanya terbuka. */
+  paket?: 'bab';
+  /** Kelas yang terakhir dibuka di Bab 1. */
+  kelasBab?: number;
+  /** Teka-teki harian terakhir yang selesai. */
+  teka?: { tanggal: string; kelas: number };
   nodes: Partial<Record<NodeId, NodeState>>;
   xp: number;
   lencana: string[];

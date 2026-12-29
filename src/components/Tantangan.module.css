@@ -1,0 +1,9 @@
+.lembar{grid-template-columns:minmax(0,1fr);min-height:100%;background:#0a5a70;color:#fff;display:grid;align-content:center;justify-items:center;gap:8px;padding:20px 18px 40px}
+.lembar img{width:min(270px,62vw);height:auto}
+.lembar>div{width:min(560px,100%);display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.lembar h1{font-size:clamp(30px,8vw,46px)}
+.lembar .tanya{font-size:20px;line-height:1.45}
+.lembar form{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.lembar input{width:130px;background:#fff;color:#07303f}
+.lembar :global(.link){color:#fff;justify-self:start;padding-left:0}
+@media(min-width:820px){.lembar{grid-template-columns:auto minmax(0,560px);align-items:center;justify-content:center;gap:48px}.lembar img{width:380px}}

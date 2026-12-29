@@ -44,6 +44,8 @@ export function gabung(x: State, y: State): State {
     ...L, ...B, tes, streak, hasilUji, tka,
     // Uji yang belum selesai di perangkat lama tidak dihidupkan lagi.
     ujiJalan: B.ujiJalan,
+    // Kalau salah satunya pemain lama yang semuanya terbuka, hasil gabungannya juga terbuka.
+    paket: B.paket && L.paket,
     gerbang: perKunci(B.gerbang, L.gerbang, (a, b) => ({ ...(a.lulus !== b.lulus ? (a.lulus ? a : b) : a.skor >= b.skor ? a : b), skor: Math.max(a.skor, b.skor) })) as State['gerbang'],
     nodes: perKunci(B.nodes, L.nodes, (a, b) => ({ bintang: Math.max(a!.bintang, b!.bintang), tes: a!.tes || b!.tes, main: Math.max(a!.main, b!.main) })) as State['nodes'],
     xp: Math.max(B.xp, L.xp),

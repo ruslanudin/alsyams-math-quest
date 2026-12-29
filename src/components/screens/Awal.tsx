@@ -4,6 +4,7 @@ import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import { namaJalur, type Mode } from '@/lib/jalur.ts';
 import { lewatiUji } from '@/lib/store.ts';
+import { terbatas } from '@/lib/bab.ts';
 import { batasUji } from '@/lib/ujiawal.ts';
 import { Kaki, Sapa, Svg, useGame } from '../ui.tsx';
 
@@ -110,7 +111,7 @@ export function TesIntro() {
         <p className="muted small">{J ? 'Tersisa paling banyak ' + (batasUji(J) - sudah) + ' soal.' : 'Biasanya 15 sampai 25 soal, paling banyak 34.'}</p>
         {sudah ? <button className="link" onClick={() => { ubah((S2) => { delete S2.ujiJalan; }); go('tes'); }}>Ulangi dari soal pertama</button> : null}
         {ulang ? <button className="link" onClick={() => go('dunia')}>Kembali ke peta</button>
-          : <button className="link" onClick={() => { ubah(lewatiUji); go('dunia'); }}>Lewati, langsung ke {E.PULAU_ISI[E.pulauMain(S.profil?.kelas ?? 1) - 1].nama}</button>}
+          : <button className="link" onClick={() => { ubah(lewatiUji); go('dunia'); }}>Lewati, langsung ke {terbatas(S) ? 'Bab 1' : E.PULAU_ISI[E.pulauMain(S.profil?.kelas ?? 1) - 1].nama}</button>}
       </div>
     </Bingkai>
   );

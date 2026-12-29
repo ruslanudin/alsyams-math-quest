@@ -7,6 +7,7 @@ import { siapDitekan } from '@/lib/siaga.ts';
 import { Svg } from './Gambar.tsx';
 import { Landing, type Tujuan } from './Landing.tsx';
 import type { PropsGame } from './Game.tsx';
+import type Tantangan from './Tantangan.tsx';
 import type { PropsAkun } from './akun/Akun.tsx';
 
 /** Halaman awal tampil langsung dari server. Permainan dan mesin soalnya baru diunduh saat dibutuhkan. */
@@ -21,6 +22,12 @@ export default function App() {
   const [Akun, setAkun] = useState<ComponentType<PropsAkun> | null>(null);
   const [akun, setAkunBuka] = useState<PropsAkun['mulai'] | null>(null);
   const [pesan, setPesan] = useState('');
+  // Tautan Tantang Ayah Bunda: ?teka=<tanggal>-<kelas>.
+  const [tantang, setTantang] = useState<{ T: typeof Tantangan; kelas: number; tanggal: string } | null>(null);
+  useEffect(() => {
+    const t = new URLSearchParams(location.search).get('teka');
+    if (t) void Promise.all([import('./Tantangan.tsx'), import('@/lib/bab.ts')]).then(([m, b]) => { const x = b.bacaTantang(t); if (x) setTantang({ T: m.default, ...x }); }, () => { /* tanpa internet: halaman awal saja */ });
+  }, []);
   /** Pemain di perangkat ini sebelum orang tua menekan Tambah anak di halaman akun. Yang baru langsung disimpan ke akun. */
   const sebelum = useRef<string[] | null>(null);
 
@@ -88,6 +95,8 @@ export default function App() {
     </main>
   );
   if (akun) return Akun ? <Akun key={akun} mulai={akun} tutup={tutupAkun} main={(m) => { sebelum.current = m === 'baru' ? daftarPemain().map((p) => p.id) : null; setAkunBuka(null); masuk(m); }} /> : muatLagi('Menyiapkan akun…', () => bukaAkun(akun));
+  const tutupTantang = () => { setTantang(null); try { history.replaceState(null, '', location.pathname); } catch { /* abaikan */ } };
+  if (tantang && !main) return <tantang.T kelas={tantang.kelas} tanggal={tantang.tanggal} tutup={tutupTantang} mulai={() => { tutupTantang(); masuk(pemain.length ? 'pemain' : 'baru'); }} />;
   if (!main) return (
     <>
       <Landing pemain={pemain} akun={AKUN_ADA ? { masuk: !!sesi, buka: bukaAkun } : null} onMulai={(m, kelas) => (m === 'pemain' && sesi && AKUN_ADA ? bukaAkun('anak') : masuk(m, kelas))} />
