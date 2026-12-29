@@ -3,20 +3,18 @@ import { useEffect, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
-import { BAB, KELAS_BAB, kelasLevel, pakaiKode, pesanTantang, saranKelas, selesaiBab, sisaLevel, tamatBab, tekaHari, tekaSelesai } from '@/lib/bab.ts';
+import { BAB, BAB2, KELAS_BAB, SITUS, adaSurat, gantiKelasGratis, kelasGratis, kelasLevel, kelasTetap, levelBuka, pakaiKode, pesanSurat, pesanTantang, saranKelas, sisaLevel, tamatBab, tekaHari, tekaSelesai, terbatas } from '@/lib/bab.ts';
 import { baruTumbuh, bagian, tahapKampung, tandaiDilihat, warnaLayar, type Elemen } from '@/lib/kampung.ts';
 import { gambarBagian, pemandangan } from '@/lib/seniKampung.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
-import { today, type State } from '@/lib/store.ts';
+import { misiTerbuka, parseDay, today } from '@/lib/store.ts';
 import { ringkasUji } from '@/lib/ujiawal.ts';
 import kapten from '@/gambar/kapten.webp';
+import { Amplop, IsiSurat, Kontak } from '../Surat.tsx';
 import { Bintang, Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import s from './Bab.module.css';
 
-/** Alamat yang dikirim ke keluarga. */
-const SITUS = 'https://alsyams-math-quest.vercel.app';
 const URUT: Elemen[] = ['bilangan', 'geo', 'aljabar'];
-const kelasKini = (S: State, data: Record<string, unknown>) => { const k = Number(data.kelas ?? S.kelasBab ?? S.profil?.kelas ?? 1); return BAB[k] ? k : 1; };
 
 /** Langitnya dipotong supaya kayu di dermaga, tempat ceritanya berlanjut, selalu terlihat. */
 const Pemandangan = () => {
@@ -61,30 +59,84 @@ function KartuTeka({ kelas }: { kelas: number }) {
 
 /** Tumpukan kayu di dermaga, dipotong dekat supaya terlihat jelas. */
 const KAYU = gambarBagian('ukur', 0, '#e8481f').replace(/viewBox="[^"]*"/, 'viewBox="-56 -36 112 66"');
-/** Lanjutan ceritanya. Tidak ada harga atau tombol beli di layar anak. */
-const KartuBab2 = () => (
-  <div className={'card ' + s.dua}>
-    <Svg html={KAYU} />
-    <div><h2 className="h3">Bab 2: Kapal di dermaga</h2><p>Kayu ini akan jadi apa, dan berlayar ke mana?</p><p className="small muted">Bab 2 dibuka oleh orang tua.</p></div>
-  </div>
-);
+/** Kapal dan mercusuar yang belum dibangun, ditampilkan sebagai bayangan. */
+const BAYANG = { ukur: gambarBagian('ukur', 5, '#e8481f'), data: gambarBagian('data', 4, '#e8481f') };
+const Terkunci = () => <span className={s.kunci}><Svg html={G.icon('lock', 16)} />Terkunci</span>;
+
+/** Piagam untuk anak yang sudah meresmikan kampungnya. Hanya tampil di perangkat ini. */
+function Piagam() {
+  const { S } = useGame(), K = S.kampung;
+  if (!K?.nama) return null;
+  return (
+    <figure className={s.piagam}>
+      <Pemandangan />
+      <figcaption>
+        <span>Piagam Pendiri</span>
+        <b>Kampung {K.nama}</b>
+        <p>Didirikan oleh {S.profil?.nama || 'juru hitungnya'}, yang menguasai {BAB[kelasGratis(S)].map((id) => E.NODE[id].title).join(', ').replace(/, ([^,]*)$/, ', dan $1')}.</p>
+        <small>{parseDay(K.resmi ?? today()).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</small>
+        <img src={kapten.src} alt="Segel Kapten Syams" width={96} height={96} />
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Peresmian: anak memberi nama kampungnya sendiri. Boleh dilewati. */
+function Resmikan() {
+  const { ubah } = useGame(), [nama, setNama] = useState('');
+  return (
+    <form className={'card ' + s.resmi} onSubmit={(e) => { e.preventDefault(); const n = nama.trim().replace(/^kampung\s+/i, ''); if (!n) return; ubah((x) => { x.kampung = { ...x.kampung, nama: n, resmi: today() }; }); kembangApi('besar'); }}>
+      <label htmlFor="namaKampung"><h2 className="h3">Kamu pendirinya. Apa nama kampung ini?</h2></label>
+      <input id="namaKampung" className="field" maxLength={20} autoComplete="off" placeholder="Misalnya Pelangi" value={nama} onChange={(e) => setNama(e.target.value)} />
+      <button className="btn wide" type="submit" disabled={!nama.trim()}>Resmikan kampungku</button>
+    </form>
+  );
+}
+
+/** Pintu ke Bab 2 di bawah Bab 1. */
+function KartuBab2() {
+  const { S, go } = useGame(), kelas = kelasGratis(S), tamat = tamatBab(S, kelas);
+  return (
+    <div className={'card ' + s.dua}>
+      <Svg html={KAYU} />
+      <div>
+        <h2 className="h3">Bab 2: Kapal di dermaga</h2>
+        <p>{tamat ? 'Pak Baso mencari juru ukur. Itu kamu?' : 'Selesaikan Bab 1 untuk melihat rancangan kapalnya.'}</p>
+        {tamat ? <button className="btn" onClick={() => go('bab2')}>Lihat Bab 2</button> : <Terkunci />}
+      </div>
+    </div>
+  );
+}
+
+/** Surat bersegel yang diantar anak. Pesannya tidak memuat nama, harga, atau suruhan membeli. */
+function KartuSurat() {
+  const { S, ubah, go, toast } = useGame(), kelas = kelasGratis(S), pesan = pesanSurat(kelas, SITUS);
+  const antar = () => ubah((x) => { if (x.surat !== 'dibaca') x.surat = 'diantar'; });
+  return (
+    <div className={'card ' + s.surat}>
+      <Amplop />
+      <h2 className="h3">{S.surat === 'dibaca' ? 'Suratnya sudah dibaca' : S.surat ? 'Suratnya sedang diantar' : 'Kapten menitipkan surat'}</h2>
+      <p>{S.surat === 'dibaca' ? 'Ayah Bunda sudah tahu apa saja yang kamu kuasai.' : (S.kampung?.nama ? 'Di dalamnya ada piagam Kampung ' + S.kampung.nama + ' dan cara membuka Bab 2.' : 'Isinya tentang kehebatanmu di Bab 1, dan cara membuka Bab 2.') + ' Segelnya hanya boleh dibuka Ayah Bunda.'}</p>
+      <a className="btn wide" href={'https://wa.me/?text=' + encodeURIComponent(pesan)} target="_blank" rel="noopener noreferrer" onClick={antar}>Antar lewat WhatsApp</a>
+      <button className="btn alt wide" onClick={() => { antar(); go('gerbangOrtu'); }}>Ayah Bunda ada di sini</button>
+      <button className="link" onClick={() => { antar(); try { navigator.clipboard.writeText(pesan).then(() => toast('Suratnya tersalin.'), () => toast('Tidak bisa menyalin di sini.')); } catch { toast('Tidak bisa menyalin di sini.'); } }}>Salin saja</button>
+    </div>
+  );
+}
 
 export function Bab() {
-  const { S, ubah, go, data } = useGame();
-  const kelas = kelasKini(S, data), tamat = tamatBab(S, kelas), berikut = BAB[kelas].find((id) => (S.nodes[id]?.bintang ?? 0) < 2);
-  const pilih = (k: number) => { ubah((x) => { x.kelasBab = k; }); go('bab', { kelas: k }); };
-  useEffect(() => { if (S.kelasBab !== kelas) ubah((x) => { x.kelasBab = kelas; }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const { S, go } = useGame();
+  const kelas = kelasGratis(S), tamat = tamatBab(S, kelas), berikut = BAB[kelas].find((id) => (S.nodes[id]?.bintang ?? 0) < 2);
+  const tolong = berikut ? bagian(URUT[BAB[kelas].indexOf(berikut)]) : undefined;
   return (
     <>
       <TopBar />
       <div className={'wrap lebar ' + s.bab}>
         <Pemandangan />
         <div className={s.isi}>
-          <h1>Bab 1: Kampung berdiri</h1>
-          <p>{tamat ? 'Bab 1 kelas ' + kelas + ' sudah selesai. Pilih kelas lain untuk membuat kampungmu makin besar.' : 'Kuasai tiga level untuk mendirikan warung, rumah, dan sawah.'}</p>
-          <div className={s.kelas} role="group" aria-label="Pilih kelas">
-            {KELAS_BAB.map((k) => { const n = selesaiBab(S, k); return <button key={k} aria-pressed={k === kelas} aria-label={'Kelas ' + k + ', ' + n + ' dari 3 level dikuasai'} onClick={() => pilih(k)}><small>Kelas</small>{k}<span aria-hidden="true">{[1, 2, 3].map((x) => <i key={x} className={x <= n ? s.penuh : ''} />)}</span></button>; })}
-          </div>
+          <h1>{S.kampung?.nama ? 'Kampung ' + S.kampung.nama : 'Bab 1: Kampung berdiri'}</h1>
+          <p>{tamat ? 'Bab 1 kelas ' + kelas + ' sudah selesai. Kampungmu siap menyambut kapal.' : 'Kelas ' + kelas + '. Kuasai tiga level untuk mendirikan warung, rumah, dan sawah.'}</p>
+          {tolong ? <p className={s.kata}><b>{tolong.warga}</b>{tolong.cerita[0]}</p> : null}
           <ul className={'card ' + s.level}>
             {BAB[kelas].map((id, i) => {
               const B = bagian(URUT[i])!, b = S.nodes[id]?.bintang ?? 0;
@@ -97,8 +149,14 @@ export function Bab() {
               );
             })}
           </ul>
-          <KartuTeka key={kelas} kelas={kelas} />
           <KartuBab2 />
+          <KartuTeka kelas={kelas} />
+          <div className={s.lain}>
+            <h2 className="h3">Kelas lain</h2>
+            <div className={s.kelas} role="group" aria-label="Kelas lain, terkunci">
+              {KELAS_BAB.filter((k) => k !== kelas).map((k) => <button key={k} aria-label={'Kelas ' + k + ', terkunci'} onClick={() => go('bab2', { kelas: k })}><small>Kelas</small>{k}<Svg html={G.icon('lock', 16)} /></button>)}
+            </div>
+          </div>
           <div className={s.tautan}>
             <button className="link" onClick={() => go(S.hasilUji ? 'tesHasil' : 'tesIntro')}>{S.hasilUji ? 'Hasil uji awal' : S.ujiJalan?.catatan.length ? 'Lanjutkan uji awal' : 'Ikuti uji awal'}</button>
             <button className="link" onClick={() => go('pemain')}>Ganti pemain</button>
@@ -110,24 +168,61 @@ export function Bab() {
   );
 }
 
-/** Saat ketiga level satu kelas dikuasai: kampungnya dulu, baru cerita berikutnya. */
+/** Saat ketiga level dikuasai: kampungnya dulu, lalu pintu ke Bab 2. */
 export function BabTamat() {
-  const { S, ubah, go, data } = useGame();
-  const kelas = kelasKini(S, data), banyak = KELAS_BAB.filter((k) => tamatBab(S, k)).length;
+  const { S, ubah, go } = useGame(), kelas = kelasGratis(S), punyaNama = !!S.kampung?.nama;
   useEffect(() => { kembangApi('besar'); if (baruTumbuh(S).length) ubah(tandaiDilihat); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <TopBar />
       <div className={'wrap lebar ' + s.bab + ' ' + s.tamat}>
-        <Pemandangan />
+        {punyaNama ? <Piagam /> : <Pemandangan />}
         <div className={s.isi}>
-          <h1>Bab 1 kelas {kelas} selesai!</h1>
-          <p>{banyak > 1 ? 'Kampungmu makin besar, dari Bab 1 di ' + banyak + ' kelas.' : 'Warung, rumah, dan sawahmu sudah berdiri.'} Semuanya tetap milikmu.</p>
-          <KartuTeka kelas={kelas} />
-          <KartuBab2 />
-          <button className="btn wide" onClick={() => go('bab', { kelas })}>Main Bab 1 kelas lain</button>
-          <div className={s.tautan}><button className="link" onClick={() => go('gerbangOrtu')}>Untuk orang tua</button></div>
+          <h1>{punyaNama ? 'Kampung ' + S.kampung!.nama + ' resmi berdiri!' : 'Bab 1 kelas ' + kelas + ' selesai!'}</h1>
+          <p>{punyaNama ? 'Bu Sari, Mak Upik, dan Pak Wayan berterima kasih. Tanpa hitunganmu, pulau ini masih kosong.' : 'Warung, rumah, dan sawahmu sudah berdiri. Semuanya tetap milikmu.'}</p>
+          {punyaNama ? null : <Resmikan />}
+          <p className={s.kata}><b>Pak Baso di dermaga</b>Kayunya sudah ada, tapi belum ada yang mengukur. Mau jadi juru ukurku?</p>
+          <button className={'btn wide' + (punyaNama ? '' : ' alt')} onClick={() => go('bab2')}>Lanjut ke Bab 2</button>
+          <div className={s.tautan}><button className="link" onClick={() => go('bab')}>Kembali ke Bab 1</button></div>
         </div>
+      </div>
+      <Kaki />
+    </>
+  );
+}
+
+/** Bab 2, atau Bab 1 kelas lain bila `data.kelas` diisi. Terkunci di versi gratis, dan langsung bisa dimainkan di versi lengkap. */
+export function Bab2() {
+  const { S, go, data } = useGame();
+  const punya = kelasGratis(S), kunci = terbatas(S), tamat = tamatBab(S, punya), lain = Number(data.kelas), kelas = BAB[lain] && lain !== punya ? lain : 0;
+  const P = E.PULAU_ISI[E.pulauMain(punya) - 1], misi = E.pulauMain(punya);
+  const isi: { id: NodeId; gbr: string; ket: string; bayang: boolean }[] = kelas
+    ? BAB[kelas].map((id, i) => ({ id, gbr: gambarBagian(URUT[i], 2, '#e8481f'), ket: bagian(URUT[i])!.bidang, bayang: false }))
+    : BAB2[punya].map((id, i) => ({ id, gbr: i ? BAYANG.data : BAYANG.ukur, ket: i ? 'Data, untuk mercusuar' : 'Pengukuran, untuk kapal', bayang: kunci }));
+  return (
+    <>
+      <TopBar />
+      <div className={'wrap ' + s.bab2}>
+        <Kembali ke={() => go('bab')} judul={kelas ? 'Bab 1 kelas ' + kelas : 'Bab 2: Kapal di dermaga'} />
+        {kelas ? null : <div className={s.rancang + (kunci ? ' ' + s.bayang : '')} aria-hidden="true"><Svg html={BAYANG.ukur} /><Svg html={BAYANG.data} /></div>}
+        {kunci ? <Terkunci /> : null}
+        <p>{kelas ? (kunci ? 'Kelas ' + kelas + ' ikut terbuka kalau Ayah Bunda membuka versi lengkap.' : 'Kelas ini sudah terbuka.') : kunci ? 'Baru bayangannya yang terlihat. Kapal dan mercusuar ini berdiri dari hitunganmu.' : 'Sudah terbuka! Kapal dan mercusuarnya berdiri dari hitunganmu.'}</p>
+        <ul className={'card ' + s.level}>
+          {isi.map(({ id, gbr, ket, bayang }) => {
+            const buka = !kunci || (!!kelas && levelBuka(S, id));
+            return (
+              <li key={id}>
+                <Svg className={s.gbr + (bayang ? ' ' + s.bayang : '')} html={gbr} />
+                <div><b>{E.NODE[id].title}</b><span className="small muted">{ket}</span></div>
+                {buka ? <button className="btn" onClick={() => go('level', { node: id })}>Main<span className="sr"> {E.NODE[id].title}</span></button> : <Svg className={s.gembok} html={G.icon('lock', 22)} />}
+              </li>
+            );
+          })}
+          {kelas ? null : <li className={s.misi}><div><b>{P.misi}</b><span className="small muted">{kunci || !misiTerbuka(S, misi) ? 'Proyek di ujung ' + P.nama : 'Sudah terbuka di peta ' + P.nama}</span></div>{kunci ? <Svg className={s.gembok} html={G.icon('lock', 22)} /> : null}</li>}
+        </ul>
+        {!kunci ? <button className="btn wide" onClick={() => go('dunia')}>Buka peta petualangan</button>
+          : tamat ? <KartuSurat />
+            : <div className={'card ' + s.dulu}><p>Selesaikan dulu Bab 1 di kelasmu. Setelah itu, Kapten punya surat untuk Ayah Bunda.</p><button className="btn wide" onClick={() => go('bab')}>Lanjut Bab 1 kelas {punya}</button></div>}
       </div>
       <Kaki />
     </>
@@ -136,19 +231,23 @@ export function BabTamat() {
 
 /** Rapor pembuka: yang terlihat dari uji awal dan Bab 1, satu kegiatan, lalu versi lengkapnya. */
 export function OrtuBab() {
-  const { S, go, toast, hapusPemain } = useGame();
+  const { S, ubah, go, toast, hapusPemain } = useGame();
+  const [surat] = useState(() => adaSurat(S) || S.surat === 'dibaca');
+  useEffect(() => { if (adaSurat(S)) ubah((x) => { x.surat = 'dibaca'; }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [kode, setKode] = useState(''), [salah, setSalah] = useState(false), [yakin, setYakin] = useState(false);
   if (!S.profil) return null;
-  const R = ringkasUji(S), nama = S.profil.nama || 'Anak', kb = saranKelas(S.profil.kelas, R), P = E.PULAU_ISI[E.pulauMain(kb) - 1];
+  const R = ringkasUji(S), nama = S.profil.nama || 'Anak', kb = kelasTetap(S) ? kelasGratis(S) : saranKelas(S.profil.kelas, R), P = E.PULAU_ISI[E.pulauMain(kb) - 1];
   const bidang = (R?.bidang ?? []).filter((b) => b.dari), kuatkan = (b: (typeof bidang)[number]) => !!b.alasan || b.benar / b.dari < 0.7;
   const lemah = [...bidang].sort((a, b) => a.benar / a.dari - b.benar / b.dari)[0];
   const main = Object.keys(S.nodes).filter((id) => (S.nodes[id as NodeId]?.bintang ?? 0) >= 2) as NodeId[];
-  const rumah: NodeId = (lemah && kuatkan(lemah) ? lemah.mulai : null) ?? main.at(-1) ?? BAB[kb][0];
-  const buka = (e: React.FormEvent) => { e.preventDefault(); if (pakaiKode(kode)) { toast('Versi lengkap terbuka di perangkat ini.'); go('dunia'); } else setSalah(true); };
+  const rumah: NodeId = (lemah && kuatkan(lemah) ? lemah.mulai : null) ?? main.at(-1) ?? BAB[kb][0], tetap = kelasTetap(S);
+  const buka = (e: React.FormEvent) => { e.preventDefault(); if (pakaiKode(kode)) { toast('Versi lengkap terbuka di perangkat ini.'); go('bab2'); } else setSalah(true); };
   return (
     <>
       <div className={'wrap ' + s.ortu}>
         <Kembali ke={() => go('bab')} judul={'Rapor pembuka ' + nama + ', kelas ' + S.profil.kelas} />
+        {surat ? <Piagam /> : null}
+        {surat ? <IsiSurat kelas={kelasGratis(S)} nama={nama} /> : null}
         <div className="card">
           {R && bidang.length ? (
             <>
@@ -157,24 +256,32 @@ export function OrtuBab() {
               <ul className={s.baris}>{bidang.map((b) => <li key={b.id}><span>{b.nama}{kuatkan(b) ? <em>dikuatkan dulu</em> : null}</span><b>{b.benar} dari {b.dari}</b></li>)}</ul>
               <button className="link" onClick={() => go('tesHasil', { dari: 'ortu' })}>Lihat pembahasan setiap soal</button>
             </>
-          ) : <><h2 className="h3">Uji awal belum dikerjakan</h2><p>Uji awal menunjukkan apa yang sudah kuat dan apa yang perlu dikuatkan di lima bidang.</p><button className="btn alt" onClick={() => go('tesIntro')}>Kerjakan uji awal</button></>}
+          ) : <><h2 className="h3">Uji awal belum dikerjakan</h2><p>Uji awal menunjukkan apa yang sudah kuat dan apa yang perlu dikuatkan di lima bidang.</p><button className={'btn alt ' + s.jarak} onClick={() => go('tesIntro')}>Kerjakan uji awal</button></>}
         </div>
-        {main.length ? <div className="card"><h2 className="h3">Dikuasai di Bab 1</h2><ul className={s.baris}>{main.map((id) => <li key={id}><span>{E.NODE[id].title}</span><b>Kelas {kelasLevel(id)}</b></li>)}</ul></div> : null}
-        <div className={'card ' + s.rumah}><h2 className="h3">Coba di rumah: {E.NODE[rumah].title}</h2><p>{E.NODE[rumah].rumah}</p></div>
+        {!surat && main.length ? <div className="card"><h2 className="h3">Dikuasai di Bab 1</h2><ul className={s.baris}>{main.map((id) => <li key={id}><span>{E.NODE[id].title}</span><b>Kelas {kelasLevel(id)}</b></li>)}</ul></div> : null}
+        {surat ? null : <div className={'card ' + s.rumah}><h2 className="h3">Coba di rumah: {E.NODE[rumah].title}</h2><p>{E.NODE[rumah].rumah}</p></div>}
         <div className="card">
           <h2 className="h3">Rute berikutnya untuk {nama}</h2>
           <p><b>{sisaLevel(S, kb)} level</b> di {P.nama}, dan {P.misi}.</p>
           <h2 className={'h3 ' + s.lengkap}>Versi lengkap untuk satu keluarga</h2>
-          <p>Semua pulau dan misi kelas 1 sampai 9, Kantor Detektif, Simulasi TKA, dan rapor setiap minggu. Versi ini sedang disiapkan. Keluarga uji coba bisa membukanya dengan kode undangan.</p>
+          <p>Semua pulau dan misi kelas 1 sampai 9, Kantor Detektif, Simulasi TKA, dan rapor setiap minggu. Versi ini sedang disiapkan. Keluarga uji coba bisa membukanya dengan kode undangan. Belum punya kodenya? Minta lewat WhatsApp atau Instagram di bawah.</p>
           <form className={s.kode} onSubmit={buka}>
             <label htmlFor="kode">Kode undangan</label>
             <input id="kode" className="field" autoComplete="off" maxLength={24} value={kode} onChange={(e) => { setKode(e.target.value); setSalah(false); }} />
-            <button className="btn" type="submit">Buka versi lengkap</button>
+            <button className="btn alt" type="submit">Buka versi lengkap</button>
             {salah ? <p role="alert">Kode ini tidak dikenal. Periksa lagi hurufnya.</p> : null}
           </form>
+          <Kontak kelas={S.profil.kelas} />
           <button className="btn alt wide" onClick={() => go('bab')}>Nanti saja</button>
-          <p className="small muted">Kemajuan {nama} tetap tersimpan. Uji awal, Bab 1 di setiap kelas, dan teka-teki harian tetap gratis.</p>
+          <p className="small muted">Kemajuan {nama} tetap tersimpan. Uji awal, Bab 1 kelas {kelasGratis(S)}, dan teka-teki harian tetap gratis.</p>
         </div>
+        {tetap ? null : (
+          <div className="card">
+            <label htmlFor="kelasGratis"><h2 className="h3">Kelas untuk Bab 1 gratis</h2></label>
+            <p>Bisa diganti sampai level pertamanya selesai.</p>
+            <select id="kelasGratis" className="field" value={kelasGratis(S)} onChange={(e) => { const k = Number(e.target.value); ubah((x) => { gantiKelasGratis(x, k); }); }}>{KELAS_BAB.map((k) => <option key={k} value={k}>Kelas {k}</option>)}</select>
+          </div>
+        )}
         {yakin ? <div className="card"><p>Hapus semua kemajuan {nama} dari perangkat ini? Ini tidak bisa dibatalkan.</p><div className="row"><button className="btn" onClick={hapusPemain}>Hapus</button><button className="btn alt" onClick={() => setYakin(false)}>Batal</button></div></div>
           : <button className="link" onClick={() => setYakin(true)}>Hapus data pemain ini</button>}
       </div>

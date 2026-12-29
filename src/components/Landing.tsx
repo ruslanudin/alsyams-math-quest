@@ -138,7 +138,7 @@ const MENIT: [string, number][] = [['Sen', 12], ['Sel', 10], ['Rab', 0], ['Kam',
 const PERLU_AKUN = 'Tidak. Anak langsung bermain, dan kemajuannya disimpan di browser perangkat itu. Kalau ingin kemajuannya ikut saat ganti perangkat, orang tua bisa membuat akun.';
 const TANYA: [string, string][] = [
   ['Apakah anak perlu akun?', 'Tidak. Anak langsung bermain, dan kemajuannya disimpan di browser perangkat itu. Karena itu, kemajuan belum ikut berpindah ke perangkat lain.'],
-  ['Apa yang gratis?', 'Uji awal lengkap dengan pembahasannya, Bab 1 di setiap kelas, dan satu teka-teki setiap hari. Pulau dan misi lainnya ada di versi lengkap, yang sedang disiapkan.'],
+  ['Apa yang gratis?', 'Uji awal lengkap dengan pembahasannya, Bab 1 di kelas yang dipilih anak, dan satu teka-teki setiap hari. Bab berikutnya, kelas lain, dan semua misi ada di versi lengkap, yang sedang disiapkan.'],
   ['Mulai dari pulau mana?', 'Uji awal menentukan titik mulai anak di setiap bidang. Hasilnya bisa dibuka lagi, lengkap dengan pembahasannya.'],
   ['Bagaimana untuk kelas 10 sampai 12?', 'Belum bisa dimainkan. Tiga pulau SMA sudah ada di peta dan masih dibangun.'],
   ['Apakah ini produk resmi Kurikulum Merdeka?', 'Bukan. Aplikasinya dibuat mandiri dengan acuan Capaian Pembelajaran Kurikulum Merdeka. Semua soal, gambar, dan penjelasannya dibuat khusus untuk aplikasi ini.'],
@@ -200,7 +200,7 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
                   <button className={kls(s.tbl, s.kedua)} onClick={() => onMulai(aktif ? 'pemain' : 'baru')}>{aktif ? 'Ganti pemain' : 'Pemain baru'}</button>
                   {akun && !akun.masuk ? <p className={s.ajak}>Kemajuan {aktif?.nama || 'anak'} baru ada di perangkat ini. <button onClick={() => akun.buka('daftar')}>Simpan ke akun</button></p> : null}
                 </div>
-              ) : <p className={s.sub}>Pilih kelas anak, lalu jawab satu soal yang ada di pulaunya. Uji awal dan Bab 1 gratis di setiap kelas, tanpa akun.</p>}
+              ) : <p className={s.sub}>Pilih kelas anak, lalu jawab satu soal yang ada di pulaunya. Uji awal dan Bab 1 di kelasnya gratis, tanpa akun.</p>}
               <div className={s.pilih}>
                 <p id="lblkelas">{ada ? 'Coba soal dari kelas lain' : 'Anak kelas berapa?'}</p>
                 <div className={s.kelas} role="group" aria-labelledby="lblkelas">

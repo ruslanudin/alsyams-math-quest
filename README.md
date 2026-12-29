@@ -86,8 +86,8 @@ Setiap zona terbuka sendiri-sendiri, jadi anak bisa lebih maju di satu bidang. F
 
 ## Yang gratis dan versi lengkap
 
-- **Gratis:** uji awal dengan pembahasannya, Bab 1 di setiap kelas (tiga level per kelas, 27 dari 239 level, daftarnya di `BAB`), rapor pembuka untuk orang tua, dan satu teka-teki setiap hari.
-- **Bab 1** mendirikan warung, rumah, dan sawah di Kampung Nusantara. Kapal dan mercusuar menunggu Bab 2, jadi ceritanya berlanjut di versi lengkap. Layar anak tidak memuat harga atau ajakan membeli; itu hanya ada di balik gerbang orang tua.
+- **Gratis:** uji awal dengan pembahasannya, Bab 1 di satu kelas, yaitu kelas anak (tiga level, daftarnya di `BAB`), rapor pembuka untuk orang tua, dan satu teka-teki setiap hari.
+- **Bab 1** mendirikan warung, rumah, dan sawah di Kampung Nusantara. Kapal dan mercusuar menunggu Bab 2, jadi ceritanya berlanjut di versi lengkap. Bab 2 dan Bab 1 kelas lain terlihat tetapi terkunci. Setelah Bab 1 selesai, anak memberi nama kampungnya, mendapat piagam, lalu mengantar surat bersegel untuk orang tuanya (`?surat=<kelas>`, tanpa nama anak). Layar anak tidak memuat harga atau ajakan membeli; itu dan kontaknya (`kontakOrtu`) hanya ada di layar orang tua.
 - **Pemain lama** (dibuat sebelum 29 Desember 2026) tidak punya tanda `paket: 'bab'`, jadi semuanya tetap terbuka.
 - **Kode undangan** membuka versi lengkap di satu perangkat. Pemeriksaannya di browser dan kodenya bisa dibaca di repo ini, jadi hanya untuk uji coba. Penjualan sungguhan harus memeriksa akses di server.
 - **Tantang Ayah Bunda:** tautan `/?teka=<tanggal>-<kelas>` membuka teka-teki hari itu tanpa akun. Isinya hanya tanggal dan kelas.

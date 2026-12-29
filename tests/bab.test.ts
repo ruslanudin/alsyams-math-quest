@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../src/lib/engine.ts';
-import { BAB, KELAS_BAB, bacaTantang, kodeSah, kodeTantang, levelGratis, pemainBab, pesanTantang, saranKelas, selesaiBab, tamatBab, tekaHari, terbatas } from '../src/lib/bab.ts';
+import { BAB, BAB2, KELAS_BAB, adaSurat, bacaSurat, bacaTantang, gantiKelasGratis, kelasGratis, kelasTetap, kodeSah, kodeTantang, levelBuka, pemainBab, pesanSurat, pesanTantang, saranKelas, selesaiBab, tamatBab, tekaHari, terbatas } from '../src/lib/bab.ts';
 import { gabung } from '../src/lib/gabung.ts';
 import { baru } from '../src/lib/store.ts';
 import { tahapKampung } from '../src/lib/kampung.ts';
@@ -13,10 +13,32 @@ test('Bab 1: tiga level berbeda per kelas, dari pulau kelasnya, urut warung, rum
   assert.equal(new Set(semua).size, 27);
   for (const k of KELAS_BAB) {
     assert.deepEqual(BAB[k].map((id) => E.ZONA_BY[E.NODE[id].zona].elemen), ['bilangan', 'geo', 'aljabar']);
-    for (const id of BAB[k]) { assert.equal(E.ZONA_BY[E.NODE[id].zona].pulau, E.pulauMain(k), id); assert.ok(levelGratis(id)); assert.ok(!E.NODE[id].bonus); }
+    for (const id of BAB[k]) { assert.equal(E.ZONA_BY[E.NODE[id].zona].pulau, E.pulauMain(k), id); assert.ok(!E.NODE[id].bonus); }
   }
-  assert.equal(E.NODES.filter((n) => levelGratis(n.id)).length, 27);
-  assert.ok(!levelGratis('b31') && !levelGratis(undefined));
+});
+test('Bab 2: satu level Pengukuran dan satu level Data dari pulau yang sama, di luar Bab 1', () => {
+  for (const k of KELAS_BAB) {
+    assert.deepEqual(BAB2[k].map((id) => E.ZONA_BY[E.NODE[id].zona].elemen), ['ukur', 'data']);
+    for (const id of BAB2[k]) { assert.equal(E.ZONA_BY[E.NODE[id].zona].pulau, E.pulauMain(k), id); assert.ok(!E.NODE[id].bonus && !BAB[k].includes(id)); }
+  }
+});
+test('Gratis hanya Bab 1 di satu kelas', () => {
+  const S = pemainBab(profil), buka = () => E.NODES.filter((n) => levelBuka(S, n.id)).map((n) => n.id).sort();
+  assert.equal(kelasGratis(S), 5); assert.deepEqual(buka(), [...BAB[5]].sort()); assert.ok(!levelBuka(S, undefined));
+  assert.ok(gantiKelasGratis(S, 4)); assert.deepEqual(buka(), [...BAB[4]].sort()); assert.ok(!gantiKelasGratis(S, 12));
+  S.nodes[BAB[4][0]] = { bintang: 1, tes: false, main: 1 };
+  assert.ok(kelasTetap(S)); assert.ok(!gantiKelasGratis(S, 5)); assert.equal(kelasGratis(S), 4);
+});
+test('Level kelas lain yang sudah pernah diselesaikan tidak dikunci lagi', () => {
+  const S = pemainBab(profil); S.nodes[BAB[7][1]] = { bintang: 2, tes: false, main: 2 }; S.nodes.b31 = { bintang: 0, tes: true, main: 0 };
+  assert.ok(levelBuka(S, BAB[7][1])); assert.ok(!levelBuka(S, BAB[7][0])); assert.ok(!levelBuka(S, 'b31'));
+});
+test('Surat untuk orang tua: ada setelah Bab 1 selesai, hilang setelah dibaca, tanpa nama atau suruhan membeli', () => {
+  const S = pemainBab(profil); assert.ok(!adaSurat(S));
+  for (const id of BAB[5]) S.nodes[id] = { bintang: 2, tes: false, main: 1 };
+  assert.ok(adaSurat(S)); S.surat = 'diantar'; assert.ok(adaSurat(S)); S.surat = 'dibaca'; assert.ok(!adaSurat(S));
+  const p = pesanSurat(5, 'https://contoh.test'); assert.match(p, /\/\?surat=5$/); assert.doesNotMatch(p, /Dina|beli|harga|Rp/i);
+  assert.equal(bacaSurat('5'), 5); for (const x of [null, '', '0', '12', '5x']) assert.equal(bacaSurat(x), null);
 });
 test('Pemain lama tidak dibatasi, pemain baru dibatasi', () => {
   assert.equal(terbatas({ ...baru(), id: 'x', profil }), false);

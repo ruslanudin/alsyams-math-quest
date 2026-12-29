@@ -8,6 +8,7 @@ import { Svg } from './Gambar.tsx';
 import { Landing, type Tujuan } from './Landing.tsx';
 import type { PropsGame } from './Game.tsx';
 import type Tantangan from './Tantangan.tsx';
+import type SuratOrtu from './Surat.tsx';
 import type { PropsAkun } from './akun/Akun.tsx';
 
 /** Halaman awal tampil langsung dari server. Permainan dan mesin soalnya baru diunduh saat dibutuhkan. */
@@ -24,8 +25,11 @@ export default function App() {
   const [pesan, setPesan] = useState('');
   // Tautan Tantang Ayah Bunda: ?teka=<tanggal>-<kelas>.
   const [tantang, setTantang] = useState<{ T: typeof Tantangan; kelas: number; tanggal: string } | null>(null);
+  // Surat Kapten Syams: ?surat=<kelas>.
+  const [surat, setSurat] = useState<{ T: typeof SuratOrtu; kelas: number } | null>(null);
   useEffect(() => {
-    const t = new URLSearchParams(location.search).get('teka');
+    const q = new URLSearchParams(location.search), t = q.get('teka'), u = q.get('surat');
+    if (u) void Promise.all([import('./Surat.tsx'), import('@/lib/bab.ts')]).then(([m, b]) => { const k = b.bacaSurat(u); if (k) setSurat({ T: m.default, kelas: k }); }, () => { /* tanpa internet: halaman awal saja */ });
     if (t) void Promise.all([import('./Tantangan.tsx'), import('@/lib/bab.ts')]).then(([m, b]) => { const x = b.bacaTantang(t); if (x) setTantang({ T: m.default, ...x }); }, () => { /* tanpa internet: halaman awal saja */ });
   }, []);
   /** Pemain di perangkat ini sebelum orang tua menekan Tambah anak di halaman akun. Yang baru langsung disimpan ke akun. */
@@ -95,8 +99,9 @@ export default function App() {
     </main>
   );
   if (akun) return Akun ? <Akun key={akun} mulai={akun} tutup={tutupAkun} main={(m) => { sebelum.current = m === 'baru' ? daftarPemain().map((p) => p.id) : null; setAkunBuka(null); masuk(m); }} /> : muatLagi('Menyiapkan akun…', () => bukaAkun(akun));
-  const tutupTantang = () => { setTantang(null); try { history.replaceState(null, '', location.pathname); } catch { /* abaikan */ } };
+  const tutupTantang = () => { setTantang(null); setSurat(null); try { history.replaceState(null, '', location.pathname); } catch { /* abaikan */ } };
   if (tantang && !main) return <tantang.T kelas={tantang.kelas} tanggal={tantang.tanggal} tutup={tutupTantang} mulai={() => { tutupTantang(); masuk(pemain.length ? 'pemain' : 'baru'); }} />;
+  if (surat && !main) return <surat.T kelas={surat.kelas} tutup={tutupTantang} />;
   if (!main) return (
     <>
       <Landing pemain={pemain} akun={AKUN_ADA ? { masuk: !!sesi, buka: bukaAkun } : null} onMulai={(m, kelas) => (m === 'pemain' && sesi && AKUN_ADA ? bukaAkun('anak') : masuk(m, kelas))} />

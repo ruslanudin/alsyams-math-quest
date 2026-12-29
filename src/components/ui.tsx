@@ -2,13 +2,14 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import * as G from '@/lib/gfx.ts';
 import type { Soal } from '@/lib/engine.ts';
+import { adaSurat } from '@/lib/bab.ts';
 import { rangkaian, type Profil, type State } from '@/lib/store.ts';
 import { Svg } from './Gambar.tsx';
 
 export type Layar =
   | 'sambut' | 'pemain' | 'kenalan' | 'minat' | 'tesIntro' | 'tes' | 'tesHasil'
   | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu' | 'gerbang' | 'pesta' | 'taman' | 'harta' | 'paket' | 'pemadam'
-  | 'detektif' | 'latihan' | 'kurikulum' | 'kampung' | 'rapor' | 'tka' | 'bekal' | 'bab' | 'babTamat' | 'ortuBab';
+  | 'detektif' | 'latihan' | 'kurikulum' | 'kampung' | 'rapor' | 'tka' | 'bekal' | 'bab' | 'babTamat' | 'bab2' | 'ortuBab';
 
 /** Cara membuka halaman akun dari halaman awal dan dari dalam permainan. */
 export interface AksesAkun { masuk: boolean; buka: (h: 'daftar' | 'masuk' | 'anak' | 'akun') => void }
@@ -41,7 +42,7 @@ export const Bintang = ({ n, size = 16 }: { n: number; size?: number }) => (
 );
 
 export function TopBar() {
-  const { S, go } = useGame();
+  const { S, go } = useGame(), surat = adaSurat(S);
   return (
     <header className="top">
       <div className="top-isi">
@@ -49,7 +50,7 @@ export function TopBar() {
         <button className="brand" onClick={() => go('sambut')} aria-label="Alsyams Math Quest, ke halaman awal"><Svg html={G.syamsi(34)} /><span>Alsyams Math Quest</span></button>
         <span className="chip" title="XP"><Svg html={G.koin(18)} /><span>{S.xp}</span><span className="sr"> XP</span></span>
         <span className="chip" title="Rangkaian hari"><Svg html={G.icon('flame', 18, 'var(--coral)')} /><span>{rangkaian(S)}</span><span className="sr"> hari</span></span>
-        <button className="ibtn" onClick={() => go('gerbangOrtu')} aria-label="Untuk orang tua"><Svg html={G.icon('user')} /></button>
+        <button className={'ibtn' + (surat ? ' ada-surat' : '')} onClick={() => go('gerbangOrtu')} aria-label={'Untuk orang tua' + (surat ? ', ada 1 surat' : '')}><Svg html={G.icon('user')} />{surat ? <i aria-hidden="true">1</i> : null}</button>
       </div>
     </header>
   );
