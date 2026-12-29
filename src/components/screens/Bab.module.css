@@ -55,7 +55,6 @@
 .bayang svg{filter:brightness(0);opacity:.3}
 .rancang.bayang svg{opacity:.62}
 .gembok{color:var(--muted)}
-.level .misi{grid-template-columns:minmax(0,1fr) auto}
 .surat{background:#ffc21a;color:#3b2200;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;justify-items:center;text-align:center;padding-top:28px}
 .surat a{background:#07303f;color:#fff;box-shadow:none}
 .surat .btn:not(a){background:#fff;color:#07303f;border-color:#fff;box-shadow:none}

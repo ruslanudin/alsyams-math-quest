@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { NODE, PULAU_ISI, pulauMain } from '@/lib/engine.ts';
+import { NODE } from '@/lib/engine.ts';
 import { BAB, BAB2, kontakOrtu } from '@/lib/bab.ts';
 import kapten from '@/gambar/kapten.webp';
 import s from './Surat.module.css';
@@ -15,14 +15,14 @@ export const Amplop = ({ buka }: { buka?: boolean }) => (
 
 /** Isi surat: yang sudah dikuasai, satu tantangan untuk keluarga, lalu lanjutan ceritanya. Tidak ada harga di sini. */
 export function IsiSurat({ kelas, nama }: { kelas: number; nama?: string }) {
-  const P = PULAU_ISI[pulauMain(kelas) - 1], [ukur, data] = BAB2[kelas];
+  const [ukur, data] = BAB2[kelas];
   return (
     <article className={s.isi}>
       <h2 className="h3">Ayah Bunda,</h2>
       <p>{nama ?? 'Anak Anda'} sudah menyelesaikan Bab 1 kelas {kelas}. Sekarang ia bisa:</p>
       <ul>{BAB[kelas].map((id) => <li key={id}><b>{NODE[id].title}.</b> {NODE[id].bisa}.</li>)}</ul>
       <p className={s.uji}><b>Biar ia yang mengajari Anda.</b> {NODE[BAB[kelas][0]].rumah}</p>
-      <p>Di dermaga, Pak Baso sudah menyiapkan kayu untuk kapal dan mencari juru ukur. Itulah Bab 2: {NODE[ukur].title}, {NODE[data].title}, lalu {P.misi}.</p>
+      <p>Di dermaga, Pak Baso sudah menyiapkan kayu untuk kapal dan mencari juru ukur. Itulah Bab 2, dengan level “{NODE[ukur].title}” dan “{NODE[data].title}”.</p>
       <p>Salam dari kampung,<br /><b>Kapten Syams</b></p>
     </article>
   );

@@ -99,7 +99,7 @@ export default function App() {
     </main>
   );
   if (akun) return Akun ? <Akun key={akun} mulai={akun} tutup={tutupAkun} main={(m) => { sebelum.current = m === 'baru' ? daftarPemain().map((p) => p.id) : null; setAkunBuka(null); masuk(m); }} /> : muatLagi('Menyiapkan akun…', () => bukaAkun(akun));
-  const tutupTantang = () => { setTantang(null); setSurat(null); try { history.replaceState(null, '', location.pathname); } catch { /* abaikan */ } };
+  const tutupTantang = () => { setTantang(null); setSurat(null); try { history.replaceState(null, '', location.pathname); window.scrollTo(0, 0); } catch { /* abaikan */ } };
   if (tantang && !main) return <tantang.T kelas={tantang.kelas} tanggal={tantang.tanggal} tutup={tutupTantang} mulai={() => { tutupTantang(); masuk(pemain.length ? 'pemain' : 'baru'); }} />;
   if (surat && !main) return <surat.T kelas={surat.kelas} tutup={tutupTantang} />;
   if (!main) return (
