@@ -22,12 +22,7 @@
 .tantang{clear:both;margin-top:12px;display:grid;gap:10px;justify-items:start;border-top:2px solid rgba(59,34,0,.25);padding-top:12px}
 .tantang .link,.teka .link{color:inherit}
 .tantang a{background:#07303f;color:#fff;box-shadow:none}
-.dua{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
-.dua svg{display:block;width:96px;height:80px}
-.dua p{margin-top:4px}
-.dua button{margin-top:12px}
 .kunci{display:inline-flex;align-items:center;gap:6px;justify-self:start;align-self:start;padding:6px 12px 6px 9px;border-radius:10px;background:var(--lock2);color:var(--ink);font:700 15px/1.2 var(--isi)}
-.dua .kunci{margin-top:10px}
 .lain{display:grid;gap:10px}
 .kata{background:var(--card);border-radius:20px 20px 20px 4px;padding:16px 18px;font-size:18px;line-height:1.45}
 .kata b{display:block;font-size:15px;color:var(--sea)}
@@ -41,6 +36,20 @@
 .piagam img{position:absolute;right:12px;top:-34px;width:88px;height:88px}
 .ortu .piagam p{margin-top:0}
 .resmi{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.rute{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.rute>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rute button{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;text-align:left;border-radius:20px;overflow:hidden;background:var(--card);border:2px solid var(--line);padding:0 0 12px;line-height:1.3}
+.rute button>b{padding:10px 14px 0;font:800 18px/1.2 var(--judul)}
+.rute button>span:not([aria-hidden]){padding:2px 14px 0;font-size:15px}
+.rute .gembok{position:absolute;right:10px;bottom:12px}
+.siap{font-weight:700;color:var(--sea)}
+.gbrbab{position:relative;display:grid;place-items:center;height:130px;overflow:hidden;background:#bfeef0}
+.gbrbab img,.gbrbab svg{display:block;width:auto;max-width:92%;height:118px;object-fit:contain;transition:filter 1.4s ease,transform 1.4s ease}
+.gbrbab::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 22% 76%,#fff 0 18%,transparent 46%),radial-gradient(circle at 78% 70%,#fff 0 16%,transparent 44%),radial-gradient(circle at 52% 18%,rgba(255,255,255,.8) 0 8%,transparent 40%);opacity:0;transition:opacity 1.4s ease}
+.kabut::after{opacity:.85}
+.kabut img,.kabut svg{filter:blur(9px) saturate(.7);transform:scale(1.15)}
+.besar .gbrbab{height:220px;border-radius:26px}
+.besar .gbrbab img,.besar .gbrbab svg{height:200px}
 .rancang{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end;gap:8px;padding:18px 20px 0;height:210px;border-radius:26px;overflow:hidden;background:linear-gradient(#bfeef0 72%,#1fa0b8 72%)}
 .rancang svg{display:block;width:100%;height:180px}
 .bayang svg{filter:brightness(0);opacity:.3}

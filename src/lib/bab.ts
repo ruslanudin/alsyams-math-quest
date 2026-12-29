@@ -4,6 +4,7 @@ import * as E from './engine.ts';
 import type { NodeId } from './engine.ts';
 import { kuasai, pemainBaru, today, type Profil, type State } from './store.ts';
 import type { RingkasUji } from './ujiawal.ts';
+import { MISI_AWAL } from './awal.ts';
 
 export const BAB: Record<number, [NodeId, NodeId, NodeId]> = {
   1: ['n1', 'g1', 'a1'], 2: ['n3', 'g3', 'a3'], 3: ['b24', 'g21', 'a21'], 4: ['b27', 'g23', 'a24'], 5: ['b36', 'g31', 'a32'],
@@ -120,3 +121,30 @@ export function bacaTantang(t: string | null): { kelas: number; tanggal: string 
 }
 export const pesanTantang = (kelas: number, alamat: string) => 'Teka-teki Kapten Syams hari ini, kelas ' + kelas + ':\n\n' + tekaHari(kelas).tanya + '\n\nCoba jawab di sini: ' + alamat + '/?teka=' + kodeTantang(kelas);
 export const tekaSelesai = (S: State, kelas: number) => S.teka?.tanggal === today() && S.teka.kelas === kelas;
+
+// ---------- bab berikutnya dan Teropong Kapten ----------
+/* Bab 2 sampai 5 berisi yang memang ada di versi lengkap untuk kelas itu. Di versi gratis gambarnya samar.
+   Setelah teka-teki hari itu terjawab, anak boleh meneropong satu bab: gambarnya menjadi jelas, tetapi babnya tetap terkunci. */
+export interface BabLanjut { no: number; judul: string; ajak: string }
+export function babLanjut(kelas: number): BabLanjut[] {
+  const p = E.pulauMain(kelas), M = MISI_AWAL[p - 1], N = E.PULAU_ISI[p];
+  return [
+    { no: 2, judul: 'Kapal di dermaga', ajak: 'Pak Baso mencari juru ukur untuk kapalnya. Kapal dan mercusuar ini berdiri dari hitunganmu.' },
+    { no: 3, judul: M.n, ajak: M.t },
+    { no: 4, judul: 'Kantor Detektif', ajak: 'Setiap jebakan hitungan punya wajah dan kebiasaan. Kenali yang pernah menipumu, lalu tangkap.' },
+    N ? { no: 5, judul: N.nama, ajak: 'Lewati gerbangnya untuk menjelajahi pulau berikutnya, dengan warga, soal, dan misi yang baru.' }
+      : { no: 5, judul: 'Simulasi TKA', ajak: 'Uji dirimu dengan latihan buatan Kapten, lengkap dengan pembahasannya.' },
+  ];
+}
+export const babJelas = (S: State, no: number) => !terbatas(S) || !!S.teropong?.[no] || (no === 2 && tamatBab(S, kelasGratis(S)));
+/** 'siap': boleh meneropong satu bab sekarang. */
+export function statusTeropong(S: State): 'siap' | 'teka' | 'besok' | 'habis' {
+  const kelas = kelasGratis(S);
+  if (babLanjut(kelas).every((b) => babJelas(S, b.no))) return 'habis';
+  if (Object.values(S.teropong ?? {}).includes(today())) return 'besok';
+  return tekaSelesai(S, kelas) ? 'siap' : 'teka';
+}
+export function teropong(S: State, no: number): boolean {
+  if (statusTeropong(S) !== 'siap' || babJelas(S, no)) return false;
+  S.teropong = { ...S.teropong, [no]: today() }; return true;
+}

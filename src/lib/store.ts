@@ -72,6 +72,8 @@ export interface State {
   paket?: 'bab';
   /** Kelas yang Bab 1-nya gratis untuk pemain ini, kalau berbeda dari kelas di profilnya (lihat bab.ts). */
   kelasBab?: number;
+  /** Bab berbayar yang sudah diteropong, dengan tanggalnya. Gambarnya jelas, tetapi babnya tetap terkunci. */
+  teropong?: Partial<Record<string, string>>;
   /** Surat Kapten Syams untuk orang tua setelah Bab 1 selesai. */
   surat?: 'diantar' | 'dibaca';
   /** Teka-teki harian terakhir yang selesai. */

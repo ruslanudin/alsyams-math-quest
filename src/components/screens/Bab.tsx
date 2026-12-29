@@ -3,12 +3,13 @@ import { useEffect, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
-import { BAB, BAB2, KELAS_BAB, SITUS, adaSurat, gantiKelasGratis, kelasGratis, kelasLevel, kelasTetap, levelBuka, pakaiKode, pesanSurat, pesanTantang, saranKelas, sisaLevel, tamatBab, tekaHari, tekaSelesai, terbatas } from '@/lib/bab.ts';
+import { BAB, BAB2, KELAS_BAB, babJelas, babLanjut, statusTeropong, teropong, SITUS, adaSurat, gantiKelasGratis, kelasGratis, kelasLevel, kelasTetap, levelBuka, pakaiKode, pesanSurat, pesanTantang, saranKelas, sisaLevel, tamatBab, tekaHari, tekaSelesai, terbatas } from '@/lib/bab.ts';
 import { baruTumbuh, bagian, tahapKampung, tandaiDilihat, warnaLayar, type Elemen } from '@/lib/kampung.ts';
 import { gambarBagian, pemandangan } from '@/lib/seniKampung.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { misiTerbuka, parseDay, today } from '@/lib/store.ts';
 import { ringkasUji } from '@/lib/ujiawal.ts';
+import { BINTANG, MISI3D, PULAU3D } from '@/lib/gambarPeta.ts';
 import kapten from '@/gambar/kapten.webp';
 import { Amplop, IsiSurat, Kontak } from '../Surat.tsx';
 import { Bintang, Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
@@ -57,8 +58,6 @@ function KartuTeka({ kelas }: { kelas: number }) {
   );
 }
 
-/** Tumpukan kayu di dermaga, dipotong dekat supaya terlihat jelas. */
-const KAYU = gambarBagian('ukur', 0, '#e8481f').replace(/viewBox="[^"]*"/, 'viewBox="-56 -36 112 66"');
 /** Kapal dan mercusuar yang belum dibangun, ditampilkan sebagai bayangan. */
 const BAYANG = { ukur: gambarBagian('ukur', 5, '#e8481f'), data: gambarBagian('data', 4, '#e8481f') };
 const Terkunci = () => <span className={s.kunci}><Svg html={G.icon('lock', 16)} />Terkunci</span>;
@@ -93,18 +92,43 @@ function Resmikan() {
   );
 }
 
-/** Pintu ke Bab 2 di bawah Bab 1. */
-function KartuBab2() {
-  const { S, go } = useGame(), kelas = kelasGratis(S), tamat = tamatBab(S, kelas);
+/** Gambar satu bab. Yang belum diteropong tertutup kabut. */
+function GambarBab({ no, kelas, jelas }: { no: number; kelas: number; jelas: boolean }) {
+  const { S } = useGame(), p = E.pulauMain(kelas), foto = no === 3 ? MISI3D[p - 1] : no === 5 ? (p < 6 ? PULAU3D[p] : BINTANG) : null;
   return (
-    <div className={'card ' + s.dua}>
-      <Svg html={KAYU} />
+    <span className={s.gbrbab + (jelas ? '' : ' ' + s.kabut) + (no === 2 && jelas && terbatas(S) ? ' ' + s.bayang : '')} data-no={no} aria-hidden="true">
+      {no === 2 ? <Svg html={BAYANG.ukur} /> : no === 4 ? <Svg html={G.detektif(150)} /> : <img src={foto!} alt="" loading="lazy" />}
+    </span>
+  );
+}
+
+const PESAN_TEROPONG = {
+  siap: 'Teropongmu siap. Pilih satu bab untuk dilihat.',
+  teka: 'Jawab teka-teki hari ini untuk meminjam Teropong Kapten.',
+  besok: 'Satu bab sudah kamu lihat hari ini. Besok teropongnya bisa dipinjam lagi.',
+  habis: 'Semua bab sudah kamu lihat. Tinggal dibuka bersama Ayah Bunda.',
+};
+/** Bab 2 sampai 5: samar dan terkunci, tetapi bisa diteropong satu per hari. */
+function Rute() {
+  const { S, ubah, go } = useGame(), kelas = kelasGratis(S), st = statusTeropong(S);
+  const buka = (no: number) => { if (st === 'siap' && !babJelas(S, no)) { ubah((x) => { teropong(x, no); }); kembangApi('kecil'); } else go('bab2', { bab: no }); };
+  return (
+    <section className={s.rute} aria-labelledby="rutebab">
+      <h2 className="h3" id="rutebab">Setelah Bab 1</h2>
+      <p className={st === 'siap' ? s.siap : ''} aria-live="polite">{PESAN_TEROPONG[st]}</p>
       <div>
-        <h2 className="h3">Bab 2: Kapal di dermaga</h2>
-        <p>{tamat ? 'Pak Baso mencari juru ukur. Itu kamu?' : 'Selesaikan Bab 1 untuk melihat rancangan kapalnya.'}</p>
-        {tamat ? <button className="btn" onClick={() => go('bab2')}>Lihat Bab 2</button> : <Terkunci />}
+        {babLanjut(kelas).map((b) => {
+          const jelas = babJelas(S, b.no);
+          return (
+            <button key={b.no} onClick={() => buka(b.no)} aria-label={'Bab ' + b.no + (jelas ? ': ' + b.judul + ', terkunci' : st === 'siap' ? ', teropong bab ini' : ', masih samar')}>
+              <GambarBab no={b.no} kelas={kelas} jelas={jelas} />
+              <b>Bab {b.no}</b><span>{jelas ? b.judul : st === 'siap' ? 'Teropong' : 'Masih samar'}</span>
+              <Svg className={s.gembok} html={G.icon('lock', 18)} />
+            </button>
+          );
+        })}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -149,8 +173,9 @@ export function Bab() {
               );
             })}
           </ul>
-          <KartuBab2 />
+          {tamat ? <button className="btn wide" onClick={() => go('bab2')}>Lihat Bab 2</button> : null}
           <KartuTeka kelas={kelas} />
+          <Rute />
           <div className={s.lain}>
             <h2 className="h3">Kelas lain</h2>
             <div className={s.kelas} role="group" aria-label="Kelas lain, terkunci">
@@ -195,6 +220,7 @@ export function BabTamat() {
 export function Bab2() {
   const { S, go, data } = useGame();
   const punya = kelasGratis(S), kunci = terbatas(S), tamat = tamatBab(S, punya), lain = Number(data.kelas), kelas = BAB[lain] && lain !== punya ? lain : 0;
+  const L = babLanjut(punya).find((b) => b.no === Number(data.bab)) ?? babLanjut(punya)[0], dua = !kelas && L.no === 2, jelas = babJelas(S, L.no);
   const P = E.PULAU_ISI[E.pulauMain(punya) - 1], misi = E.pulauMain(punya);
   const isi: { id: NodeId; gbr: string; ket: string; bayang: boolean }[] = kelas
     ? BAB[kelas].map((id, i) => ({ id, gbr: gambarBagian(URUT[i], 2, '#e8481f'), ket: bagian(URUT[i])!.bidang, bayang: false }))
@@ -203,11 +229,13 @@ export function Bab2() {
     <>
       <TopBar />
       <div className={'wrap ' + s.bab2}>
-        <Kembali ke={() => go('bab')} judul={kelas ? 'Bab 1 kelas ' + kelas : 'Bab 2: Kapal di dermaga'} />
-        {kelas ? null : <div className={s.rancang + (kunci ? ' ' + s.bayang : '')} aria-hidden="true"><Svg html={BAYANG.ukur} /><Svg html={BAYANG.data} /></div>}
+        <Kembali ke={() => go('bab')} judul={kelas ? 'Bab 1 kelas ' + kelas : 'Bab ' + L.no + (jelas ? ': ' + L.judul : '')} />
+        {kelas ? null : !dua || !jelas ? <div className={s.besar}><GambarBab no={L.no} kelas={punya} jelas={jelas} /></div> : <div className={s.rancang + (kunci ? ' ' + s.bayang : '')} aria-hidden="true"><Svg html={BAYANG.ukur} /><Svg html={BAYANG.data} /></div>}
         {kunci ? <Terkunci /> : null}
-        <p>{kelas ? (kunci ? 'Kelas ' + kelas + ' ikut terbuka kalau Ayah Bunda membuka versi lengkap.' : 'Kelas ini sudah terbuka.') : kunci ? 'Baru bayangannya yang terlihat. Kapal dan mercusuar ini berdiri dari hitunganmu.' : 'Sudah terbuka! Kapal dan mercusuarnya berdiri dari hitunganmu.'}</p>
-        <ul className={'card ' + s.level}>
+        <p>{kelas ? (kunci ? 'Kelas ' + kelas + ' ikut terbuka kalau Ayah Bunda membuka versi lengkap.' : 'Kelas ini sudah terbuka.')
+          : !jelas ? 'Bab ini masih tertutup kabut. ' + (tamat ? PESAN_TEROPONG[statusTeropong(S)] : 'Teka-teki harian meminjamkan teropong untuk melihatnya.')
+            : (kunci ? '' : 'Sudah terbuka! ') + L.ajak}</p>
+        {kelas || (dua && jelas) ? <ul className={'card ' + s.level}>
           {isi.map(({ id, gbr, ket, bayang }) => {
             const buka = !kunci || (!!kelas && levelBuka(S, id));
             return (
@@ -219,8 +247,8 @@ export function Bab2() {
             );
           })}
           {kelas ? null : <li className={s.misi}><div><b>{P.misi}</b><span className="small muted">{kunci || !misiTerbuka(S, misi) ? 'Proyek di ujung ' + P.nama : 'Sudah terbuka di peta ' + P.nama}</span></div>{kunci ? <Svg className={s.gembok} html={G.icon('lock', 22)} /> : null}</li>}
-        </ul>
-        {!kunci ? <button className="btn wide" onClick={() => go('dunia')}>Buka peta petualangan</button>
+        </ul> : null}
+        {!kunci ? <button className="btn wide" onClick={() => go(L.no === 4 && !kelas ? 'detektif' : 'dunia')}>{L.no === 4 && !kelas ? 'Masuk ke Kantor Detektif' : 'Buka peta petualangan'}</button>
           : tamat ? <KartuSurat />
             : <div className={'card ' + s.dulu}><p>Selesaikan dulu Bab 1 di kelasmu. Setelah itu, Kapten punya surat untuk Ayah Bunda.</p><button className="btn wide" onClick={() => go('bab')}>Lanjut Bab 1 kelas {punya}</button></div>}
       </div>

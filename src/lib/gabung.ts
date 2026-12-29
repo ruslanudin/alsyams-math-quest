@@ -56,6 +56,7 @@ export function gabung(x: State, y: State): State {
     stat: perKunci(B.stat, L.stat, (a, b) => (b!.soal > a!.soal ? b : a)) as State['stat'],
     pola: { ...L.pola, ...B.pola },
     harian: perKunci<HariRapor>(B.harian, L.harian, hari) as State['harian'],
+    teropong: B.teropong || L.teropong ? { ...L.teropong, ...B.teropong } : undefined,
     bekal: B.bekal || L.bekal ? { ...L.bekal, ...B.bekal } : undefined,
     rumah: B.rumah || L.rumah ? { ...L.rumah, ...B.rumah } : undefined,
     kampung: B.kampung || L.kampung ? { ...L.kampung, ...B.kampung, ...(lihat ? { lihat } : {}) } : undefined,
