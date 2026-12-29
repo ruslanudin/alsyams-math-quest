@@ -30,6 +30,7 @@ import mTaman from '@/gambar/m_taman.webp';
 import mHarta from '@/gambar/m_harta.webp';
 import mPaket from '@/gambar/m_paket.webp';
 import mPemadam from '@/gambar/m_pemadam.webp';
+import type { AksesAkun } from './ui.tsx';
 import s from './Landing.module.css';
 
 const BESAR = { warung, kali, benteng, lembah, gunung, kota };
@@ -133,6 +134,7 @@ function Rute() {
 }
 
 const MENIT: [string, number][] = [['Sen', 12], ['Sel', 10], ['Rab', 0], ['Kam', 15], ['Jum', 8], ['Sab', 0], ['Min', 11]];
+const PERLU_AKUN = 'Tidak. Anak langsung bermain, dan kemajuannya disimpan di browser perangkat itu. Kalau ingin kemajuannya ikut saat ganti perangkat, orang tua bisa membuat akun.';
 const TANYA: [string, string][] = [
   ['Apakah anak perlu akun?', 'Tidak. Anak langsung bermain, dan kemajuannya disimpan di browser perangkat itu. Karena itu, kemajuan belum ikut berpindah ke perangkat lain.'],
   ['Mulai dari pulau mana?', 'Uji awal menentukan titik mulai anak di setiap bidang. Hasilnya bisa dibuka lagi, lengkap dengan pembahasannya.'],
@@ -142,7 +144,7 @@ const TANYA: [string, string][] = [
 ];
 
 export type Tujuan = 'lanjut' | 'pemain' | 'baru';
-export function Landing({ onMulai, pemain }: { onMulai: (m: Tujuan, kelas?: number) => void; pemain: Pemain[] }) {
+export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?: number) => void; pemain: Pemain[]; akun: AksesAkun | null }) {
   const aktif = pemain.find((p) => p.aktif), ada = pemain.length > 0;
   // Kelas pilihan pengunjung. Sebelum memilih: kelas pemain yang aktif, atau kelas 5 sebagai contoh.
   const [pilihan, setPilihan] = useState<number | null>(null);
@@ -160,6 +162,7 @@ export function Landing({ onMulai, pemain }: { onMulai: (m: Tujuan, kelas?: numb
       <header className={s.kepala}>
         <span className={s.merek}><img src={kaptenKecil.src} alt="" width={44} height={44} />Alsyams Math Quest</span>
         <nav aria-label="Bagian halaman"><a href="#rute">Rute</a><a href="#detektif">Detektif</a><a href="#misi">Misi</a><a href="#orangtua">Orang tua</a></nav>
+        {akun ? <button className={s.masuk} onClick={() => akun.buka(akun.masuk ? 'anak' : 'masuk')}>{akun.masuk ? 'Akun' : 'Masuk'}</button> : null}
         <button className={kls(s.tbl, s.mini)} onClick={() => mulai(pilihan)}>{ada ? 'Lanjut main' : 'Mulai main'}</button>
       </header>
       <main>
@@ -171,6 +174,7 @@ export function Landing({ onMulai, pemain }: { onMulai: (m: Tujuan, kelas?: numb
                 <div className={s.aksi}>
                   <button className={s.tbl} onClick={() => mulai(null)}><span className={s.potong}>{ajakan}</span></button>
                   <button className={kls(s.tbl, s.kedua)} onClick={() => onMulai(aktif ? 'pemain' : 'baru')}>{aktif ? 'Ganti pemain' : 'Pemain baru'}</button>
+                  {akun && !akun.masuk ? <p className={s.ajak}>Kemajuan {aktif?.nama || 'anak'} baru ada di perangkat ini. <button onClick={() => akun.buka('daftar')}>Simpan ke akun</button></p> : null}
                 </div>
               ) : <p className={s.sub}>Pilih kelas anak, lalu jawab satu soal yang ada di pulaunya. Tanpa akun, tanpa menunggu jadwal.</p>}
               <div className={s.pilih}>
@@ -237,7 +241,7 @@ export function Landing({ onMulai, pemain }: { onMulai: (m: Tujuan, kelas?: numb
         <section className={s.tanyajwb}>
           <div className={s.isi}>
             <h2>Yang sering ditanyakan orang tua</h2>
-            <div>{TANYA.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+            <div>{TANYA.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{akun && i === 0 ? PERLU_AKUN : a}</p></details>)}</div>
           </div>
         </section>
 
@@ -251,7 +255,7 @@ export function Landing({ onMulai, pemain }: { onMulai: (m: Tujuan, kelas?: numb
       <footer className={s.kaki}><div className={s.isi}>
         <b>Alsyams Math Quest</b>
         <p>Materi disusun dengan acuan Capaian Pembelajaran Kurikulum Merdeka. Aplikasi ini dibuat mandiri dan bukan produk resmi pemerintah.</p>
-        <p>© 2026 alsyamsDev Production</p>
+        <p>© 2026 alsyamsDev Production{akun ? <> · <a href="/privasi">Data dan privasi</a></> : null}</p>
       </div></footer>
     </div>
   );

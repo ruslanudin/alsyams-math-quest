@@ -10,6 +10,8 @@ export type Layar =
   | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu' | 'gerbang' | 'pesta' | 'taman' | 'harta' | 'paket' | 'pemadam'
   | 'detektif' | 'latihan' | 'kurikulum' | 'kampung' | 'rapor' | 'tka' | 'bekal';
 
+/** Cara membuka halaman akun dari halaman awal dan dari dalam permainan. */
+export interface AksesAkun { masuk: boolean; buka: (h: 'daftar' | 'masuk' | 'anak' | 'akun') => void }
 export interface Ctx {
   S: State;
   ubah: (fn: (S: State) => void) => void;
@@ -22,6 +24,8 @@ export interface Ctx {
   gantiPemain: (id: string) => boolean;
   /** Menghapus kemajuan pemain aktif, lalu kembali ke halaman awal. */
   hapusPemain: () => void;
+  /** Akun orang tua, atau null bila fitur akun belum dinyalakan. */
+  akun: AksesAkun | null;
 }
 export const GameCtx = createContext<Ctx | null>(null);
 export const useGame = () => {

@@ -117,7 +117,11 @@ npm run build
 | `src/lib/gfx.ts` | Gambar SVG Pulau 1: maskot, peta, bingkai sepuluh, balok puluhan, garis bilangan, barang warung, lencana |
 | `src/lib/gfx2.ts` | Gambar SVG Pulau 2: blok ribuan, susun bersusun, larik, pecahan, termometer, penggaris, timbangan, petak, kubus, segi banyak, jam 24 jam, jaring-jaring, koordinat, tabel, diagram batang dan titik |
 | `src/lib/store.ts` | Keadaan pemain dan aturan kemajuan, disimpan di `localStorage` |
-| `src/lib/supabase.ts` | Klien Supabase dan fungsi simpan kemajuan (belum dipakai antarmuka) |
+| `src/lib/sesi.ts` | Catatan kecil tentang akun yang sedang masuk, dan saklar fitur akun |
+| `src/lib/awan.ts`, `supabase.ts` | Percakapan dengan Supabase dan terjemahan galatnya. Baru diunduh saat akun dipakai |
+| `src/lib/sinkron.ts`, `gabung.ts` | Menyamakan kemajuan perangkat dan akun, dan menggabungkan dua perangkat |
+| `src/components/akun/` | Halaman daftar, masuk, izin orang tua, simpan kemajuan, pilih anak, dan akun |
+| `src/app/privasi/` | Halaman Data dan privasi (tampil setelah akun dinyalakan) |
 | `src/lib/seni.ts` | Gambar asli yang dipakai permainan dan peta: Kapten Syams, sembilan pulau, kapal pinisi, poster misi, ikon |
 | `src/lib/awal.ts` | Isi halaman awal: soal per kelas, contoh Detektif Kesalahan, misi, dan ruas dua jalur |
 | `src/gambar/` | Gambar 3D halaman awal, dibuat sendiri untuk aplikasi ini |
@@ -140,7 +144,7 @@ npm run build
 | `src/components/Landing.tsx`, `Landing.module.css` | Halaman awal: pilih kelas, jawab satu soal dari gambar pulaunya, lalu kelas itu dibawa ke perkenalan |
 | `src/components/PetaPulau.tsx` | Peta rute sembilan pulau di peta dunia |
 | `src/components/` | Layar React: awal dan tes, peta, level, misi Warung Mini, gerbang, misi Pesta Kelas, misi Taman Sekolah, misi Peta Harta Karun, misi Paket Data Termurah, misi Tangga Pemadam, orang tua |
-| `supabase/migrations/` | Skema tabel `anak`, `kemajuan`, `percobaan` dengan Row Level Security per keluarga |
+| `supabase/migrations/` | Tabel `izin`, `anak`, dan `kemajuan` dengan Row Level Security per keluarga |
 | `tests/engine.test.ts` | Uji zona Bilangan: setiap kunci dihitung ulang dari teks soal |
 | `tests/pulau1b.test.ts` | Uji 7 level lanjutan Pulau 1 (2.500 soal acak per level): kunci dihitung ulang dari kalimat dan gambar, petunjuk tidak menyebut jawaban, dan titik mulai uji awal tidak bergeser |
 | `tests/pulau2b.test.ts` | Uji 7 level lanjutan Pulau 2 (2.500 soal acak per level): kunci dihitung ulang dari kalimat dan gambar, sumbu simetri diperiksa dengan mencerminkan titik sudut |
@@ -198,16 +202,33 @@ npm run build
 - **Kelas 9** bisa dipilih di perkenalan dan tes penempatan dimulai di awal Pulau 6.
 - **Catatan kurikulum:** CP fase D dibaca dari ringkasan pihak ketiga karena dokumen resminya tidak bisa dibuka saat penyusunan. Sebaiknya dicek sekali lagi dengan dokumen resmi. Pembagian fase D ke kelas 7, 8, dan 9 adalah susunan sendiri.
 
-## Supabase
+## Akun orang tua (Supabase)
 
-1. Buat proyek Supabase, lalu jalankan isi `supabase/migrations/20261219000000_awal.sql` di SQL Editor.
-2. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di Vercel (lihat `.env.example`).
+Akun bersifat pilihan: anak tetap bisa bermain tanpa akun. Selama kunci Supabase belum diisi di Vercel, seluruh fitur akun tidak tampil dan aplikasi berjalan seperti biasa.
 
-Tanpa langkah ini aplikasi tetap berjalan dan menyimpan kemajuan di perangkat.
+### Tahap 1: masuk dengan Google
+
+1. Buat proyek Supabase (wilayah Singapore), lalu jalankan isi `supabase/migrations/20261229000000_akun.sql` di SQL Editor.
+2. Di Supabase, buka Authentication > URL Configuration. Isi Site URL dengan `https://alsyams-math-quest.vercel.app` dan tambahkan `https://alsyams-math-quest.vercel.app/**` ke Redirect URLs.
+3. Di Google Cloud (Google Auth Platform), buat OAuth client jenis Web application. Isi Authorized redirect URI dengan Callback URL yang tertulis di Supabase, Authentication > Providers > Google. Salin Client ID dan Client Secret ke halaman Supabase itu, bukan ke repo.
+4. Di Supabase, Authentication > Providers > Email: matikan dulu sampai tahap 2.
+5. Di Vercel, isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable atau anon key, jangan service role), dan `NEXT_PUBLIC_KONTAK_PRIVASI`, lalu Redeploy.
+
+### Tahap 2: daftar dengan email
+
+1. Siapkan domain dan layanan pengirim email, lalu isi SMTP-nya di Supabase. Tanpa ini Supabase hanya mengirim ke anggota tim.
+2. Nyalakan provider Email dengan Confirm email aktif, panjang kode 6 angka, masa berlaku 3600 detik, dan panjang kata sandi minimal 10.
+3. Ubah template email "Confirm signup" dan "Reset password" supaya memuat kode `{{ .Token }}`, bukan tautan. Kode dipakai karena tautan bisa terbuka di browser lain yang tidak menyimpan kemajuan anak.
+4. Isi `NEXT_PUBLIC_AKUN_EMAIL=1` di Vercel, lalu Redeploy.
+
+### Cara kerjanya
+
+- Perangkat tetap tempat bermain; akun adalah salinannya. Kemajuan dikirim paling cepat 15 detik setelah berubah, saat layar ditutup, dan saat internet kembali.
+- Dua perangkat digabung dengan mengambil hasil terbaik di setiap level. Kolom `versi` mencegah dua perangkat saling menimpa.
+- Data anak hanya bisa ditulis selama izin orang tua berlaku; aturan itu dijaga di database. Kalau teks izin di `Pintu.tsx` berubah, naikkan `VERSI_IZIN` di `awan.ts`.
 
 ## Langkah berikutnya
 
-- Login orang tua (Supabase Auth) dan pilihan anak, lalu sinkronkan kemajuan ke tabel `kemajuan` dan `percobaan`.
 - Rekaman suara untuk soal kelas 1 (sekarang memakai suara bawaan browser).
 - Mentor AI di rute API server, berpijak pada kunci dan petunjuk yang sudah ada di setiap soal.
 - Pulau 7 (kelas 10) dan gerbangnya.

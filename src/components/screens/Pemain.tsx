@@ -6,7 +6,7 @@ import { Kaki, Svg, useGame } from '../ui.tsx';
 
 /** Siapa yang bermain? Setiap pemain punya kemajuan sendiri di perangkat ini. */
 export function PilihPemain() {
-  const { go, gantiPemain, toast } = useGame();
+  const { go, gantiPemain, toast, akun } = useGame();
   const [P] = useState(daftarPemain);
   return (
     <>
@@ -23,6 +23,7 @@ export function PilihPemain() {
           <li><button className="tambah" onClick={() => go('kenalan')}><span className="ava" aria-hidden="true">+</span><b>Pemain baru</b><small>Mulai dari perkenalan</small></button></li>
         </ul>
         <p className="muted small tengah">Kemajuan setiap pemain disimpan terpisah di perangkat ini. Menambah pemain baru tidak menghapus yang lain.</p>
+        {akun && !akun.masuk ? <p className="tengah"><button className="link" onClick={() => akun.buka('daftar')}>Simpan kemajuan ke akun orang tua</button></p> : null}
       </div>
       <Kaki />
     </>

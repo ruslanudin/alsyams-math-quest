@@ -1,5 +1,5 @@
 /* Keadaan pemain dan aturan kemajuan. Saat ini disimpan di localStorage perangkat;
-   lihat src/lib/supabase.ts untuk sinkronisasi ke Supabase setelah login keluarga dibuat. */
+   bila orang tua masuk ke akunnya, kemajuan yang sama juga dikirim ke sana (lihat sinkron.ts). */
 import { wajibZona, ELEMEN, NAMA_PULAU, NODE, PULAU_ISI, ZONA, ZONA_BY, awalBidang, pulauLevel, pulauMain, tangga, zonaPulau, type Harga, type InfoZona, type NodeId, type Pembeli, type ZonaId } from './engine.ts';
 import type { Belanja } from './pulau2.ts';
 import type { RincianTaman, Sel } from './pulau3.ts';
@@ -37,6 +37,10 @@ export interface State {
   v: 1;
   /** Penanda pemain. Kemajuan lama belum punya id dan dianggap pemain 'utama'. */
   id?: string;
+  /** Nomor anak di akun orang tua, bila kemajuannya juga disimpan di sana. */
+  anakId?: string;
+  /** Kapan terakhir disimpan (milidetik), untuk menggabungkan kemajuan dari dua perangkat. */
+  diubah?: number;
   profil: Profil | null;
   tes: { mulai: number; tanggal?: string; lewat?: boolean; zona?: Partial<Record<ZonaId, number>> } | null;
   /** Uji awal yang belum selesai, supaya bisa dilanjutkan. */
@@ -100,7 +104,7 @@ export function muat(): State {
   } catch { /* penyimpanan tidak tersedia */ }
   return baru();
 }
-export function simpan(S: State) { simpanPemain(S); }
+export function simpan(S: State) { S.diubah = Date.now(); simpanPemain(S); }
 /** Pemain baru dengan penanda sendiri. */
 export const pemainBaru = (): State => ({ ...baru(), id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
 
