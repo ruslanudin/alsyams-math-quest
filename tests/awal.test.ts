@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import * as A from '../src/lib/awal.ts';
 import * as E from '../src/lib/engine.ts';
 import { POLA } from '../src/lib/pola.ts';
 import { FASE } from '../src/lib/kurikulum.ts';
 import { JUMLAH_JADI } from '../src/lib/seni.ts';
+import { SIAGA } from '../src/lib/siaga.ts';
 
 const kunci = (k: number) => A.SOAL_AWAL[k].jawab.filter((j) => !j.alasan).map((j) => j.t);
 
@@ -45,4 +46,25 @@ test('gambar yang dipakai halaman awal ada, dan gaya halaman awal tidak memakai 
   for (const [, f] of tsx.matchAll(/@\/gambar\/([\w-]+\.webp)/g)) assert.ok(existsSync(new URL('../src/gambar/' + f, import.meta.url)), f);
   assert.doesNotMatch(css, /light-dark\(/);
   for (const [, k] of tsx.matchAll(/\bs\.(\w+)/g)) assert.match(css, new RegExp('\\.' + k + '(?![\\w-])'), 'gaya .' + k);
+});
+test('gambar pulau tidak menutupi tombol kelas di HP', () => {
+  const css = readFileSync(new URL('../src/components/Landing.module.css', import.meta.url), 'utf8');
+  assert.match(css, /\n\.pulau\{[^}]*pointer-events:none/);
+  assert.match(css, /\n\.pilih\{[^}]*position:relative;z-index:1/);
+});
+test('ketukan sebelum halaman siap dijalankan sekali, urut, dan berhenti dicatat setelahnya', async () => {
+  const pasang: Record<string, (e: unknown) => void> = {}, klik: string[] = [];
+  const tombol = (n: string, ada = true) => ({ isConnected: ada, setAttribute() {}, removeAttribute() {}, click() { klik.push(n); } });
+  const w: Record<string, unknown> = { addEventListener() {} };
+  new Function('window', 'document', 'sessionStorage', SIAGA)(w, { addEventListener: (n: string, f: (e: unknown) => void) => { pasang[n] = f; }, documentElement: tombol('html') }, { removeItem() {} });
+  const ketuk = (b: object | null) => pasang.click({ target: { closest: () => b } });
+  const a = tombol('a'), b = tombol('b'), hilang = tombol('hilang', false);
+  [a, b, a, hilang, null].forEach(ketuk);
+  (w.amqSiap as () => void)();
+  ketuk(b);
+  await new Promise((ya) => setTimeout(ya, 10));
+  assert.deepEqual(klik, ['b', 'a']);
+});
+test('tidak ada pola yang mematikan permainan di iPhone lama (lookbehind baru ada di iOS 16.4)', () => {
+  for (const f of readdirSync(new URL('../src/lib/', import.meta.url))) assert.doesNotMatch(readFileSync(new URL('../src/lib/' + f, import.meta.url), 'utf8'), /\(\?<[!=]/, f);
 });
