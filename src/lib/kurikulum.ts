@@ -1,7 +1,9 @@
-/* Peta dua jalur: Jalur Merdeka berisi level wajib menurut fase, Jalur Dunia berisi semuanya ditambah level tambahan. */
+/* Peta jalur: Jalur Merdeka berisi level wajib menurut fase, Jalur Dunia berisi semuanya ditambah level tambahan,
+   dan Jalur Gabungan berisi level wajib dan tambahan tanpa topik yang datang dua kali. */
 import * as E from './engine.ts';
 import type { NodeId } from './engine.ts';
 import { kuasai, type State } from './store.ts';
+import { KEMBAR } from './gabungan.ts';
 
 /** Jenis stasiun: ada di kedua jalur, atau hanya di Jalur Dunia. */
 export type Jenis = 'sama' | 'plus';
@@ -34,4 +36,6 @@ const hitung = (S: State, xs: Letak[]): Maju => {
 export const majuFase = (S: State, fase: string) => hitung(S, SEMUA.filter((l) => l.fase === fase));
 /** Kemajuan Jalur Dunia di satu pulau: semua level pulau itu. */
 export const majuDunia = (S: State, pulau: number) => hitung(S, SEMUA.filter((l) => l.pulau === pulau));
+/** Kemajuan Jalur Gabungan di satu pulau, dan bagiannya: materi sekolah atau tantangan dunia saja. */
+export const majuGabungan = (S: State, pulau: number, jenis?: Jenis) => hitung(S, SEMUA.filter((l) => l.pulau === pulau && !KEMBAR[l.id] && (!jenis || l.jenis === jenis)));
 export const jumlahJenis = (ids: NodeId[]) => ids.reduce((j, id) => { j[LETAK[id].jenis]++; return j; }, { sama: 0, plus: 0 } as Record<Jenis, number>);

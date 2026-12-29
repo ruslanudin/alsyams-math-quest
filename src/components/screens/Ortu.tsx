@@ -3,7 +3,7 @@ import { useState, useSyncExternalStore } from 'react';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { HARI, TARGET_DETIK, addDays, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, pulauTerbuka, rangkaian, today } from '@/lib/store.ts';
-import { JALUR_DUNIA, JALUR_MERDEKA, namaJalur, type Mode } from '@/lib/jalur.ts';
+import { PILIH_JALUR, namaJalur, type Mode } from '@/lib/jalur.ts';
 import { ringkasUji } from '@/lib/ujiawal.ts';
 import { daftarKasus, tertangkap } from '@/lib/pola.ts';
 import { daftarRumah } from '@/lib/topik.ts';
@@ -13,6 +13,7 @@ import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { labelMinat } from './Awal.tsx';
 import { KartuTka } from './Tka.tsx';
 import { KartuRapor } from './Rapor.tsx';
+import { majuGabungan } from '@/lib/kurikulum.ts';
 import { DuaRel } from './Kurikulum.tsx';
 import { HasilMisi, SalinStruk } from './Misi.tsx';
 import { HasilPesta, SalinPesta } from './Pesta.tsx';
@@ -197,10 +198,11 @@ export function Ortu() {
           </div>
         </div>
         <div className="card">
-          <h2 className="h3">Kemajuan di dua jalur</h2>
+          <h2 className="h3">Kemajuan di setiap jalur</h2>
           <p className="small muted" style={{ margin: '4px 0 12px' }}>Persentase level di aplikasi ini yang sudah dikuasai, bukan nilai rapor atau penilaian resmi. Kl. adalah kelas.</p>
-          <DuaRel S={S} />
-          <button className="btn alt" style={{ margin: '14px 0' }} onClick={() => go('kurikulum', { dari: 'ortu' })}>Buka peta dua jalur</button>
+          <DuaRel S={S} gabungan={S.profil.mode === 'padu'} />
+          {S.profil.mode === 'padu' ? <p style={{ marginTop: 12 }}>Di {pulauIni.nama}: <b>{majuGabungan(S, pulauIni.no, 'sama').jadi} dari {majuGabungan(S, pulauIni.no, 'sama').dari}</b> materi sekolah dan <b>{majuGabungan(S, pulauIni.no, 'plus').jadi} dari {majuGabungan(S, pulauIni.no, 'plus').dari}</b> tantangan dunia sudah dikuasai.</p> : null}
+          <button className="btn alt" style={{ margin: '14px 0' }} onClick={() => go('kurikulum', { dari: 'ortu' })}>Buka peta jalur</button>
           <details className="lipat"><summary>Lihat {E.ZONA.reduce((x, z) => x + z.seq.length, 0)} level dan yang dilatih di setiap level</summary><div className="scroll">
             <table className="stack">
               <thead><tr><th>Level</th><th>Kurikulum Merdeka</th><th>Yang dilatih</th></tr></thead>
@@ -225,9 +227,10 @@ export function Ortu() {
           <label htmlFor="setMode" className="switch"><span>Jalur belajar</span>
             <select id="setMode" className="field" style={{ width: 'auto', minHeight: 44 }} value={S.profil.mode}
               onChange={(e) => ubah((S2) => { if (S2.profil) S2.profil.mode = e.target.value as Mode; cekLencana(S2); })}>
-              <option value="nasional">{JALUR_MERDEKA}</option><option value="dunia">{JALUR_DUNIA}</option>
+              {PILIH_JALUR.map(([v]) => <option key={v} value={v}>{namaJalur(v)}</option>)}
             </select>
           </label>
+          <p className="small muted">{PILIH_JALUR.find(([v]) => v === S.profil!.mode)?.[1]}. Kemajuan tidak hilang saat jalur diganti.</p>
           <label className="switch" htmlFor="setBaca"><span>Bacakan soal otomatis</span>
             <input type="checkbox" id="setBaca" checked={S.set.bacakan} onChange={(e) => ubah((S2) => { S2.set.bacakan = e.target.checked; })} /></label>
           <label className="switch" htmlFor="setUji"><span>Mode uji coba: buka semua level dan misi</span>

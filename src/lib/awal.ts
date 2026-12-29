@@ -56,4 +56,8 @@ export const RUAS_MERDEKA: [string, number, number][] = [['Fase A', 1, 1], ['Fas
 /** Level tambahan per pulau, dicocokkan dengan mesin soal di tests/awal.test.ts. */
 const TAMBAHAN = [12, 14, 17, 15, 16, 16];
 export const JUMLAH_TAMBAHAN = TAMBAHAN.reduce((a, b) => a + b, 0);
+/** Tantangan per pulau di Jalur Gabungan, tanpa topik yang datang dua kali. */
+const GABUNGAN = [8, 10, 12, 11, 16, 16];
+export const JUMLAH_TANTANGAN = GABUNGAN.reduce((a, b) => a + b, 0);
+export const RUAS_GABUNGAN: [string, number, number][] = [...GABUNGAN.map((n, i): [string, number, number] => ['+' + n + ' tantangan', i + 1, 1]), ['SMA', 7, 3]];
 export const RUAS_DUNIA: [string, number, number][] = [...TAMBAHAN.map((n, i): [string, number, number] => ['+' + n + ' topik', i + 1, 1]), ['SMA', 7, 3]];

@@ -77,12 +77,12 @@ test('perkiraan tingkat: semua salah tidak dinamai kelas tertentu, semua benar t
   }
 });
 
-const MODE = ['nasional', 'dunia'] as const;
+const MODE = ['nasional', 'padu', 'dunia'] as const;
 const campur = (benarPeluang: number): Pola => () => Math.random() < benarPeluang;
 /** Lemah di dua bidang, kuat di tiga bidang lain. */
 const timpang: Pola = (_, q) => !['bilangan', 'geo'].includes(E.ZONA_BY[E.NODE[q.node].zona].elemen);
 
-test('kelas 1 sampai 9 di kedua jalur: anak dibawa ke pulau yang sesuai, tidak ditahan bonus atau misi pulau sebelumnya', () => {
+test('kelas 1 sampai 9 di ketiga jalur: anak dibawa ke pulau yang sesuai, tidak ditahan bonus atau misi pulau sebelumnya', () => {
   for (let kelas = 1; kelas <= 9; kelas++) for (const mode of MODE) for (const [nama, pola] of Object.entries({ ...POLA, lemah: campur(0.25), kuat: campur(0.9), timpang })) for (let ulang = 0; ulang < 2; ulang++) {
     const S = pemain(kelas); S.profil!.mode = mode;
     U.terapkanUji(S, kerjakan(kelas, pola));

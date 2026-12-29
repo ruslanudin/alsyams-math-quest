@@ -1,8 +1,17 @@
-/* Dua jalur belajar. Jalur Merdeka berisi level wajib. Jalur Dunia berisi semua level itu ditambah level tambahan.
+/* Tiga jalur belajar. Jalur Merdeka berisi level wajib. Jalur Dunia berisi semua level itu ditambah level tambahan.
+   Jalur Gabungan menyelang-nyeling keduanya, dan setiap topik cukup sekali (lihat gabungan.ts).
    Nama jalur cukup diganti di sini. Berkas ini kecil supaya halaman awal bisa memakainya tanpa mesin soal. */
-export type Mode = 'nasional' | 'dunia';
+/** 'padu' adalah Jalur Gabungan. Kata 'gabungan' tidak dipakai karena dulu berarti pilihan yang sekarang bernama Jalur Dunia. */
+export type Mode = 'nasional' | 'padu' | 'dunia';
 export const JALUR_MERDEKA = 'Jalur Merdeka';
+export const JALUR_GABUNGAN = 'Jalur Gabungan';
 export const JALUR_DUNIA = 'Jalur Dunia';
-export const namaJalur = (m: Mode) => (m === 'nasional' ? JALUR_MERDEKA : JALUR_DUNIA);
+/** Urutan di pilihan jalur, dengan penjelasan singkatnya. */
+export const PILIH_JALUR: [Mode, string][] = [
+  ['nasional', 'Materi sekolah menurut Kurikulum Merdeka'],
+  ['padu', 'Materi sekolah, dan setiap topik langsung diteruskan ke tantangan dunianya'],
+  ['dunia', 'Materi sekolah dulu, lalu semua topik lanjutan, termasuk topik kelas di atasnya'],
+];
+export const namaJalur = (m: Mode) => (m === 'nasional' ? JALUR_MERDEKA : m === 'padu' ? JALUR_GABUNGAN : JALUR_DUNIA);
 /** Dulu ada tiga pilihan, dan dua di antaranya sama-sama mewajibkan level tambahan. Keduanya sekarang Jalur Dunia. */
-export const rapikanMode = (m: unknown): Mode => (m === 'nasional' ? 'nasional' : 'dunia');
+export const rapikanMode = (m: unknown): Mode => (m === 'nasional' || m === 'padu' ? m : 'dunia');

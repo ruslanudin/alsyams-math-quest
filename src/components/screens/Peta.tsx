@@ -4,6 +4,7 @@ import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { LENCANA, SYARAT_MISI, TARGET_DETIK, bonusWajib, gerbangLulus, kuasai, misiSelesai, misiTerbuka, pelindungAda, persenZona, posisi, pulauAwal, posisiZona, pulauSelesai, pulauTerbuka, terbuka, today, zonaSelesai, zonaTerbuka } from '@/lib/store.ts';
 import { JALUR_DUNIA, namaJalur } from '@/lib/jalur.ts';
+import { KEMBAR } from '@/lib/gabungan.ts';
 import { daftarKasus } from '@/lib/pola.ts';
 import { flushSync } from 'react-dom';
 import { Kaki, Svg, TopBar, useGame } from '../ui.tsx';
@@ -48,7 +49,7 @@ export function Dunia() {
             <div className="pintas">
               {S.hasilUji || S.tes?.zona ? <button className="link" onClick={() => go('tesHasil')}>Hasil uji awal</button>
                 : <button className="link" onClick={() => go('tesIntro')}>{S.ujiJalan?.catatan.length ? 'Lanjutkan uji awal' : 'Ikuti uji awal'}</button>}
-              <button className="link" onClick={() => go('kurikulum')}>Dua jalur</button>
+              <button className="link" onClick={() => go('kurikulum')}>Peta jalur</button>
               <button className="link" onClick={() => go('detektif')}>Kantor Detektif</button>
               {(S.profil?.kelas ?? 1) >= 5 || S.tka ? <button className="link" onClick={() => go('tka')}>Simulasi TKA</button> : null}
               <button className="link" onClick={() => go('pemain')}>Ganti pemain</button>
@@ -96,7 +97,7 @@ export function Pulau() {
     const syarat = zona.syarat[id];
     return syarat ? 'Level ini terbuka setelah ' + E.NODE[syarat].title + ' dikuasai.' : 'Kuasai level sebelumnya dulu (minimal 2 bintang).';
   };
-  const awal = pulauAwal(S);
+  const awal = pulauAwal(S), padu = S.profil?.mode === 'padu';
   const misiBuka = misiTerbuka(S, no);
   const tampilMisi = no === 1 ? zona.id === 'bilangan' : no === 2 ? zona.id === 'bilangan2' || zona.id === 'data2' : no === 3 ? zona.id === 'ukur3' || zona.id === 'geo3' : no === 4 ? zona.id === 'bilangan4' || zona.id === 'geo4' : no === 5 ? zona.id === 'aljabar5' || zona.id === 'data5' : zona.id === 'geo6' || zona.id === 'ukur6';
   const layarMisi = (['misi', 'pesta', 'taman', 'harta', 'paket', 'pemadam'] as const)[no - 1];
@@ -118,7 +119,8 @@ export function Pulau() {
   };
   for (const id of zona.seq) {
     const N = E.NODE[id], n = S.nodes[id], open = terbuka(S, id), ok = kuasai(S, id), b = n?.bintang ?? 0;
-    const tag = N.bonus ? JALUR_DUNIA + (bonusWajib(S) && no >= awal ? ', wajib' : ', pilihan') : n?.tes && !n.bintang ? 'Lulus tes' : '';
+    const kembar = padu ? KEMBAR[id] : undefined;
+    const tag = kembar ? 'Nanti di ' + E.PULAU_ISI[E.ZONA_BY[E.NODE[kembar].zona].pulau - 1].kelas.toLowerCase() : N.bonus && padu ? 'Tantangan dunia' + (no >= awal ? '' : ', pilihan') : N.bonus ? JALUR_DUNIA + (bonusWajib(S) && no >= awal ? ', wajib' : ', pilihan') : n?.tes && !n.bintang ? 'Lulus tes' : '';
     taruh({ tutup: !open, jadi: ok, kini: pos === id && buka },
       !open ? <Svg html={G.icon('lock', 28)} /> : N.bonus || zona.sisip?.includes(id) ? <span style={{ fontSize: id === 'bonus' ? 19 : N.short.length > 8 ? 13 : 17 }}>{id === 'bonus' ? '2·5·10' : N.short}</span> : zona.main.indexOf(id) + 1,
       <>
@@ -146,7 +148,7 @@ export function Pulau() {
         <div className={s3.kepalaIsi}>
           <div className={s3.kt}>
             <h1>{P.nama}</h1>
-            <p className="chips"><span className="chip">{P.kelas}</span><span className="chip">{P.fase}</span><button className="chip tekan" onClick={() => go('kurikulum', { pulau: no, elemen: zona.elemen, dari: 'pulau' })}>Lihat dua jalur</button></p>
+            <p className="chips"><span className="chip">{P.kelas}</span><span className="chip">{P.fase}</span><button className="chip tekan" onClick={() => go('kurikulum', { pulau: no, elemen: zona.elemen, dari: 'pulau' })}>Lihat jalurnya</button></p>
           </div>
           <img className={s3.foto} src={PULAU3D[no - 1]} alt="" width={476} height={482} style={{ viewTransitionName: 'pulau' }} />
         </div>
