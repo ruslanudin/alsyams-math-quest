@@ -18,9 +18,10 @@ const SITUS = 'https://alsyams-math-quest.vercel.app';
 const URUT: Elemen[] = ['bilangan', 'geo', 'aljabar'];
 const kelasKini = (S: State, data: Record<string, unknown>) => { const k = Number(data.kelas ?? S.kelasBab ?? S.profil?.kelas ?? 1); return BAB[k] ? k : 1; };
 
+/** Langitnya dipotong supaya kayu di dermaga, tempat ceritanya berlanjut, selalu terlihat. */
 const Pemandangan = () => {
   const { S } = useGame();
-  return <Svg className={s.pulau} html={pemandangan(tahapKampung(S), { warna: warnaLayar(S) })} />;
+  return <Svg className={s.pulau} html={pemandangan(tahapKampung(S), { warna: warnaLayar(S) }).replace('viewBox="0 0 480 560"', 'viewBox="0 140 480 390"')} />;
 };
 
 /** Teka-teki harian. Jawaban keliru dibalas petunjuk, dan boleh dicoba sebanyak apa pun. */

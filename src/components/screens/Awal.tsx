@@ -57,7 +57,7 @@ export function Kenalan() {
           <div className="opts">
             {jalur.map(([v, d]) => <button key={v} className="opt" aria-pressed={mode === v} onClick={() => setMode(v)}>{namaJalur(v)}<small>{d}</small></button>)}
           </div>
-          <p className="muted small">Jalur hanya mengubah level yang wajib. Orang tua bisa menggantinya kapan saja.</p>
+          <p className="muted small">Jalur hanya mengubah level yang wajib.</p>
         </div>
         <button className="btn wide" disabled={!kelas || !mode} onClick={() => go('minat', { nama: nama.trim().slice(0, 20), kelas, mode })}>Lanjut</button>
         {!kelas || !mode ? <p className="muted small tengah">Pilih kelas dan jalur untuk melanjutkan.</p> : null}
