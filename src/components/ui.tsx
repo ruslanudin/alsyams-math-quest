@@ -8,7 +8,7 @@ import { Svg } from './Gambar.tsx';
 export type Layar =
   | 'sambut' | 'pemain' | 'kenalan' | 'minat' | 'tesIntro' | 'tes' | 'tesHasil'
   | 'dunia' | 'pulau' | 'level' | 'levelAkhir' | 'misi' | 'gerbangOrtu' | 'ortu' | 'gerbang' | 'pesta' | 'taman' | 'harta' | 'paket' | 'pemadam'
-  | 'detektif' | 'latihan' | 'kurikulum' | 'kampung' | 'rapor' | 'tka' | 'bekal';
+  | 'detektif' | 'latihan' | 'kurikulum' | 'kampung' | 'rapor' | 'tka' | 'bekal' | 'bab' | 'babTamat' | 'ortuBab';
 
 /** Cara membuka halaman akun dari halaman awal dan dari dalam permainan. */
 export interface AksesAkun { masuk: boolean; buka: (h: 'daftar' | 'masuk' | 'anak' | 'akun') => void }

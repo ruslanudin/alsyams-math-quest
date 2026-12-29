@@ -5,6 +5,7 @@ import * as E from '@/lib/engine.ts';
 import { catatPola } from '@/lib/pola.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { batasUji, benarkah, jawabUji, mulaiUji, ringkasUji, runtunUji, terapkanUji, type CatatanUji, type UjiAwal } from '@/lib/ujiawal.ts';
+import { saranKelas, terbatas } from '@/lib/bab.ts';
 import { KartuSoal, Kaki, Mentor, Svg, useGame } from '../ui.tsx';
 
 export function TesPenempatan() {
@@ -91,7 +92,7 @@ export function TesHasil() {
     ubah((S2) => { if (S2.hasilUji) S2.hasilUji.dilihat = true; });
   }, [ubah]);
   if (!R) return null;
-  const dariOrtu = data.dari === 'ortu', s = R.saran, salah = R.dari - R.benar;
+  const dariOrtu = data.dari === 'ortu', s = R.saran, salah = R.dari - R.benar, bab = terbatas(S), kb = saranKelas(R.kelas, R);
   return (
     <>
       <div className="wrap awal hasiluji">
@@ -107,7 +108,13 @@ export function TesHasil() {
             <div><dt>Belum tepat</dt><dd>{salah}</dd></div>
           </dl>
         ) : null}
-        {s?.mulai ? (
+        {bab ? (
+          <div className="card titikmulai">
+            <h2 className="h3">Saran mulai: Bab 1 kelas {kb}</h2>
+            <p>Tiga level untuk mendirikan warung, rumah, dan sawah di kampungmu.</p>
+            <button className="btn" onClick={() => go('bab', { kelas: kb })}>Mulai Bab 1 <Svg html={G.icon('next', 20)} /></button>
+          </div>
+        ) : s?.mulai ? (
           <div className="card titikmulai">
             <h2 className="h3">Saran mulai: {E.PULAU_ISI[s.pulau - 1].nama}</h2>
             <p>Mulai dari <b>{E.NODE[s.mulai].title}</b> di bidang {s.nama}.</p>
@@ -146,7 +153,7 @@ export function TesHasil() {
             })}
           </div>
         ) : <p className="card muted">Uji ini dikerjakan sebelum rincian soal disimpan. Ulangi uji awal kalau ingin melihat pembahasannya.</p>}
-        <button className="btn wide" onClick={() => go(dariOrtu ? 'ortu' : 'dunia')}>{dariOrtu ? 'Kembali ke laporan' : 'Lihat peta petualangan'}</button>
+        <button className="btn wide" onClick={() => go(dariOrtu ? 'ortu' : 'dunia')}>{dariOrtu ? 'Kembali ke laporan' : bab ? 'Ke Bab 1' : 'Lihat peta petualangan'}</button>
         <button className="link" onClick={() => go('tesIntro')}>Ulangi uji awal</button>
       </div>
       <Kaki />

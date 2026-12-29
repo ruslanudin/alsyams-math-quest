@@ -1,12 +1,13 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { hapusAktif, jadikanAktif, pilihPemain } from '@/lib/kunci.ts';
-import { TARGET_DETIK, baru, capaiTarget, muat, pemainBaru, simpan, today, type Profil, type State } from '@/lib/store.ts';
+import { TARGET_DETIK, baru, capaiTarget, muat, simpan, today, type Profil, type State } from '@/lib/store.ts';
 import { polaDariUji } from '@/lib/pola.ts';
 import { ucap } from '@/lib/suara.ts';
 import { BEKAL } from '@/lib/bekal.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { berkasPeta } from '@/lib/gambarPeta.ts';
+import { levelGratis, pemainBab, terbatas } from '@/lib/bab.ts';
 import { pasangLuring, statusLuring } from '@/lib/luring.ts';
 import { GameCtx, type AksesAkun, type Layar } from './ui.tsx';
 import { Kenalan, Minat, TesIntro } from './screens/Awal.tsx';
@@ -28,13 +29,21 @@ import { Bekal } from './screens/Bekal.tsx';
 import { Kampung } from './screens/Kampung.tsx';
 import { Rapor } from './screens/Rapor.tsx';
 import { Tka } from './screens/Tka.tsx';
+import { Bab, BabTamat, OrtuBab } from './screens/Bab.tsx';
 
 const LAYAR: Record<Exclude<Layar, 'sambut'>, () => React.ReactNode> = {
   pemain: PilihPemain, kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
   dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu, gerbang: Gerbang, pesta: Pesta, taman: Taman, harta: Harta, paket: Paket, pemadam: Pemadam,
-  detektif: Detektif, latihan: Latihan, kurikulum: Kurikulum, kampung: Kampung, rapor: Rapor, tka: Tka, bekal: Bekal,
+  detektif: Detektif, latihan: Latihan, kurikulum: Kurikulum, kampung: Kampung, rapor: Rapor, tka: Tka, bekal: Bekal, bab: Bab, babTamat: BabTamat, ortuBab: OrtuBab,
 };
 const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket', 'pemadam', 'latihan', 'tka', 'bekal'];
+/** Layar yang tetap terbuka di Bab 1. Layar lain kembali ke Bab 1, dan laporan orang tua diganti rapor pembuka. */
+const GRATIS: Layar[] = ['pemain', 'kenalan', 'minat', 'tesIntro', 'tes', 'tesHasil', 'gerbangOrtu', 'bab', 'babTamat', 'ortuBab'];
+const arahkan = (S: State, l: Layar, data: Record<string, unknown>): Layar => {
+  if (!terbatas(S)) return l;
+  if (l === 'ortu') return 'ortuBab';
+  return GRATIS.includes(l) || ((l === 'level' || l === 'levelAkhir' || l === 'bekal') && levelGratis(data.node)) ? l : 'bab';
+};
 
 export interface PropsGame {
   /** Kembali ke halaman awal. */
@@ -47,7 +56,7 @@ export interface PropsGame {
 }
 type LayarGame = Exclude<Layar, 'sambut'>;
 /** Layar pertama seorang pemain: uji yang belum tuntas, hasil uji yang belum sempat dilihat, atau peta. */
-const layarAwal = (S: State): LayarGame => (!S.profil ? 'kenalan' : !S.tes ? 'tesIntro' : S.hasilUji && !S.hasilUji.dilihat ? 'tesHasil' : 'dunia');
+const layarAwal = (S: State): LayarGame => (!S.profil ? 'kenalan' : !S.tes ? 'tesIntro' : S.hasilUji && !S.hasilUji.dilihat ? 'tesHasil' : arahkan(S, 'dunia', {}) as LayarGame);
 
 /** Membuka pemain aktif. Catatan jebakan pemain lama diisi dari uji awalnya. */
 const buka = (): State => { const S = muat(); polaDariUji(S); return S; };
@@ -72,6 +81,7 @@ export default function Game({ keluar, mulai, kelas, akun }: PropsGame) {
   }, []);
   const go = useCallback((layar: Layar, data: Record<string, unknown> = {}) => {
     if (layar === 'sambut') { keluar(); return; }
+    layar = arahkan(ref.current, layar, data);
     // Bekal Kapten muncul sekali, sebelum level yang baru pertama kali dimainkan.
     const id = data.node as NodeId, S0 = ref.current;
     if (layar === 'level' && BEKAL[id] && !data.langsung && !S0.bekal?.[id] && !S0.nodes[id]) layar = 'bekal';
@@ -87,8 +97,8 @@ export default function Game({ keluar, mulai, kelas, akun }: PropsGame) {
     return true;
   }, []);
   const kenalkan = useCallback((profil: Profil) => {
-    const P = pemainBaru();
-    P.profil = profil; P.set.bacakan = profil.kelas === 1;
+    const P = pemainBab(profil);
+    P.set.bacakan = profil.kelas === 1;
     return pakai(() => jadikanAktif(P));
   }, [pakai]);
   const gantiPemain = useCallback((id: string) => {
