@@ -14,6 +14,9 @@
 .tbl:hover{background:#b5320d}.tbl:active{transform:scale(.97)}
 .besar{min-height:64px;padding-inline:36px;font-size:21px;border-radius:20px}
 .mini{min-height:44px;padding:8px 20px;font-size:16px;border-radius:14px;white-space:nowrap}
+.masuk{flex:none;min-height:44px;padding:8px 10px;font:700 16px/1 var(--judul);white-space:nowrap}.masuk:hover{text-decoration:underline;text-underline-offset:6px}
+.kepala .merek img{flex:none}
+.ajak{flex:1 0 100%;font-size:16px}.ajak button{min-height:44px;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .gelap{background:var(--ink)}.gelap:hover{background:#0a4a5f}
 .kedua{background:#fff;color:var(--ink)}.kedua:hover{background:#ffffffc7}
 .potong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -113,6 +116,7 @@
 }
 @media(max-width:760px){
 .kepala{padding-block:calc(10px + env(safe-area-inset-top,0px)) 10px;gap:12px}.merek{font-size:17px;gap:8px}.awal .merek img{width:38px}
+.kepala:has(.masuk){gap:6px}.kepala:has(.masuk) .merek{flex:1 1 0;font-size:16px}.masuk{padding-inline:6px}.masuk+.mini{padding-inline:14px}
 .hero .isi{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:0}
 .hero h1{font-size:clamp(32px,9.2vw,44px)}.hero .sub{font-size:16px;margin-top:10px;line-height:1.45}
 .aksi{margin-top:14px;gap:8px}.aksi .tbl{flex:1 1 auto;min-height:52px;padding-inline:18px;font-size:17px}

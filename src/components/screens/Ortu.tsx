@@ -60,7 +60,7 @@ function KartuLuring() {
 }
 
 export function Ortu() {
-  const { S, ubah, go, hapusPemain } = useGame();
+  const { S, ubah, go, hapusPemain, akun } = useGame();
   const [hapus, setHapus] = useState(false);
   if (!S.profil) return null;
   const pos = posisi(S);
@@ -212,6 +212,13 @@ export function Ortu() {
           </div></details>
           <p className="small muted" style={{ marginTop: 8 }}>Minat anak: {labelMinat(S.profil.minat)}. Jalur: {namaJalur(S.profil.mode)}.</p>
         </div>
+        {akun ? (
+          <div className="card">
+            <h2 className="h3">Akun orang tua</h2>
+            <p>{akun.masuk ? 'Atur anak, izin data, dan cara masuk.' : 'Buat akun supaya kemajuan tidak hilang saat ganti perangkat.'}</p>
+            <button className="btn alt" style={{ marginTop: 10 }} onClick={() => akun.buka(akun.masuk ? 'akun' : 'daftar')}>{akun.masuk ? 'Kelola akun' : 'Buat akun'}</button>
+          </div>
+        ) : null}
         <KartuLuring />
         <div className="card">
           <h2 className="h3">Pengaturan</h2>
@@ -232,7 +239,7 @@ export function Ortu() {
               <button className="btn" onClick={hapusPemain}>Ya, hapus</button>
             </div>
           ) : <button className="link" style={{ paddingLeft: 0 }} onClick={() => setHapus(true)}>Hapus kemajuan {S.profil.nama || 'pemain ini'}</button>}
-          <p className="small muted" style={{ marginTop: 6 }}>Kemajuan tersimpan di browser perangkat ini saja. Pemain lain tidak ikut terhapus.</p>
+          <p className="small muted" style={{ marginTop: 6 }}>{akun?.masuk && S.anakId ? 'Kemajuan ini juga tersimpan di akun, jadi akan dimuat lagi walaupun dihapus di sini. Untuk menghapusnya, buka Kelola akun.' : 'Kemajuan tersimpan di browser perangkat ini saja. Pemain lain tidak ikut terhapus.'}</p>
         </div>
         <button className="btn wide" onClick={() => go('pulau', { pulau: pos.pulau })}>Kembali ke {pulauIni.nama}</button>
       </div>

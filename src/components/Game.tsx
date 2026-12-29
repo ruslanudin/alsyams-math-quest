@@ -8,7 +8,7 @@ import { BEKAL } from '@/lib/bekal.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { berkasPeta } from '@/lib/gambarPeta.ts';
 import { pasangLuring, statusLuring } from '@/lib/luring.ts';
-import { GameCtx, type Layar } from './ui.tsx';
+import { GameCtx, type AksesAkun, type Layar } from './ui.tsx';
 import { Kenalan, Minat, TesIntro } from './screens/Awal.tsx';
 import { TesHasil, TesPenempatan } from './screens/Uji.tsx';
 import { PilihPemain } from './screens/Pemain.tsx';
@@ -43,6 +43,7 @@ export interface PropsGame {
   mulai: 'lanjut' | 'pemain' | 'baru';
   /** Kelas yang sudah dipilih di halaman awal, supaya pemain baru tidak memilih dua kali. */
   kelas?: number;
+  akun: AksesAkun | null;
 }
 type LayarGame = Exclude<Layar, 'sambut'>;
 /** Layar pertama seorang pemain: uji yang belum tuntas, hasil uji yang belum sempat dilihat, atau peta. */
@@ -51,7 +52,7 @@ const layarAwal = (S: State): LayarGame => (!S.profil ? 'kenalan' : !S.tes ? 'te
 /** Membuka pemain aktif. Catatan jebakan pemain lama diisi dari uji awalnya. */
 const buka = (): State => { const S = muat(); polaDariUji(S); return S; };
 
-export default function Game({ keluar, mulai, kelas }: PropsGame) {
+export default function Game({ keluar, mulai, kelas, akun }: PropsGame) {
   // Komponen ini hanya dimuat di browser (lihat App.tsx), jadi kemajuan bisa langsung dibaca dari localStorage.
   const [S, setS] = useState<State>(buka);
   const ref = useRef<State>(S);
@@ -134,7 +135,7 @@ export default function Game({ keluar, mulai, kelas }: PropsGame) {
 
   const Layar = LAYAR[nav.layar];
   return (
-    <GameCtx.Provider value={{ S, ubah, go, data: nav.data, toast, bacakan, kenalkan, gantiPemain, hapusPemain }}>
+    <GameCtx.Provider value={{ S, ubah, go, data: nav.data, toast, bacakan, kenalkan, gantiPemain, hapusPemain, akun }}>
       <main id="app" className={'ly-' + nav.layar} key={nav.k}><Layar /></main>
       {pesan ? <div className="toast" role="status">{pesan}</div> : null}
     </GameCtx.Provider>
