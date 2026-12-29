@@ -62,6 +62,8 @@
 .surat :global(.link){color:inherit}
 .dulu{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .ortu .jarak{margin-top:14px}
+.daftarbab{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px;line-height:1.45}
+.daftarbab li{border-left:5px solid #ffc21a;padding-left:12px}
 .ortu select{margin-top:12px}
 .tautan{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px}
 .ortu{display:flex;flex-direction:column;gap:18px}

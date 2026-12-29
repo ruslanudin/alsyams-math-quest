@@ -103,9 +103,9 @@ function GambarBab({ no, kelas, jelas }: { no: number; kelas: number; jelas: boo
 }
 
 const PESAN_TEROPONG = {
-  siap: 'Teropongmu siap. Pilih satu bab untuk dilihat.',
+  siap: 'Teropongmu siap. Pilih satu gambar untuk dilihat jelas.',
   teka: 'Jawab teka-teki hari ini untuk meminjam Teropong Kapten.',
-  besok: 'Satu bab sudah kamu lihat hari ini. Besok teropongnya bisa dipinjam lagi.',
+  besok: 'Satu gambar sudah kamu lihat hari ini. Besok teropongnya bisa dipinjam lagi.',
   habis: 'Semua bab sudah kamu lihat. Tinggal dibuka bersama Ayah Bunda.',
 };
 /** Bab 2 sampai 5: samar dan terkunci, tetapi bisa diteropong satu per hari. */
@@ -120,9 +120,9 @@ function Rute() {
         {babLanjut(kelas).map((b) => {
           const jelas = babJelas(S, b.no);
           return (
-            <button key={b.no} onClick={() => buka(b.no)} aria-label={'Bab ' + b.no + (jelas ? ': ' + b.judul + ', terkunci' : st === 'siap' ? ', teropong bab ini' : ', masih samar')}>
+            <button key={b.no} onClick={() => buka(b.no)} aria-label={'Bab ' + b.no + ': ' + b.judul + (jelas ? ', terkunci' : st === 'siap' ? ', lihat dengan teropong' : ', masih samar')}>
               <GambarBab no={b.no} kelas={kelas} jelas={jelas} />
-              <b>Bab {b.no}</b><span>{jelas ? b.judul : st === 'siap' ? 'Teropong' : 'Masih samar'}</span>
+              <b>Bab {b.no}</b><span>{b.judul}</span>
               <Svg className={s.gembok} html={G.icon('lock', 18)} />
             </button>
           );
@@ -229,11 +229,11 @@ export function Bab2() {
     <>
       <TopBar />
       <div className={'wrap ' + s.bab2}>
-        <Kembali ke={() => go('bab')} judul={kelas ? 'Bab 1 kelas ' + kelas : 'Bab ' + L.no + (jelas ? ': ' + L.judul : '')} />
+        <Kembali ke={() => go('bab')} judul={kelas ? 'Bab 1 kelas ' + kelas : 'Bab ' + L.no + ': ' + L.judul} />
         {kelas ? null : !dua || !jelas ? <div className={s.besar}><GambarBab no={L.no} kelas={punya} jelas={jelas} /></div> : <div className={s.rancang + (kunci ? ' ' + s.bayang : '')} aria-hidden="true"><Svg html={BAYANG.ukur} /><Svg html={BAYANG.data} /></div>}
         {kunci ? <Terkunci /> : null}
         <p>{kelas ? (kunci ? 'Kelas ' + kelas + ' ikut terbuka kalau Ayah Bunda membuka versi lengkap.' : 'Kelas ini sudah terbuka.')
-          : !jelas ? 'Bab ini masih tertutup kabut. ' + (tamat ? PESAN_TEROPONG[statusTeropong(S)] : 'Teka-teki harian meminjamkan teropong untuk melihatnya.')
+          : !jelas ? 'Gambarnya masih tertutup kabut. ' + (tamat ? PESAN_TEROPONG[statusTeropong(S)] : 'Teka-teki harian meminjamkan teropong untuk melihatnya.')
             : (kunci ? '' : 'Sudah terbuka! ') + L.ajak}</p>
         {kelas || (dua && jelas) ? <ul className={'card ' + s.level}>
           {isi.map(({ id, gbr, ket, bayang }) => {
@@ -292,7 +292,8 @@ export function OrtuBab() {
           <h2 className="h3">Rute berikutnya untuk {nama}</h2>
           <p><b>{sisaLevel(S, kb)} level</b> di {P.nama}, dan {P.misi}.</p>
           <h2 className={'h3 ' + s.lengkap}>Versi lengkap untuk satu keluarga</h2>
-          <p>Semua pulau dan misi kelas 1 sampai 9, Kantor Detektif, Simulasi TKA, dan rapor setiap minggu. Versi ini sedang disiapkan. Keluarga uji coba bisa membukanya dengan kode undangan. Belum punya kodenya? Minta lewat WhatsApp atau Instagram di bawah.</p>
+          <ul className={s.daftarbab}>{babLanjut(kelasGratis(S)).map((b) => <li key={b.no}><b>Bab {b.no}: {b.judul}.</b> {b.isi}</li>)}</ul>
+          <p>Ditambah semua pulau dan misi kelas 1 sampai 9, Kantor Detektif, Simulasi TKA, dan rapor setiap minggu. Versi ini sedang disiapkan. Keluarga uji coba bisa membukanya dengan kode undangan. Belum punya kodenya? Minta lewat WhatsApp atau Instagram di bawah.</p>
           <form className={s.kode} onSubmit={buka}>
             <label htmlFor="kode">Kode undangan</label>
             <input id="kode" className="field" autoComplete="off" maxLength={24} value={kode} onChange={(e) => { setKode(e.target.value); setSalah(false); }} />
