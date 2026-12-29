@@ -5,7 +5,7 @@ import * as E from '@/lib/engine.ts';
 import type { HasilSoal, NodeId } from '@/lib/engine.ts';
 import { LENCANA, SOAL_PER_LEVEL, cekLencana, misiTerbuka, terbuka } from '@/lib/store.ts';
 import { infoPola, kasusAktif } from '@/lib/pola.ts';
-import { kelasLevel, tamatBab, terbatas } from '@/lib/bab.ts';
+import { kelasGratis, kelasLevel, tamatBab, terbatas } from '@/lib/bab.ts';
 import { misiTopik, polaLevel, tandaiRumah } from '@/lib/topik.ts';
 import { catatHasil, catatJawaban, catatKuasai } from '@/lib/rapor.ts';
 import { NAMA_CARA, kartu, namaKartu, periksaIsi, type Kartu } from '@/lib/ragam.ts';
@@ -124,7 +124,7 @@ export function Level() {
     <>
       <div className="wrap main">
         <div className="lvtop">
-          <button className="ibtn" onClick={() => (terbatas(S) ? go('bab', { kelas: kelasLevel(node) }) : go('pulau', { zona: N.zona }))} aria-label={terbatas(S) ? 'Kembali ke Bab 1' : 'Kembali ke pulau'}><Svg html={G.icon('back')} /></button>
+          <button className="ibtn" onClick={() => (terbatas(S) ? go('bab') : go('pulau', { zona: N.zona }))} aria-label={terbatas(S) ? 'Kembali ke Bab 1' : 'Kembali ke pulau'}><Svg html={G.icon('back')} /></button>
           <h1>{N.title}</h1>
           <button className="chip tekan" onClick={() => go('bekal', { node })}>Bekal</button>
           <div className="dots" role="img" aria-label={'Soal ' + (i + 1) + ' dari ' + SOAL_PER_LEVEL}>
@@ -181,7 +181,7 @@ export function LevelAkhir() {
   const jebak = typeof data.kasus === 'string' && kasusAktif(S, data.kasus) ? infoPola(data.kasus) : undefined;
   const tumbuh = bagian(String(data.tumbuh ?? ''));
   const node = data.node as NodeId, b = Number(data.b), lenc = (data.lenc as string[]) ?? [];
-  const bab = terbatas(S), kelas = kelasLevel(node), tamat = bab && tamatBab(S, kelas);
+  const bab = terbatas(S), tamat = bab && kelasLevel(node) === kelasGratis(S) && tamatBab(S, kelasGratis(S));
   useEffect(() => { if (b >= 2) kembangApi(b === 3 ? 'besar' : 'kecil'); }, [b]);
   const pesan = b === 3 ? 'Luar biasa! Kamu menjawab sendiri tanpa banyak bantuan.'
     : b === 2 ? 'Bagus! Level ini sudah kamu kuasai. Coba lagi untuk bintang ketiga: jawab tanpa petunjuk 4 dan 5.'
@@ -200,14 +200,14 @@ export function LevelAkhir() {
           <div key={k} className="badge"><Svg html={G.lencana(k, 48)} /><div>Lencana baru:<br />{LENCANA[k].nama}</div></div>
         ))}
         {tumbuh ? (
-          <div className="badge temuan"><Svg className="gbrtumbuh" html={gambarBagian(tumbuh.id, tahapKampung(S)[tumbuh.id], warnaLayar(S))} /><div>Kampungmu tumbuh: {tumbuh.tahap[tahapKampung(S)[tumbuh.id]]}<span className="small">Dari level {tumbuh.bidang} yang kamu kuasai.</span></div><button className="kecil" onClick={() => (bab ? go(tamat ? 'babTamat' : 'bab', { kelas }) : go('kampung', { bagian: tumbuh.id }))}>Lihat</button></div>
+          <div className="badge temuan"><Svg className="gbrtumbuh" html={gambarBagian(tumbuh.id, tahapKampung(S)[tumbuh.id], warnaLayar(S))} /><div>Kampungmu tumbuh: {tumbuh.tahap[tahapKampung(S)[tumbuh.id]]}<span className="small">{bab ? <><b>{tumbuh.warga}:</b> {tumbuh.cerita[tahapKampung(S)[tumbuh.id]]}</> : <>Dari level {tumbuh.bidang} yang kamu kuasai.</>}</span></div><button className="kecil" onClick={() => (bab ? go(tamat ? 'babTamat' : 'bab') : go('kampung', { bagian: tumbuh.id }))}>Lihat</button></div>
         ) : null}
         {jebak && !bab ? (
           <div className="badge temuan"><Svg html={G.detektif(64)} /><div>Kapten Syams menemukan {jebak.nama}<span className="small">Jebakan ini sudah beberapa kali menipumu.</span></div><button className="kecil" onClick={() => go('latihan', { pola: jebak.id })}>Selidiki</button></div>
         ) : null}
         <div className="row" style={{ justifyContent: 'center' }}>
           <button className="btn alt" onClick={() => go('level', { node })}>Main lagi</button>
-          {bab ? <button className="btn" onClick={() => go(tamat ? 'babTamat' : 'bab', { kelas })} autoFocus>{tamat ? 'Lihat kampungmu' : 'Lanjut Bab 1'}</button>
+          {bab ? <button className="btn" onClick={() => go(tamat ? 'babTamat' : 'bab')} autoFocus>{tamat ? 'Lihat kampungmu' : 'Lanjut Bab 1'}</button>
             : <button className="btn" onClick={() => go('pulau', { zona: E.NODE[node].zona })} autoFocus>Ke peta pulau</button>}
         </div>
         <TopikLanjut node={node} bekal={b < 3} />

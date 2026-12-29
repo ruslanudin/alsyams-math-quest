@@ -1,17 +1,33 @@
-/* Bab 1: bagian gratis. Setiap kelas punya tiga level yang selalu terbuka, satu untuk warung (Bilangan), rumah (Geometri), dan sawah (Aljabar)
+/* Bab 1: bagian gratis. Setiap pemain mendapat Bab 1 di satu kelas, yaitu kelasnya: tiga level, satu untuk warung (Bilangan), rumah (Geometri), dan sawah (Aljabar)
    di Kampung Nusantara. Kapal dan mercusuar sengaja belum tumbuh, karena di sanalah Bab 2 dimulai. */
 import * as E from './engine.ts';
 import type { NodeId } from './engine.ts';
 import { kuasai, pemainBaru, today, type Profil, type State } from './store.ts';
 import type { RingkasUji } from './ujiawal.ts';
+import { MISI_AWAL } from './awal.ts';
 
 export const BAB: Record<number, [NodeId, NodeId, NodeId]> = {
   1: ['n1', 'g1', 'a1'], 2: ['n3', 'g3', 'a3'], 3: ['b24', 'g21', 'a21'], 4: ['b27', 'g23', 'a24'], 5: ['b36', 'g31', 'a32'],
   6: ['b37', 'g33', 'a33'], 7: ['b42', 'g43', 'a44'], 8: ['b54', 'g52', 'a53'], 9: ['b62', 'g61', 'a62'],
 };
 export const KELAS_BAB = Object.keys(BAB).map(Number);
-const GRATIS = new Set<NodeId>(Object.values(BAB).flat());
-export const levelGratis = (id: unknown) => GRATIS.has(id as NodeId);
+/** Awal Bab 2 di setiap kelas: satu level Pengukuran untuk kapal dan satu level Data untuk mercusuar. */
+export const BAB2: Record<number, [NodeId, NodeId]> = {
+  1: ['u1', 'd1'], 2: ['u3', 'd3'], 3: ['u22', 'd22'], 4: ['u24', 'd23'], 5: ['u32', 'd32'], 6: ['u33', 'd34'], 7: ['u42', 'd42'], 8: ['u52', 'd53'], 9: ['u63', 'd62'],
+};
+
+// ---------- satu kelas gratis untuk setiap pemain ----------
+/** Kelas yang Bab 1-nya gratis: pilihan setelah uji awal, atau kelas saat berkenalan. */
+export const kelasGratis = (S: State): number => { const k = S.kelasBab ?? S.profil?.kelas ?? 1; return BAB[k] ? k : 1; };
+/** Kelasnya masih bisa diganti selama belum ada level Bab 1 yang diselesaikan. */
+export const kelasTetap = (S: State) => BAB[kelasGratis(S)].some((id) => (S.nodes[id]?.main ?? 0) > 0);
+export function gantiKelasGratis(S: State, k: number): boolean {
+  if (!BAB[k] || kelasTetap(S)) return false;
+  S.kelasBab = k; return true;
+}
+/** Level yang boleh dimainkan. Level yang sudah pernah diselesaikan tidak pernah dikunci lagi, dari kelas mana pun. */
+export const levelBuka = (S: State, id: unknown) => BAB[kelasGratis(S)].includes(id as NodeId) || (kelasBabLevel(id) > 0 && (S.nodes[id as NodeId]?.main ?? 0) > 0);
+const kelasBabLevel = (id: unknown) => KELAS_BAB.find((k) => BAB[k].includes(id as NodeId)) ?? 0;
 
 /** Pemain yang dibuat sejak Bab 1 berlaku ditandai `paket: 'bab'`. Pemain lama tidak punya tanda itu, jadi semuanya tetap terbuka untuk mereka. */
 export const pemainBab = (profil: Profil): State => ({ ...pemainBaru(), profil, paket: 'bab' });
@@ -36,7 +52,7 @@ const main = (S: State, id: NodeId) => (S.nodes[id]?.bintang ?? 0) >= 2;
 /** Dihitung dari level yang dimainkan sampai 2 bintang, sama dengan aturan kampung. Lulus lewat uji awal tidak dihitung. */
 export const selesaiBab = (S: State, kelas: number) => BAB[kelas].filter((id) => main(S, id)).length;
 export const tamatBab = (S: State, kelas: number) => selesaiBab(S, kelas) === 3;
-export const kelasLevel = (id: NodeId) => KELAS_BAB.find((k) => BAB[k].includes(id)) ?? 1;
+export const kelasLevel = (id: NodeId) => kelasBabLevel(id) || 1;
 /** Kelas yang disarankan uji awal: kelas anak kalau pulaunya cocok, kelas tertinggi di pulau sebelumnya, atau kelas pertama di pulau sesudahnya. */
 export function saranKelas(kelas: number, R: Pick<RingkasUji, 'pulau'> | null): number {
   if (!R) return kelas;
@@ -45,6 +61,20 @@ export function saranKelas(kelas: number, R: Pick<RingkasUji, 'pulau'> | null): 
   const di = KELAS_BAB.filter((k) => E.pulauMain(k) === R.pulau);
   return (R.pulau < cocok ? di.at(-1) : di[0]) ?? kelas;
 }
+
+// ---------- surat untuk Ayah Bunda ----------
+/* Saat Bab 1 selesai, Kapten Syams menitipkan satu surat bersegel. Anak yang mengantar, orang tua yang membuka.
+   Pesannya hanya memuat kelas, tanpa nama anak, dan tidak menyuruh membeli. */
+export const adaSurat = (S: State) => terbatas(S) && tamatBab(S, kelasGratis(S)) && S.surat !== 'dibaca';
+export const bacaSurat = (t: string | null) => (/^[1-9]$/.test(t ?? '') ? Number(t) : null);
+export const pesanSurat = (kelas: number, alamat: string) => 'Ada surat bersegel dari Kapten Syams untuk Ayah Bunda.\n\nIsinya tentang tiga hal yang dikuasai di Bab 1 kelas ' + kelas + ', dan satu tantangan untuk dicoba bersama.\n\nBuka suratnya: ' + alamat + '/?surat=' + kelas;
+/** Alamat yang dikirim ke keluarga. */
+export const SITUS = 'https://alsyams-math-quest.vercel.app';
+/** Tempat orang tua bertanya dan meminta kode undangan. Hanya ditampilkan di layar orang tua. */
+export const kontakOrtu = (kelas: number) => ({
+  wa: 'https://wa.me/628567892884?text=' + encodeURIComponent('Halo, saya ingin membuka versi lengkap Alsyams Math Quest untuk anak kelas ' + kelas + '.'),
+  ig: 'https://www.instagram.com/alsyams.id/',
+});
 
 // ---------- isi versi lengkap untuk anak ini ----------
 /** Level yang belum dikuasai di pulau untuk kelas itu. */
@@ -91,3 +121,31 @@ export function bacaTantang(t: string | null): { kelas: number; tanggal: string 
 }
 export const pesanTantang = (kelas: number, alamat: string) => 'Teka-teki Kapten Syams hari ini, kelas ' + kelas + ':\n\n' + tekaHari(kelas).tanya + '\n\nCoba jawab di sini: ' + alamat + '/?teka=' + kodeTantang(kelas);
 export const tekaSelesai = (S: State, kelas: number) => S.teka?.tanggal === today() && S.teka.kelas === kelas;
+
+// ---------- bab berikutnya dan Teropong Kapten ----------
+/* Bab 2 sampai 5 berisi yang memang ada di versi lengkap untuk kelas itu. Di versi gratis namanya jelas dan gambarnya samar.
+   Setelah teka-teki hari itu terjawab, anak boleh meneropong satu bab: gambarnya menjadi jelas, tetapi babnya tetap terkunci. */
+/** `ajak` untuk anak, `isi` untuk daftar di layar orang tua. */
+export interface BabLanjut { no: number; judul: string; ajak: string; isi: string }
+export function babLanjut(kelas: number): BabLanjut[] {
+  const p = E.pulauMain(kelas), M = MISI_AWAL[p - 1], N = E.PULAU_ISI[p];
+  return [
+    { no: 2, judul: 'Kapal di dermaga', ajak: 'Pak Baso mencari juru ukur untuk kapalnya. Kapal dan mercusuar ini berdiri dari hitunganmu.', isi: 'Pengukuran dan data, mulai dari ' + BAB2[kelas].map((id) => E.NODE[id].title).join(' dan ') + '.' },
+    { no: 3, judul: M.n, ajak: M.t, isi: 'Misi proyek. ' + M.t },
+    { no: 4, judul: 'Kantor Detektif', ajak: 'Setiap jebakan hitungan punya wajah dan kebiasaan. Kenali yang pernah menipumu, lalu tangkap.', isi: 'Latihan khusus untuk jebakan hitungan yang berulang pada anak.' },
+    N ? { no: 5, judul: N.nama, ajak: 'Lewati gerbangnya untuk menjelajahi pulau berikutnya, dengan warga, soal, dan misi yang baru.', isi: 'Pulau berikutnya, ' + N.kelas.toLowerCase() + ', dengan gerbang tantangan dan misinya sendiri.' }
+      : { no: 5, judul: 'Simulasi TKA', ajak: 'Uji dirimu dengan latihan buatan Kapten, lengkap dengan pembahasannya.', isi: 'Latihan buatan sendiri, lengkap dengan pembahasan setiap soal.' },
+  ];
+}
+export const babJelas = (S: State, no: number) => !terbatas(S) || !!S.teropong?.[no] || (no === 2 && tamatBab(S, kelasGratis(S)));
+/** 'siap': boleh meneropong satu bab sekarang. */
+export function statusTeropong(S: State): 'siap' | 'teka' | 'besok' | 'habis' {
+  const kelas = kelasGratis(S);
+  if (babLanjut(kelas).every((b) => babJelas(S, b.no))) return 'habis';
+  if (Object.values(S.teropong ?? {}).includes(today())) return 'besok';
+  return tekaSelesai(S, kelas) ? 'siap' : 'teka';
+}
+export function teropong(S: State, no: number): boolean {
+  if (statusTeropong(S) !== 'siap' || babJelas(S, no)) return false;
+  S.teropong = { ...S.teropong, [no]: today() }; return true;
+}

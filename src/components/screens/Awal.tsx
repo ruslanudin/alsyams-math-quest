@@ -50,7 +50,7 @@ export function Kenalan() {
               </div>
             ))}
           </div>
-          <p className="muted small" aria-live="polite">{kelas ? 'Pulau untuk kelasmu: ' + E.PULAU_ISI[E.pulauKelas(kelas) - 1].nama + '. Tes singkat nanti bisa menggeser titik mulaimu.' : 'Pulau untuk SMA segera hadir.'}</p>
+          <p className="muted small" aria-live="polite">{kelas ? 'Pulau untuk kelasmu: ' + E.PULAU_ISI[E.pulauKelas(kelas) - 1].nama + '. Bab 1 di kelas ini gratis.' : 'Pulau untuk SMA segera hadir.'}</p>
         </div>
         <div className="bagian">
           <h2 className="h3">Pilih jalur</h2>

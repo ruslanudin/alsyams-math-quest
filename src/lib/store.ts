@@ -70,8 +70,12 @@ export interface State {
   galeri6?: KaryaPemadam[];
   /** 'bab': pemain baru yang memainkan Bab 1 (lihat bab.ts). Pemain lama tidak punya tanda ini, jadi semuanya terbuka. */
   paket?: 'bab';
-  /** Kelas yang terakhir dibuka di Bab 1. */
+  /** Kelas yang Bab 1-nya gratis untuk pemain ini, kalau berbeda dari kelas di profilnya (lihat bab.ts). */
   kelasBab?: number;
+  /** Bab berbayar yang sudah diteropong, dengan tanggalnya. Gambarnya jelas, tetapi babnya tetap terkunci. */
+  teropong?: Partial<Record<string, string>>;
+  /** Surat Kapten Syams untuk orang tua setelah Bab 1 selesai. */
+  surat?: 'diantar' | 'dibaca';
   /** Teka-teki harian terakhir yang selesai. */
   teka?: { tanggal: string; kelas: number };
   nodes: Partial<Record<NodeId, NodeState>>;
@@ -94,7 +98,7 @@ export interface State {
   /** Kegiatan rumah yang sudah dicoba bersama keluarga, dengan tanggalnya (lihat topik.ts). */
   rumah?: Partial<Record<NodeId, string>>;
   /** Kampung Nusantara: pilihan anak dan tahap yang sudah pernah dilihat. Besarnya dihitung dari level (lihat kampung.ts). */
-  kampung?: { kapal?: string; layar?: number; lihat?: Partial<Record<string, number>> };
+  kampung?: { /** Nama pilihan anak saat meresmikan kampungnya di akhir Bab 1, dan tanggalnya. */ nama?: string; resmi?: string; kapal?: string; layar?: number; lihat?: Partial<Record<string, number>> };
 }
 
 export const baru = (): State => ({

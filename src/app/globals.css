@@ -86,6 +86,8 @@ svg text{font-family:var(--judul)}
 .top{position:sticky;top:0;z-index:5;background:var(--card);box-shadow:0 1px 0 var(--bay);padding-top:env(safe-area-inset-top,0px)}
 .top-isi{max-width:1120px;margin-inline:auto;padding:8px 16px;display:flex;align-items:center;gap:8px}
 .top .ibtn{background:var(--bg);box-shadow:none}
+.ada-surat{position:relative}
+.ada-surat i{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#cf3610;color:#fff;font:800 14px/22px var(--isi);text-align:center}
 .brand{display:flex;align-items:center;gap:8px;font:800 20px/1 var(--judul);flex:1;white-space:nowrap;overflow:hidden;min-height:46px;padding:0 4px;text-align:left}
 @media(max-width:440px){.brand span:last-child{display:none}}
 .foot{text-align:center;font-size:14px;color:var(--muted);padding:14px 16px 18px}

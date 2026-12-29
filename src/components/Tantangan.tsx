@@ -18,7 +18,7 @@ export default function Tantangan({ kelas, tanggal, mulai, tutup }: { kelas: num
           <>
             <p>{T.bahas} Sekarang tanyakan ke anak bagaimana caranya. Mungkin jalannya berbeda.</p>
             <button className="btn wide" onClick={mulai}>Main Bab 1 gratis</button>
-            <p className="small">Untuk kelas 1 sampai 9, tanpa akun.</p>
+            <p className="small">Pilih kelas anak, lalu langsung main tanpa akun.</p>
           </>
         ) : (
           <form onSubmit={(e) => { e.preventDefault(); if (!isi) return; if (Number(isi) === T.jawab) setBenar(true); else setPesan('Belum tepat. ' + T.bantu); }}>

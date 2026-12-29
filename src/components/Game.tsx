@@ -7,7 +7,7 @@ import { ucap } from '@/lib/suara.ts';
 import { BEKAL } from '@/lib/bekal.ts';
 import type { NodeId } from '@/lib/engine.ts';
 import { berkasPeta } from '@/lib/gambarPeta.ts';
-import { levelGratis, pemainBab, terbatas } from '@/lib/bab.ts';
+import { levelBuka, pemainBab, terbatas } from '@/lib/bab.ts';
 import { pasangLuring, statusLuring } from '@/lib/luring.ts';
 import { GameCtx, type AksesAkun, type Layar } from './ui.tsx';
 import { Kenalan, Minat, TesIntro } from './screens/Awal.tsx';
@@ -29,20 +29,20 @@ import { Bekal } from './screens/Bekal.tsx';
 import { Kampung } from './screens/Kampung.tsx';
 import { Rapor } from './screens/Rapor.tsx';
 import { Tka } from './screens/Tka.tsx';
-import { Bab, BabTamat, OrtuBab } from './screens/Bab.tsx';
+import { Bab, Bab2, BabTamat, OrtuBab } from './screens/Bab.tsx';
 
 const LAYAR: Record<Exclude<Layar, 'sambut'>, () => React.ReactNode> = {
   pemain: PilihPemain, kenalan: Kenalan, minat: Minat, tesIntro: TesIntro, tes: TesPenempatan, tesHasil: TesHasil,
   dunia: Dunia, pulau: Pulau, level: Level, levelAkhir: LevelAkhir, misi: Misi, gerbangOrtu: GerbangOrtu, ortu: Ortu, gerbang: Gerbang, pesta: Pesta, taman: Taman, harta: Harta, paket: Paket, pemadam: Pemadam,
-  detektif: Detektif, latihan: Latihan, kurikulum: Kurikulum, kampung: Kampung, rapor: Rapor, tka: Tka, bekal: Bekal, bab: Bab, babTamat: BabTamat, ortuBab: OrtuBab,
+  detektif: Detektif, latihan: Latihan, kurikulum: Kurikulum, kampung: Kampung, rapor: Rapor, tka: Tka, bekal: Bekal, bab: Bab, babTamat: BabTamat, bab2: Bab2, ortuBab: OrtuBab,
 };
 const AKTIF: Layar[] = ['level', 'misi', 'tes', 'gerbang', 'pesta', 'taman', 'harta', 'paket', 'pemadam', 'latihan', 'tka', 'bekal'];
 /** Layar yang tetap terbuka di Bab 1. Layar lain kembali ke Bab 1, dan laporan orang tua diganti rapor pembuka. */
-const GRATIS: Layar[] = ['pemain', 'kenalan', 'minat', 'tesIntro', 'tes', 'tesHasil', 'gerbangOrtu', 'bab', 'babTamat', 'ortuBab'];
+const GRATIS: Layar[] = ['pemain', 'kenalan', 'minat', 'tesIntro', 'tes', 'tesHasil', 'gerbangOrtu', 'bab', 'babTamat', 'bab2', 'ortuBab'];
 const arahkan = (S: State, l: Layar, data: Record<string, unknown>): Layar => {
   if (!terbatas(S)) return l;
   if (l === 'ortu') return 'ortuBab';
-  return GRATIS.includes(l) || ((l === 'level' || l === 'levelAkhir' || l === 'bekal') && levelGratis(data.node)) ? l : 'bab';
+  return GRATIS.includes(l) || ((l === 'level' || l === 'levelAkhir' || l === 'bekal') && levelBuka(S, data.node)) ? l : 'bab';
 };
 
 export interface PropsGame {

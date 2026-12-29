@@ -5,7 +5,7 @@ import * as E from '@/lib/engine.ts';
 import { catatPola } from '@/lib/pola.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { batasUji, benarkah, jawabUji, mulaiUji, ringkasUji, runtunUji, terapkanUji, type CatatanUji, type UjiAwal } from '@/lib/ujiawal.ts';
-import { saranKelas, terbatas } from '@/lib/bab.ts';
+import { gantiKelasGratis, kelasGratis, kelasTetap, saranKelas, terbatas } from '@/lib/bab.ts';
 import { KartuSoal, Kaki, Mentor, Svg, useGame } from '../ui.tsx';
 
 export function TesPenempatan() {
@@ -92,7 +92,8 @@ export function TesHasil() {
     ubah((S2) => { if (S2.hasilUji) S2.hasilUji.dilihat = true; });
   }, [ubah]);
   if (!R) return null;
-  const dariOrtu = data.dari === 'ortu', s = R.saran, salah = R.dari - R.benar, bab = terbatas(S), kb = saranKelas(R.kelas, R);
+  const dariOrtu = data.dari === 'ortu', s = R.saran, salah = R.dari - R.benar, bab = terbatas(S), kini = kelasGratis(S), kb = kelasTetap(S) ? kini : saranKelas(R.kelas, R);
+  const keBab = (k: number) => { ubah((x) => { gantiKelasGratis(x, k); }); go('bab'); };
   return (
     <>
       <div className="wrap awal hasiluji">
@@ -112,7 +113,9 @@ export function TesHasil() {
           <div className="card titikmulai">
             <h2 className="h3">Saran mulai: Bab 1 kelas {kb}</h2>
             <p>Tiga level untuk mendirikan warung, rumah, dan sawah di kampungmu.</p>
-            <button className="btn" onClick={() => go('bab', { kelas: kb })}>Mulai Bab 1 <Svg html={G.icon('next', 20)} /></button>
+            {kb !== R.kelas && !kelasTetap(S) ? <p>Bab 1 gratis untuk satu kelas, jadi pilih yang paling pas untukmu.</p> : null}
+            <button className="btn" onClick={() => keBab(kb)}>Mulai Bab 1 kelas {kb} <Svg html={G.icon('next', 20)} /></button>
+            {kb !== R.kelas && !kelasTetap(S) ? <button className="link" onClick={() => keBab(R.kelas)}>Tetap di kelas {R.kelas}</button> : null}
           </div>
         ) : s?.mulai ? (
           <div className="card titikmulai">
