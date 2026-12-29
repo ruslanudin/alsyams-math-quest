@@ -48,7 +48,7 @@ function Teks({ t }: { t: string }) {
 }
 
 /** Layar pertama: pilih kelas, lalu jawab satu soal dari gambar pulaunya. */
-function Soal({ kelas, ajakan, onLanjut }: { kelas: number; ajakan: string; onLanjut: () => void }) {
+function Soal({ kelas, contoh, ajakan, onLanjut }: { kelas: number; /** Kelasnya belum dipilih, jadi soal ini hanya contoh. */ contoh: boolean; ajakan: string; onLanjut: () => void }) {
   const Q = SOAL_AWAL[kelas], [salah, setSalah] = useState<string[]>([]), [selesai, setSelesai] = useState(false), [pesan, setPesan] = useState('');
   const pilih = (j: { t: string; alasan?: string }, el: Element) => {
     if (selesai) return;
@@ -57,6 +57,7 @@ function Soal({ kelas, ajakan, onLanjut }: { kelas: number; ajakan: string; onLa
   };
   return (
     <div className={s.soal}>
+      {contoh ? <small className={s.contoh}>Contoh soal kelas {kelas}</small> : null}
       <p className={s.tanya}><Teks t={Q.tanya} /></p>
       <div className={s.jwb}>
         {Q.jawab.map((j) => {
@@ -143,12 +144,33 @@ const TANYA: [string, string][] = [
   ['Perangkat apa yang dipakai?', 'HP, tablet, atau laptop dengan browser. Tidak ada yang perlu dipasang.'],
 ];
 
+const BAGIAN: [string, string][] = [['#rute', 'Rute'], ['#detektif', 'Detektif'], ['#misi', 'Misi'], ['#orangtua', 'Orang tua']];
+/** Menu di layar HP. Memakai <details>, jadi tetap terbuka walaupun skripnya belum selesai diunduh. */
+function Menu({ akun }: { akun: AksesAkun | null }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const tutup = () => { if (ref.current) ref.current.open = false; };
+  useEffect(() => {
+    const luar = (e: Event) => { if (!ref.current?.contains(e.target as Node)) tutup(); };
+    document.addEventListener('pointerdown', luar);
+    return () => document.removeEventListener('pointerdown', luar);
+  }, []);
+  return (
+    <details className={s.menu} ref={ref}>
+      <summary aria-label="Menu"><i /><i /><i /></summary>
+      <nav aria-label="Menu" onClick={tutup}>
+        {BAGIAN.map(([h, t]) => <a key={h} href={h}>{t}</a>)}
+        {akun ? <button onClick={() => akun.buka(akun.masuk ? 'anak' : 'masuk')}>{akun.masuk ? 'Akun orang tua' : 'Masuk'}</button> : null}
+      </nav>
+    </details>
+  );
+}
+
 export type Tujuan = 'lanjut' | 'pemain' | 'baru';
 export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?: number) => void; pemain: Pemain[]; akun: AksesAkun | null }) {
   const aktif = pemain.find((p) => p.aktif), ada = pemain.length > 0;
-  // Kelas pilihan pengunjung. Sebelum memilih: kelas pemain yang aktif, atau kelas 5 sebagai contoh.
+  // Kelas pilihan pengunjung, atau kelas pemain yang aktif. Selama belum ada, soal kelas 5 tampil sebagai contoh saja.
   const [pilihan, setPilihan] = useState<number | null>(null);
-  const kelas = pilihan ?? (aktif && SOAL_AWAL[aktif.kelas] ? aktif.kelas : 5);
+  const terpilih = pilihan ?? (aktif && SOAL_AWAL[aktif.kelas] ? aktif.kelas : null), kelas = terpilih ?? 5;
   const Q = SOAL_AWAL[kelas], P = PULAU[Q.pulau - 1], W = DUNIA[Q.pulau - 1], gbr = BESAR[W.g];
   const mulai = (k: number | null) => onMulai(aktif ? 'lanjut' : ada ? 'pemain' : 'baru', k ?? undefined);
   const ajakan = aktif ? (aktif.nama ? 'Lanjut sebagai ' + aktif.nama : 'Lanjutkan petualangan') : ada ? 'Pilih pemain' : 'Mulai petualangan';
@@ -161,15 +183,16 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
     <div className={s.awal} style={{ '--dunia': W.w } as React.CSSProperties}>
       <header className={s.kepala}>
         <span className={s.merek}><img src={kaptenKecil.src} alt="" width={44} height={44} />Alsyams Math Quest</span>
-        <nav aria-label="Bagian halaman"><a href="#rute">Rute</a><a href="#detektif">Detektif</a><a href="#misi">Misi</a><a href="#orangtua">Orang tua</a></nav>
+        <nav aria-label="Bagian halaman">{BAGIAN.map(([h, t]) => <a key={h} href={h}>{t}</a>)}</nav>
         {akun ? <button className={s.masuk} onClick={() => akun.buka(akun.masuk ? 'anak' : 'masuk')}>{akun.masuk ? 'Akun' : 'Masuk'}</button> : null}
         <button className={kls(s.tbl, s.mini)} onClick={() => mulai(pilihan)}>{ada ? 'Lanjut main' : 'Mulai main'}</button>
+        <Menu akun={akun} />
       </header>
       <main>
         <section className={s.hero}>
           <div className={s.isi}>
             <div>
-              <h1>Matematika kelas {kelas}, langsung dimainkan</h1>
+              <h1>Matematika kelas <span className={s.utuh}>{terpilih ?? '1–9'},</span> langsung dimainkan</h1>
               {ada ? (
                 <div className={s.aksi}>
                   <button className={s.tbl} onClick={() => mulai(null)}><span className={s.potong}>{ajakan}</span></button>
@@ -180,7 +203,7 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
               <div className={s.pilih}>
                 <p id="lblkelas">{ada ? 'Coba soal dari kelas lain' : 'Anak kelas berapa?'}</p>
                 <div className={s.kelas} role="group" aria-labelledby="lblkelas">
-                  {KELAS.map((k) => <button key={k} aria-label={'Soal kelas ' + k} aria-pressed={k === kelas} onPointerEnter={() => siapkan(k)} onClick={() => setPilihan(k)}>{k}</button>)}
+                  {KELAS.map((k) => <button key={k} aria-label={'Soal kelas ' + k} aria-pressed={k === terpilih} onPointerEnter={() => siapkan(k)} onClick={() => setPilihan(k)}>{k}</button>)}
                 </div>
               </div>
             </div>
@@ -188,7 +211,7 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
               <img key={W.g} className={ganti ? s.ganti : undefined} onAnimationEnd={() => setGanti(false)} src={gbr.src} srcSet={KECIL[Q.pulau - 1].src + ' 544w, ' + gbr.src + ' 1000w'} sizes="(max-width: 760px) 430px, 640px" width={1000} height={1000} fetchPriority="high" alt={Q.alt} />
               <figcaption><b>{P.n}</b><span>{P.k}</span></figcaption>
             </figure>
-            <Soal key={kelas} kelas={kelas} ajakan={ada ? ajakan : 'Lanjut main di ' + P.n} onLanjut={() => mulai(kelas)} />
+            <Soal key={kelas} kelas={kelas} contoh={terpilih === null} ajakan={ada || !terpilih ? ajakan : 'Lanjut main di ' + P.n} onLanjut={() => mulai(terpilih)} />
           </div>
         </section>
 

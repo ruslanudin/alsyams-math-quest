@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Gabarito, Plus_Jakarta_Sans } from 'next/font/google';
+import { SIAGA } from '@/lib/siaga.ts';
 import './globals.css';
 
 const judul = Gabarito({ subsets: ['latin'], variable: '--font-judul', display: 'swap' });
@@ -20,7 +21,11 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={judul.variable + ' ' + isi.variable}>
-      <body>{children}</body>
+      <head><script dangerouslySetInnerHTML={{ __html: SIAGA }} /></head>
+      <body>
+        <p className="macet">Halaman ini belum terunduh lengkap. <a href="/">Muat ulang</a></p>
+        {children}
+      </body>
     </html>
   );
 }

@@ -601,7 +601,7 @@ const KALIMAT: { k: string; benar: string; salah: [string, string][] }[] = [
 function genA43(): Soal {
   const r = Math.random();
   if (r < 0.4) {
-    const K = pick(KALIMAT), v = pick(['n', 'x', 'y', 'p']), g = (s: string) => s.replace(/(?<![a-z])n(?![a-z])/gi, v);
+    const K = pick(KALIMAT), v = pick(['n', 'x', 'y', 'p']), g = (s: string) => s.replace(/(^|[^a-z])n(?![a-z])/gi, (_, a: string) => a + v);
     return {
       node: 'a43', kind: 'kalimatAljabar', prompt: 'Tulis dalam bentuk aljabar: ' + g(K.k) + '.', visual: null, answer: g(K.benar),
       choices: susunP({ v: g(K.benar), why: null }, K.salah.map(([s, w]) => ({ v: g(s), why: g(w) }))),

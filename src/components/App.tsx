@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Co
 import { daftarPemain, dengarSimpan, type Pemain } from '@/lib/kunci.ts';
 import { AKUN_ADA, bacaSesi, dengarSesi } from '@/lib/sesi.ts';
 import * as A from '@/lib/seni.ts';
+import { siapDitekan } from '@/lib/siaga.ts';
 import { Svg } from './Gambar.tsx';
 import { Landing, type Tujuan } from './Landing.tsx';
 import type { PropsGame } from './Game.tsx';
@@ -69,11 +70,13 @@ export default function App() {
     const P = daftarPemain();
     setPemain(P);
     if (P.length) unduh();
+    // Ketukan yang datang sebelum halaman siap dijalankan sekarang, setelah pemainnya terbaca.
+    const susul = setTimeout(siapDitekan);
     // Pengunjung baru: mulai mengunduh permainan begitu mereka menyentuh halaman.
     const siap = () => unduh();
     const acara = ['pointerdown', 'pointermove', 'keydown', 'scroll'] as const;
     acara.forEach((a) => window.addEventListener(a, siap, { once: true, passive: true }));
-    return () => acara.forEach((a) => window.removeEventListener(a, siap));
+    return () => { clearTimeout(susul); acara.forEach((a) => window.removeEventListener(a, siap)); };
   }, [unduh]);
 
   const muatLagi = (teks: string, ulang: () => void) => (
