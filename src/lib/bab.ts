@@ -130,7 +130,7 @@ export interface BabLanjut { no: number; judul: string; ajak: string; isi: strin
 export function babLanjut(kelas: number): BabLanjut[] {
   const p = E.pulauMain(kelas), M = MISI_AWAL[p - 1], N = E.PULAU_ISI[p];
   return [
-    { no: 2, judul: 'Kapal di dermaga', ajak: 'Pak Baso mencari juru ukur untuk kapalnya. Kapal dan mercusuar ini berdiri dari hitunganmu.', isi: 'Pengukuran dan data, mulai dari ' + BAB2[kelas].map((id) => E.NODE[id].title).join(' dan ') + '.' },
+    { no: 2, judul: 'Kapal di dermaga', ajak: 'Pak Baso mencari juru ukur untuk kapalnya. Kapal dan mercusuar ini berdiri dari hitunganmu.', isi: 'Pengukuran dan data, mulai dari level ' + BAB2[kelas].map((id) => '“' + E.NODE[id].title + '”').join(' dan ') + '.' },
     { no: 3, judul: M.n, ajak: M.t, isi: 'Misi proyek. ' + M.t },
     { no: 4, judul: 'Kantor Detektif', ajak: 'Setiap jebakan hitungan punya wajah dan kebiasaan. Kenali yang pernah menipumu, lalu tangkap.', isi: 'Latihan khusus untuk jebakan hitungan yang berulang pada anak.' },
     N ? { no: 5, judul: N.nama, ajak: 'Lewati gerbangnya untuk menjelajahi pulau berikutnya, dengan warga, soal, dan misi yang baru.', isi: 'Pulau berikutnya, ' + N.kelas.toLowerCase() + ', dengan gerbang tantangan dan misinya sendiri.' }

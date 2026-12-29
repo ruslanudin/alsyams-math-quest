@@ -7,7 +7,7 @@ import { BAB, BAB2, KELAS_BAB, babJelas, babLanjut, statusTeropong, teropong, SI
 import { baruTumbuh, bagian, tahapKampung, tandaiDilihat, warnaLayar, type Elemen } from '@/lib/kampung.ts';
 import { gambarBagian, pemandangan } from '@/lib/seniKampung.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
-import { misiTerbuka, parseDay, today } from '@/lib/store.ts';
+import { parseDay, today } from '@/lib/store.ts';
 import { ringkasUji } from '@/lib/ujiawal.ts';
 import { BINTANG, MISI3D, PULAU3D } from '@/lib/gambarPeta.ts';
 import kapten from '@/gambar/kapten.webp';
@@ -221,7 +221,6 @@ export function Bab2() {
   const { S, go, data } = useGame();
   const punya = kelasGratis(S), kunci = terbatas(S), tamat = tamatBab(S, punya), lain = Number(data.kelas), kelas = BAB[lain] && lain !== punya ? lain : 0;
   const L = babLanjut(punya).find((b) => b.no === Number(data.bab)) ?? babLanjut(punya)[0], dua = !kelas && L.no === 2, jelas = babJelas(S, L.no);
-  const P = E.PULAU_ISI[E.pulauMain(punya) - 1], misi = E.pulauMain(punya);
   const isi: { id: NodeId; gbr: string; ket: string; bayang: boolean }[] = kelas
     ? BAB[kelas].map((id, i) => ({ id, gbr: gambarBagian(URUT[i], 2, '#e8481f'), ket: bagian(URUT[i])!.bidang, bayang: false }))
     : BAB2[punya].map((id, i) => ({ id, gbr: i ? BAYANG.data : BAYANG.ukur, ket: i ? 'Data, untuk mercusuar' : 'Pengukuran, untuk kapal', bayang: kunci }));
@@ -246,7 +245,6 @@ export function Bab2() {
               </li>
             );
           })}
-          {kelas ? null : <li className={s.misi}><div><b>{P.misi}</b><span className="small muted">{kunci || !misiTerbuka(S, misi) ? 'Proyek di ujung ' + P.nama : 'Sudah terbuka di peta ' + P.nama}</span></div>{kunci ? <Svg className={s.gembok} html={G.icon('lock', 22)} /> : null}</li>}
         </ul> : null}
         {!kunci ? <button className="btn wide" onClick={() => go(L.no === 4 && !kelas ? 'detektif' : 'dunia')}>{L.no === 4 && !kelas ? 'Masuk ke Kantor Detektif' : 'Buka peta petualangan'}</button>
           : tamat ? <KartuSurat />
