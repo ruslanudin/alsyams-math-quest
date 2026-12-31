@@ -122,6 +122,7 @@ npm run build
 | `src/lib/pulau6.ts` | Generator 37 level Pulau 6 (26 wajib, 11 bonus) dan misi Tangga Pemadam |
 | `src/lib/gfx6.ts` | Gambar SVG Pulau 6: segitiga siku-siku dan persegi pada sisinya, diagonal ruang, bidang Kartesius dengan garis, titik, dan cermin, juring dan busur, limas, kerucut, bola, bangun gabungan, jaring-jaring, model luas dan kurva kuadrat, diagram dengan sumbu terpotong, diagram pohon, sketsa truk pemadam |
 | `src/lib/pulau6b.ts`, `src/lib/gfx6b.ts` | Generator dan gambar 5 level lanjutan Pulau 6 |
+| `src/lib/alamat.ts`, `src/lib/pindah.ts` | Alamat aplikasi dan pemindahan kemajuan dari alamat lama ke alamat baru |
 | `src/lib/acak.ts` | Pengacak dan penyusun pilihan jawaban yang dipakai kedua pulau |
 | `src/lib/gfx.ts` | Gambar SVG Pulau 1: maskot, peta, bingkai sepuluh, balok puluhan, garis bilangan, barang warung, lencana |
 | `src/lib/gfx2.ts` | Gambar SVG Pulau 2: blok ribuan, susun bersusun, larik, pecahan, termometer, penggaris, timbangan, petak, kubus, segi banyak, jam 24 jam, jaring-jaring, koordinat, tabel, diagram batang dan titik |
@@ -182,6 +183,7 @@ npm run build
 | `tests/tka.test.ts` | Uji Simulasi TKA: jumlah dan bentuk soal, tidak ada soal kembar, kunci cerita dihitung ulang dengan cara lain, penilaian, hasil dan rapor |
 | `tests/luring.test.ts` | Uji service worker di lingkungan tiruan: tanpa internet, sinyal lemah, versi baru, unduhan gagal |
 | `tests/zona.test.ts` | Uji empat zona lain Pulau 1 (2.500 soal acak per level): kunci dihitung ulang dari soal dan gambarnya, pilihan unik, petunjuk 1 sampai 4 tidak menyebut jawaban, semua gambar bisa digambar, tes penempatan, aturan buka level dan lencana |
+| `tests/pindah.test.ts` | Uji pindah alamat: dua simpanan terpisah, semua pemain terbawa utuh, tidak menimpa kemajuan baru, alamat baru belum menyala, tautan dari luar |
 | `tests/petunjuk.test.ts` | Petunjuk 1 sampai 4 di semua level, soal cerita, dan soal bertahap tidak menyebut jawabannya. Acaknya memakai benih tetap |
 
 ### Pulau 5, Jawa dan Australia (kelas 8, fase D tengah)
@@ -215,6 +217,12 @@ npm run build
 - **Kelas 9** bisa dipilih di perkenalan dan tes penempatan dimulai di awal Pulau 6.
 - **Catatan kurikulum:** CP fase D dibaca dari ringkasan pihak ketiga karena dokumen resminya tidak bisa dibuka saat penyusunan. Sebaiknya dicek sekali lagi dengan dokumen resmi. Pembagian fase D ke kelas 7, 8, dan 9 adalah susunan sendiri.
 
+## Alamat aplikasi
+
+Alamat resminya `math.alsyams.id`. Alamat lama `alsyams-math-quest.vercel.app` harus tetap hidup di proyek Vercel yang sama dan jangan dialihkan lewat pengaturan Vercel, karena kemajuan anak tersimpan di browser per alamat dan hanya bisa dibaca dari sana.
+
+Saat alamat lama dibuka, aplikasi memeriksa `https://math.alsyams.id/alamat.txt`. Kalau alamat baru sudah menyala, pengunjung diantar ke sana bersama kemajuan semua pemainnya. Muatannya ada di belakang tanda `#`, jadi tidak dikirim ke server. Selama alamat baru belum menyala, alamat lama bekerja seperti biasa.
+
 ## Akun orang tua (Supabase)
 
 Akun bersifat pilihan: anak tetap bisa bermain tanpa akun. Selama kunci Supabase belum diisi di Vercel, seluruh fitur akun tidak tampil dan aplikasi berjalan seperti biasa.
@@ -222,7 +230,7 @@ Akun bersifat pilihan: anak tetap bisa bermain tanpa akun. Selama kunci Supabase
 ### Tahap 1: masuk dengan Google
 
 1. Buat proyek Supabase (wilayah Singapore), lalu jalankan isi `supabase/migrations/20261229000000_akun.sql` lalu `supabase/migrations/20261230000000_jalur_gabungan.sql` di SQL Editor.
-2. Di Supabase, buka Authentication > URL Configuration. Isi Site URL dengan `https://alsyams-math-quest.vercel.app` dan tambahkan `https://alsyams-math-quest.vercel.app/**` ke Redirect URLs.
+2. Di Supabase, buka Authentication > URL Configuration. Isi Site URL dengan `https://math.alsyams.id` dan tambahkan `https://math.alsyams.id/**` ke Redirect URLs.
 3. Di Google Cloud (Google Auth Platform), buat OAuth client jenis Web application. Isi Authorized redirect URI dengan Callback URL yang tertulis di Supabase, Authentication > Providers > Google. Salin Client ID dan Client Secret ke halaman Supabase itu, bukan ke repo.
 4. Di Supabase, Authentication > Providers > Email: matikan dulu sampai tahap 2.
 5. Di Vercel, isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable atau anon key, jangan service role), dan `NEXT_PUBLIC_KONTAK_PRIVASI`, lalu Redeploy.

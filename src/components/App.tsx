@@ -5,6 +5,7 @@ import type { Mode } from '@/lib/jalur.ts';
 import { AKUN_ADA, bacaSesi, dengarSesi } from '@/lib/sesi.ts';
 import * as A from '@/lib/seni.ts';
 import { siapDitekan } from '@/lib/siaga.ts';
+import { KEPALA, RUMAH_LAMA } from '@/lib/alamat.ts';
 import { Svg } from './Gambar.tsx';
 import { Landing, type Tujuan } from './Landing.tsx';
 import type { PropsGame } from './Game.tsx';
@@ -78,12 +79,26 @@ export default function App() {
     return () => { hidup = false; dengarSimpan(null); document.removeEventListener('visibilitychange', sembunyi); window.removeEventListener('online', kirim); };
   }, [masukAkun, bermain, akun]);
 
+  // Alamat lama: antar pengunjung bersama kemajuannya ke alamat baru, asal alamat baru sudah menyala dan belum ada yang bermain.
+  const sibuk = useRef(false);
+  sibuk.current = !!main || !!akun;
   useEffect(() => {
-    const P = daftarPemain();
-    setPemain(P);
-    if (P.length) unduh();
-    // Ketukan yang datang sebelum halaman siap dijalankan sekarang, setelah pemainnya terbaca.
-    const susul = setTimeout(siapDitekan);
+    if (location.hostname !== RUMAH_LAMA) return;
+    void import('@/lib/pindah.ts').then((m) => m.tujuanPindah()).then((t) => { if (t && !sibuk.current) location.replace(t); }).catch(() => { /* tanpa internet: tetap di sini */ });
+  }, []);
+
+  useEffect(() => {
+    let susul: ReturnType<typeof setTimeout> | undefined;
+    const siapkan = () => {
+      const P = daftarPemain();
+      setPemain(P);
+      if (P.length) unduh();
+      // Ketukan yang datang sebelum halaman siap dijalankan sekarang, setelah pemainnya terbaca.
+      susul = setTimeout(siapDitekan);
+    };
+    // Alamat baru: buka dulu kemajuan yang dibawa dari alamat lama.
+    if (location.hash.startsWith(KEPALA)) void import('@/lib/pindah.ts').then((m) => m.terimaPindahan()).then((n) => { if (n.length) setPesan('Kemajuan ' + n.join(', ') + ' sudah ikut pindah ke sini.'); }, () => { /* tanpa internet */ }).finally(siapkan);
+    else siapkan();
     // Pengunjung baru: mulai mengunduh permainan begitu mereka menyentuh halaman.
     const siap = () => unduh();
     const acara = ['pointerdown', 'pointermove', 'keydown', 'scroll'] as const;
