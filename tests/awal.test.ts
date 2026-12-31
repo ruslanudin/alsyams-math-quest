@@ -48,7 +48,7 @@ test('ruas kurikulum menutup sembilan pulau dan cocok dengan peta kurikulum', ()
 test('banyak level di kartu ketiga jalur sama dengan isi rutenya, dan ketiganya tampil di halaman awal', () => {
   const isi = (mode: string) => { const S = { ...baru(), profil: { nama: 'Dina', kelas: 1, mode, minat: 'game' } } as State; return E.ZONA.reduce((n, z) => n + ruteZona(S, z).length, 0); };
   const sekolah = JUMLAH_LEVEL - A.JUMLAH_TAMBAHAN;
-  assert.deepEqual(PILIH_JALUR.map(([m]) => isi(m)), [sekolah, sekolah + A.JUMLAH_TANTANGAN, JUMLAH_LEVEL]);
+  assert.deepEqual(PILIH_JALUR.map(([m]) => isi(m)), [sekolah, JUMLAH_LEVEL, sekolah + A.JUMLAH_TANTANGAN]);
   const tsx = readFileSync(new URL('../src/components/Landing.tsx', import.meta.url), 'utf8');
   assert.match(tsx, /PILIH_JALUR\.map/); assert.match(tsx, /namaTempat\(i \+ 1, jalur\)/);
 });

@@ -61,7 +61,7 @@ Level "Setengah dan seperempat" wajib di kedua jalur tetapi tidak masuk tangga u
 
 Setiap zona terbuka sendiri-sendiri, jadi anak bisa lebih maju di satu bidang. Fitur lainnya:
 
-- **Perkenalan:** nama panggilan, kelas 1 sampai 9, jalur (Jalur Indonesia, Jalur Gabungan, atau Jalur Dunia), dan minat.
+- **Perkenalan:** nama panggilan, kelas 1 sampai 9, jalur (Jalur Indonesia, Jalur Dunia, atau Jalur Gabungan), dan minat.
 - **Tes penempatan adaptif per bidang, lintas pulau:** setiap bidang punya satu tangga level (level wajib Pulau 1 sampai Pulau 6). Kelas ganjil sampai kelas 5 mulai di awal pulaunya (kelas 1 Pulau 1, kelas 3 Pulau 2, kelas 5 Pulau 3), kelas genap sedikit lebih tinggi, kelas 7 mulai di awal Pulau 4, kelas 8 di awal Pulau 5, dan kelas 9 di awal Pulau 6. Bilangan memakai dua benar berturut untuk naik dan berhenti setelah 10 soal atau 3 kali berbalik arah; bidang lain naik setelah satu benar dan berhenti di belokan pertama. Paling banyak 34 soal, hasilnya titik mulai di setiap bidang, bisa di pulau yang berbeda.
 - **Hasil uji awal yang rinci:** selama uji anak melihat jumlah soal yang sudah dikerjakan dan paling banyak berapa lagi. Jawaban disimpan setiap soal, jadi uji yang terputus bisa dilanjutkan. Hasilnya memuat skor per bidang, perkiraan tingkat kelas (bukan penilaian resmi), saran titik mulai, dan pembahasan setiap soal, serta bisa dibuka lagi dari peta dan laporan orang tua.
 - **Titik mulai yang sesuai kelas:** anak dibawa ke pulau menurut nilai tengah kelima bidangnya. Bonus dan misi di pulau sebelumnya jadi latihan tambahan yang tidak wajib. Bidang yang masih lemah mulai lebih awal, paling jauh di pulau tempat ujinya berhenti, dengan penjelasan.
@@ -132,7 +132,7 @@ npm run build
 | `src/components/akun/` | Halaman daftar, masuk, izin orang tua, simpan kemajuan, pilih anak, dan akun |
 | `src/app/privasi/` | Halaman Data dan privasi (tampil setelah akun dinyalakan) |
 | `src/lib/seni.ts` | Gambar asli yang dipakai permainan dan peta: Kapten Syams, daftar tempat di peta, poster misi, ikon |
-| `src/lib/tempat.ts` | Nama enam pulau (Jalur Indonesia) dan enam benua (Jalur Dunia). Jalur Gabungan memakai keduanya. Nama cukup diganti di sini, nomor pulau dan kemajuan pemain tidak berubah |
+| `src/lib/tempat.ts` | Nama enam pulau (Jalur Indonesia) dan enam benua (Jalur Dunia), lalu tiga pasang tempat untuk SMA yang masih dibangun. Jalur Gabungan memakai keduanya. Bentuk pulaunya mengikuti garis pantai asli dari Natural Earth (domain publik). Nama cukup diganti di sini, nomor pulau dan kemajuan pemain tidak berubah |
 | `src/lib/awal.ts` | Isi halaman awal: soal per kelas, contoh Detektif Kesalahan, misi, dan ruas tiga jalur |
 | `src/gambar/` | Gambar 3D halaman awal, dibuat sendiri untuk aplikasi ini |
 | `src/lib/kunci.ts` | Penyimpanan beberapa pemain di perangkat, dipisah supaya halaman awal tidak memuat mesin soal |

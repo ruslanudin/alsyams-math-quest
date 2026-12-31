@@ -67,5 +67,5 @@ test('mengganti jalur tidak menghapus kemajuan, dan pilihan lama tidak berpindah
   for (const m of ['padu', 'nasional', 'dunia'] as Mode[]) { S.profil!.mode = m; cekLencana(S); const { profil: __, ...kini } = S; assert.deepEqual(kini, sebelum); assert.ok(posisi(S).id); }
   assert.deepEqual(['nasional', 'dunia', 'padu', 'gabungan', undefined].map(rapikanMode), ['nasional', 'dunia', 'padu', 'dunia', 'dunia']);
   assert.equal(perbaikiLama(anak('padu')).profil!.mode, 'padu');
-  assert.deepEqual(PILIH_JALUR.map(([m]) => namaJalur(m)), ['Jalur Indonesia', 'Jalur Gabungan', 'Jalur Dunia']);
+  assert.deepEqual(PILIH_JALUR.map(([m]) => namaJalur(m)), ['Jalur Indonesia', 'Jalur Dunia', 'Jalur Gabungan']);
 });

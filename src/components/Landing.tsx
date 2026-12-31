@@ -18,9 +18,9 @@ import jawa from '@/gambar/jawa.webp';
 import jawaK from '@/gambar/jawa-k.webp';
 import kalimantan from '@/gambar/kalimantan.webp';
 import kalimantanK from '@/gambar/kalimantan-k.webp';
-import suar from '@/gambar/suar.webp';
-import pelabuhan from '@/gambar/pelabuhan.webp';
-import puncak from '@/gambar/puncak.webp';
+import i7 from '@/gambar/peta/i7.webp';
+import i8 from '@/gambar/peta/i8.webp';
+import i9 from '@/gambar/peta/i9.webp';
 import balon from '@/gambar/balon.webp';
 import b1 from '@/gambar/peta/b1.webp';
 import b2 from '@/gambar/peta/b2.webp';
@@ -28,6 +28,9 @@ import b3 from '@/gambar/peta/b3.webp';
 import b4 from '@/gambar/peta/b4.webp';
 import b5 from '@/gambar/peta/b5.webp';
 import b6 from '@/gambar/peta/b6.webp';
+import b7 from '@/gambar/peta/b7.webp';
+import b8 from '@/gambar/peta/b8.webp';
+import b9 from '@/gambar/peta/b9.webp';
 import kaptenRiang from '@/gambar/kapten.webp';
 import kaptenSenyum from '@/gambar/kapten2.webp';
 import kaptenKecil from '@/gambar/kapten-kecil.webp';
@@ -42,7 +45,7 @@ import { LogoAlsyams } from './Logo.tsx';
 import s from './Landing.module.css';
 
 const BESAR = { papua, sumatra, bali, maluku, jawa, kalimantan };
-const KECIL = [papuaK, sumatraK, baliK, malukuK, jawaK, kalimantanK, suar, pelabuhan, puncak], BENUA = [b1, b2, b3, b4, b5, b6];
+const KECIL = [papuaK, sumatraK, baliK, malukuK, jawaK, kalimantanK, i7, i8, i9], BENUA = [b1, b2, b3, b4, b5, b6, b7, b8, b9];
 const MISI = { warung: mWarung, pesta: mPesta, taman: mTaman, harta: mHarta, paket: mPaket, pemadam: mPemadam };
 const KELAS = Object.keys(SOAL_AWAL).map(Number);
 const kls = (...x: (string | false | undefined)[]) => x.filter(Boolean).join(' ');
@@ -116,11 +119,11 @@ function Detektif() {
 const SEKOLAH = JUMLAH_LEVEL - JUMLAH_TAMBAHAN;
 const JALUR: Record<Mode, { level: number; tempat: string; ruas: [string, number, number][]; warna: string; akhiran: string }> = {
   nasional: { level: SEKOLAH, tempat: JUMLAH_JADI + ' pulau', ruas: RUAS_MERDEKA, warna: s.m, akhiran: '' },
-  padu: { level: SEKOLAH + JUMLAH_TANTANGAN, tempat: JUMLAH_JADI + ' pulau dan ' + JUMLAH_JADI + ' benua', ruas: RUAS_GABUNGAN, warna: s.p, akhiran: ' dunia' },
   dunia: { level: JUMLAH_LEVEL, tempat: JUMLAH_JADI + ' benua', ruas: RUAS_DUNIA, warna: s.c, akhiran: ' lanjutan' },
+  padu: { level: SEKOLAH + JUMLAH_TANTANGAN, tempat: JUMLAH_JADI + ' pulau dan ' + JUMLAH_JADI + ' benua', ruas: RUAS_GABUNGAN, warna: s.p, akhiran: ' dunia' },
 };
 /** Dua gambar kecil di kartu jalur, supaya bedanya terlihat sebelum dibaca. */
-const CONTOH: Record<Mode, [{ src: string }, { src: string }]> = { nasional: [sumatraK, papuaK], padu: [baliK, b2], dunia: [b1, b6] };
+const CONTOH: Record<Mode, [{ src: string }, { src: string }]> = { nasional: [sumatraK, kalimantanK], dunia: [b2, b3], padu: [baliK, b1] };
 
 /** Pilihan tiga jalur. Peta di bawahnya mengikuti jalur yang dipilih: pulau, benua, atau keduanya. */
 function Jalur({ jalur, onPilih, onMulai }: { jalur: Mode; onPilih: (m: Mode) => void; /** Kosong kalau perangkat ini sudah punya pemain, karena jalurnya sudah dipilih. */ onMulai?: () => void }) {
@@ -146,12 +149,12 @@ function Jalur({ jalur, onPilih, onMulai }: { jalur: Mode; onPilih: (m: Mode) =>
       <div className={s.geser} ref={ref} tabIndex={0} role="group" aria-label={'Rute ' + namaJalur(jalur) + ', sembilan tempat'}>
         <div className={s.rel}>
           {PULAU.map((p, i) => {
-            const nanti = i >= JUMLAH_JADI, benua = jalur !== 'nasional' && !nanti;
+            const nanti = i >= JUMLAH_JADI;
             return (
               <article key={p.n} className={kls(s.kp, nanti && s.nanti)} style={{ gridColumn: i + 1 }}>
                 <span className={s.gbrkp}>
-                  {jalur === 'dunia' && benua ? <img className={s.utamabenua} src={BENUA[i].src} alt="" loading="lazy" width={476} height={482} /> : <img src={KECIL[i].src} alt="" loading="lazy" width={272} height={272} />}
-                  {jalur === 'padu' && benua ? <img className={s.benua} src={BENUA[i].src} alt="" loading="lazy" width={476} height={482} /> : null}
+                  <img src={(jalur === 'dunia' ? BENUA : KECIL)[i].src} alt="" loading="lazy" width={272} height={272} />
+                  {jalur === 'padu' ? <img className={s.benua} src={BENUA[i].src} alt="" loading="lazy" width={476} height={482} /> : null}
                 </span>
                 <h3>{namaTempat(i + 1, jalur)}</h3><p className={s.kl}>{p.k}{nanti ? ', segera' : ''}</p><p>{p.isi}</p>
               </article>
@@ -175,7 +178,7 @@ const TANYA: [string, string][] = [
   ['Apa yang gratis?', 'Uji awal lengkap dengan pembahasannya, Bab 1 di kelas yang dipilih anak, dan satu teka-teki setiap hari. Bab berikutnya, kelas lain, dan semua misi ada di versi lengkap, yang sedang disiapkan.'],
   ['Mulai dari pulau mana?', 'Uji awal menentukan titik mulai anak di setiap bidang. Hasilnya bisa dibuka lagi, lengkap dengan pembahasannya.'],
   ['Jalur mana yang cocok untuk anak?', 'Jalur Indonesia cocok untuk mengikuti pelajaran di sekolah. Jalur Dunia untuk materi yang dipelajari anak di banyak negara. Jalur Gabungan memuat keduanya, dan topik yang sama cukup sekali. Bab 1 bisa dicoba gratis di semua jalur.'],
-  ['Bagaimana untuk kelas 10 sampai 12?', 'Belum bisa dimainkan. Tiga tempat untuk SMA sudah ada di peta dan masih dibangun.'],
+  ['Bagaimana untuk kelas 10 sampai 12?', 'Belum bisa dimainkan. Flores, Sulawesi, dan Lombok sudah ada di peta untuk SMA, dan levelnya masih dibangun.'],
   ['Apakah ini produk resmi Kurikulum Merdeka?', 'Bukan. Aplikasinya dibuat mandiri dengan acuan Capaian Pembelajaran Kurikulum Merdeka. Semua soal, gambar, dan penjelasannya dibuat khusus untuk aplikasi ini.'],
   ['Perangkat apa yang dipakai?', 'HP, tablet, atau laptop dengan browser. Tidak ada yang perlu dipasang.'],
 ];

@@ -29,10 +29,10 @@ export function DuaRel({ S, pilih, onPilih, gabungan = true }: { S: State; pilih
       ) : null}
       <p className="relnama mer">{JALUR_INDONESIA}</p>
       <div className="relbaris">{FASE_KOLOM.map(([f, n]) => <Ruas key={f} jalur="mer" nama={'Fase ' + f} m={majuFase(S, f)} lebar={n} kini={!!pilih && FASE[pilih] === f} />)}</div>
-      {gabungan ? <><p className="relnama">{JALUR_GABUNGAN}</p>
-        <div className="relbaris">{E.PULAU_ISI.map((p) => <Ruas key={p.no} jalur="gab" nama={'Kl. ' + kelasPendek(p.no)} m={majuGabungan(S, p.no)} kini={p.no === pilih} />)}</div></> : null}
       <p className="relnama dun">{JALUR_DUNIA}</p>
       <div className="relbaris">{E.PULAU_ISI.map((p) => <Ruas key={p.no} jalur="dun" nama={'Kl. ' + kelasPendek(p.no)} m={majuDunia(S, p.no)} kini={p.no === pilih} />)}</div>
+      {gabungan ? <><p className="relnama">{JALUR_GABUNGAN}</p>
+        <div className="relbaris">{E.PULAU_ISI.map((p) => <Ruas key={p.no} jalur="gab" nama={'Kl. ' + kelasPendek(p.no)} m={majuGabungan(S, p.no)} kini={p.no === pilih} />)}</div></> : null}
     </div>
   );
 }
