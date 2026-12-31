@@ -5,6 +5,7 @@ import * as E from '@/lib/engine.ts';
 import { HARI, TARGET_DETIK, parseDay, today } from '@/lib/store.ts';
 import { buatRapor, daftarMinggu, mingguAwal, rentang, ringkas, teksRapor } from '@/lib/rapor.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
+import { LogoAlsyams } from '../Logo.tsx';
 
 /** Kartu di laporan orang tua. */
 export function KartuRapor() {
@@ -46,8 +47,7 @@ export function Rapor() {
         </div>
         <article className="lembar">
           <header>
-            <Svg html={G.syamsi(64)} />
-            <div><p className="kop">Alsyams Math Quest</p><h1>{nama}</h1><p>Kelas {S.profil.kelas}, {rentang(r.mulai)}</p></div>
+            <div><LogoAlsyams lebar={150} className="kop" /><h1>{nama}</h1><p>Kelas {S.profil.kelas}, {rentang(r.mulai)}</p></div>
           </header>
           <p className="ringkas">{ringkas(nama, r)}</p>
           {r.kosong ? null : (

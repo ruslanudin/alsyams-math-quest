@@ -127,7 +127,7 @@ export function Level() {
         <div className="lvtop">
           <button className="ibtn" onClick={() => (terbatas(S) ? go('bab') : go('pulau', { zona: N.zona }))} aria-label={terbatas(S) ? 'Kembali ke Bab 1' : 'Kembali ke pulau'}><Svg html={G.icon('back')} /></button>
           <h1>{N.title}</h1>
-          <button className="chip tekan" onClick={() => go('bekal', { node })}>Bekal</button>
+          <button className="chip tekan polos" onClick={() => go('bekal', { node })}>Bekal</button>
           <div className="dots" role="img" aria-label={'Soal ' + (i + 1) + ' dari ' + SOAL_PER_LEVEL}>
             {Array.from({ length: SOAL_PER_LEVEL }, (_, k) => {
               const h = hasil[k];

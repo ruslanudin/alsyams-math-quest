@@ -11,7 +11,7 @@ function dunia(jaringan: { hidup: boolean; isi: Record<string, string>; lambat?:
     put: async (k: string, r: Response) => { kotak.set(new URL(k, A).href, r); },
     keys: async () => [...kotak.keys()].map((url) => ({ url })), delete: async (q: { url: string }) => kotak.delete(q.url),
   };
-  const lain = new Set(['amq-v0', 'amq-v1', 'milik-lain']);
+  const lain = new Set(['amq-v1', 'amq-v2', 'milik-lain']);
   const self = { location: { origin: A }, addEventListener: (n: string, f: (e: unknown) => void) => { dengar[n] = f; }, skipWaiting: () => {}, clients: { claim: async () => {} } };
   const ambil = async (q: string | { url: string }) => {
     if (jaringan.lambat) await new Promise((r) => setTimeout(r, 200));
@@ -57,7 +57,7 @@ test('sinyal lemah: salinan terakhir dipakai, dan halaman lain tidak disentuh', 
   assert.equal(await D.minta('/lain', 'navigate'), undefined); assert.equal(await D.minta('/', 'navigate', 'POST'), undefined); assert.equal(await D.minta('/api/x'), undefined);
 });
 test('versi simpanan lama dihapus, milik aplikasi lain tidak', async () => {
-  const D = dunia(J({ '/': 'v1' })); await D.jalan('activate', {}); assert.deepEqual([...D.lain], ['amq-v1', 'milik-lain']);
+  const D = dunia(J({ '/': 'v1' })); await D.jalan('activate', {}); assert.deepEqual([...D.lain], ['amq-v2', 'milik-lain']);
 });
 test('tidak ada data pemain atau alamat luar di service worker', () => {
   const s = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');

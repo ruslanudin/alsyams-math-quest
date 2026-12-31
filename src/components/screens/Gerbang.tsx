@@ -86,7 +86,7 @@ export function Gerbang() {
           <h2>Tantangan Gerbang</h2>
           <p>Ada {E.GERBANG_SOAL} soal campuran dari kelima zona {asal.nama}. Jawab benar minimal {E.GERBANG_LULUS} soal di percobaan pertama untuk membuka {tujuan.nama}.</p>
           <p className="muted small">Petunjuk boleh dipakai sampai tingkat 3. Kamu boleh mencoba gerbang kapan saja. Kalau lulus lebih awal, level-level {asal.nama} yang belum dikerjakan ikut ditandai dikuasai.</p>
-          {S.gerbang?.[ke] ? <p className="chip" style={{ background: 'var(--bg)', alignSelf: 'center' }}>Skor terbaikmu: {S.gerbang[ke]!.skor} dari {E.GERBANG_SOAL}{gerbangLulus(S, ke) ? ' · sudah lulus' : ''}</p> : null}
+          {S.gerbang?.[ke] ? <p className="chip" style={{ background: 'var(--kotak)', alignSelf: 'center' }}>Skor terbaikmu: {S.gerbang[ke]!.skor} dari {E.GERBANG_SOAL}{gerbangLulus(S, ke) ? ' · sudah lulus' : ''}</p> : null}
           <button className="btn wide" onClick={mulai} autoFocus>{gerbangLulus(S, ke) ? 'Coba lagi' : 'Mulai tantangan'}</button>
         </div>
       </div>

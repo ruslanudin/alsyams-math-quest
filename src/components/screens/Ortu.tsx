@@ -35,7 +35,7 @@ export function GerbangOrtu() {
           onSubmit={(e) => { e.preventDefault(); if (Number(isi) === a * b) go('ortu'); else setSalah(true); }}>
           <label htmlFor="kunciOrtu">Bagian ini untuk orang tua dan guru. Berapa {a} × {b}?</label>
           <input id="kunciOrtu" className="field" inputMode="numeric" autoComplete="off" autoFocus value={isi} onChange={(e) => setIsi(e.target.value)} />
-          {salah ? <p style={{ color: 'var(--coral)', fontWeight: 700 }}>Jawaban belum tepat.</p> : null}
+          {salah ? <p style={{ color: 'var(--salah)', fontWeight: 700 }}>Jawaban belum tepat.</p> : null}
           <button className="btn" type="submit">Masuk</button>
         </form>
       </div>
@@ -237,7 +237,7 @@ export function Ortu() {
             <input type="checkbox" id="setUji" checked={S.set.ujiBuka} onChange={(e) => ubah((S2) => { S2.set.ujiBuka = e.target.checked; })} /></label>
           {hapus ? (
             <div className="row" style={{ marginTop: 10 }}>
-              <span style={{ fontWeight: 800, color: 'var(--coral)' }}>Hapus semua kemajuan {S.profil.nama || 'pemain ini'}? Ini tidak bisa dibatalkan.</span>
+              <span style={{ fontWeight: 800, color: 'var(--salah)' }}>Hapus semua kemajuan {S.profil.nama || 'pemain ini'}? Ini tidak bisa dibatalkan.</span>
               <button className="btn alt" onClick={() => setHapus(false)}>Batal</button>
               <button className="btn" onClick={hapusPemain}>Ya, hapus</button>
             </div>

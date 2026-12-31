@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Petualangan belajar matematika dari pulau ke pulau.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#2bbccd',
-    theme_color: '#2bbccd',
+    background_color: '#1f63e0',
+    theme_color: '#1f63e0',
     lang: 'id',
     icons: [
       { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },

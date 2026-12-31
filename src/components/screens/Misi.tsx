@@ -202,7 +202,7 @@ export function Misi() {
       <div className="wrap">{kembali}
         <div className="card">
           <div className="buyer"><Svg html={G.icon('user', 30)} /><h3>{pb.nama}</h3>
-            {fase !== 'total' ? <span className="chip" style={{ marginLeft: 'auto', background: 'var(--bg)' }}><Svg html={G.koin(18)} /> bayar {pb.bayar}</span> : null}
+            {fase !== 'total' ? <span className="chip" style={{ marginLeft: 'auto', background: 'var(--kotak)' }}><Svg html={G.koin(18)} /> bayar {pb.bayar}</span> : null}
           </div>
           <div className="list" style={{ marginTop: 8 }}>
             {pb.items.map((it) => (
@@ -261,7 +261,7 @@ export function HasilMisi({ k }: { k: Karya }) {
         <div className="shelf" style={{ marginTop: 10 }}>
           {E.BARANG.map((b) => (
             <div key={b.id} className="item"><Svg html={G.item(b.id, 54)} /><b>{b.nama}</b>
-              <span className="chip" style={{ background: 'var(--bg)' }}><Svg html={G.koin(16)} /> {k.harga[b.id]} koin</span></div>
+              <span className="chip" style={{ background: 'var(--kotak)' }}><Svg html={G.koin(16)} /> {k.harga[b.id]} koin</span></div>
           ))}
         </div>
       </div>

@@ -31,6 +31,7 @@ import mHarta from '@/gambar/m_harta.webp';
 import mPaket from '@/gambar/m_paket.webp';
 import mPemadam from '@/gambar/m_pemadam.webp';
 import type { AksesAkun } from './ui.tsx';
+import { LogoAlsyams } from './Logo.tsx';
 import s from './Landing.module.css';
 
 const BESAR = { warung, kali, benteng, lembah, gunung, kota };
@@ -182,9 +183,9 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
   const [ganti, setGanti] = useState(false), lama = useRef(Q.pulau);
   useEffect(() => { if (lama.current !== Q.pulau) { lama.current = Q.pulau; setGanti(true); } }, [Q.pulau]);
   return (
-    <div className={s.awal} style={{ '--dunia': W.w } as React.CSSProperties}>
+    <div className={s.awal}>
       <header className={s.kepala}>
-        <span className={s.merek}><img src={kaptenKecil.src} alt="" width={44} height={44} />Alsyams Math Quest</span>
+        <span className={s.merek}><LogoAlsyams lebar={176} /></span>
         <nav aria-label="Bagian halaman">{BAGIAN.map(([h, t]) => <a key={h} href={h}>{t}</a>)}</nav>
         {akun ? <button className={s.masuk} onClick={() => akun.buka(akun.masuk ? 'anak' : 'masuk')}>{akun.masuk ? 'Akun' : 'Masuk'}</button> : null}
         <button className={kls(s.tbl, s.mini)} onClick={() => mulai(pilihan)}>{ada ? 'Lanjut main' : 'Mulai main'}</button>
@@ -272,13 +273,13 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
 
         <section className={s.tutup}>
           <div className={s.isi}>
-            <div><h2>Kapalnya sudah siap berangkat</h2><button className={kls(s.tbl, s.besar, s.gelap)} onClick={() => mulai(pilihan)}><span className={s.potong}>{ajakan}</span></button></div>
+            <div><h2>Kapalnya sudah siap berangkat</h2><button className={kls(s.tbl, s.besar)} onClick={() => mulai(pilihan)}><span className={s.potong}>{ajakan}</span></button></div>
             <img src={kapal.src} alt="Kapten Syams si matahari berlayar dengan kapal pinisi" loading="lazy" width={1000} height={1000} />
           </div>
         </section>
       </main>
       <footer className={s.kaki}><div className={s.isi}>
-        <b>Alsyams Math Quest</b>
+        <LogoAlsyams lebar={168} />
         <p>Materi disusun dengan acuan Capaian Pembelajaran Kurikulum Merdeka. Aplikasi ini dibuat mandiri dan bukan produk resmi pemerintah.</p>
         <p>© 2026 alsyamsDev Production{akun ? <> · <a href="/privasi">Data dan privasi</a></> : null}</p>
       </div></footer>
