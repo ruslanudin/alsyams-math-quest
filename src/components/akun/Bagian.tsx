@@ -5,6 +5,7 @@ import { PESAN, SANDI_MIN, kenali, masukGoogle, type Galat } from '@/lib/awan.ts
 import type { Pemain } from '@/lib/kunci.ts';
 import { EMAIL_ADA } from '@/lib/sesi.ts';
 import { Svg } from '../Gambar.tsx';
+import { LogoAlsyams } from '../Logo.tsx';
 
 export type Hal = 'daftar' | 'kode' | 'izin' | 'pindah' | 'anak' | 'masuk' | 'lupa' | 'akun' | 'siap';
 export const emailBenar = (x: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x.trim());
@@ -37,7 +38,7 @@ export function Bingkai({ rona, gambar, kata, kembali, langkah, children }: { ro
       <div className="ak-sisi">
         <div className="ak-atas">
           {kembali ? <button className="ibtn" onClick={kembali} aria-label="Kembali"><Svg html={G.icon('back')} /></button> : null}
-          <b>Alsyams Math Quest</b>
+          <LogoAlsyams lebar={164} />
         </div>
         <img src={gambar.src} alt="" />
         <p className="ak-kata">{kata}</p>

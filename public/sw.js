@@ -1,7 +1,7 @@
 /* Mode offline Alsyams Math Quest.
    Halaman: jaringan dulu, dan salinan terakhir kalau sedang tanpa internet, jadi pembaruan selalu sampai.
    Berkas /_next/static punya nama unik per versi, jadi aman diambil dari simpanan. Tidak ada data pemain di sini. */
-const SIMPANAN = 'amq-v1';
+const SIMPANAN = 'amq-v2';
 const HALAMAN = '/';
 const TUNGGU = 4000;
 const tetap = (u) => u.pathname.startsWith('/_next/static/') || /^\/(icon[\w-]*\.(svg|png)|apple-icon\.png|manifest\.webmanifest)$/.test(u.pathname);

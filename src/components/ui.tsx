@@ -5,6 +5,7 @@ import type { Soal } from '@/lib/engine.ts';
 import { adaSurat } from '@/lib/bab.ts';
 import { rangkaian, type Profil, type State } from '@/lib/store.ts';
 import { Svg } from './Gambar.tsx';
+import { LogoAlsyams } from './Logo.tsx';
 
 export type Layar =
   | 'sambut' | 'pemain' | 'kenalan' | 'minat' | 'tesIntro' | 'tes' | 'tesHasil'
@@ -47,9 +48,9 @@ export function TopBar() {
     <header className="top">
       <div className="top-isi">
         <button className="ibtn" onClick={() => go('dunia')} aria-label="Peta dunia"><Svg html={G.icon('map')} /></button>
-        <button className="brand" onClick={() => go('sambut')} aria-label="Alsyams Math Quest, ke halaman awal"><Svg html={G.syamsi(34)} /><span>Alsyams Math Quest</span></button>
+        <button className="brand" onClick={() => go('sambut')} aria-label="Alsyams Math Quest, ke halaman awal"><LogoAlsyams lebar={152} /></button>
         <span className="chip" title="XP"><Svg html={G.koin(18)} /><span>{S.xp}</span><span className="sr"> XP</span></span>
-        <span className="chip" title="Rangkaian hari"><Svg html={G.icon('flame', 18, 'var(--coral)')} /><span>{rangkaian(S)}</span><span className="sr"> hari</span></span>
+        <span className="chip" title="Rangkaian hari"><Svg html={G.icon('flame', 18, 'var(--sun2)')} /><span>{rangkaian(S)}</span><span className="sr"> hari</span></span>
         <button className={'ibtn' + (surat ? ' ada-surat' : '')} onClick={() => go('gerbangOrtu')} aria-label={'Untuk orang tua' + (surat ? ', ada 1 surat' : '')}><Svg html={G.icon('user')} />{surat ? <i aria-hidden="true">1</i> : null}</button>
       </div>
     </header>

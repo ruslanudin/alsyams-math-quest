@@ -489,7 +489,7 @@ function tabel(judul: string, kolom: string[], baris: { label: string; n: number
   s += kotakS(6, y0, W - 12, rh, 'rgba(28,163,204,.18)', 'var(--line)', 1.5) + teks(70, y0 + 20, kolom[0], { size: 12.5, w: 800 }) + teks(190, y0 + 20, kolom[1], { size: 12.5, w: 800 });
   baris.forEach((b, i) => {
     const y = y0 + (i + 1) * rh;
-    s += kotakS(6, y, W - 12, rh, i % 2 ? 'var(--bg)' : 'var(--card)', 'var(--line)', 1.5) + teks(70, y + 20, b.label.charAt(0).toUpperCase() + b.label.slice(1), { size: 13 }) + teks(190, y + 20, b.n, { size: 14, w: 800 });
+    s += kotakS(6, y, W - 12, rh, i % 2 ? 'var(--kotak)' : 'var(--card)', 'var(--line)', 1.5) + teks(70, y + 20, b.label.charAt(0).toUpperCase() + b.label.slice(1), { size: 13 }) + teks(190, y + 20, b.n, { size: 14, w: 800 });
   });
   return s + garis(130, y0, 130, y0 + (baris.length + 1) * rh, 'var(--line)', 1.5) + '</svg>';
 }
@@ -504,7 +504,7 @@ function pikto2(baris: { id: string; n: number }[], kunci: number, alat: Alat, b
       if (bantu) s += teks(86 + k * iw + iw / 2, y + 44, (k + 1) * kunci, { size: 10, w: 800, fill: 'var(--coral)' });
     }
   });
-  return s + kotakS(4, H - 28, 150, 24, 'var(--bg)', 'var(--line)', 1, 6) + alat.benda(baris[0]?.id ?? 'apel', 20, H - 16, 18) + teks(34, H - 11, '= ' + kunci + ' anak', { size: 12.5, w: 800, anchor: 'start' }) + '</svg>';
+  return s + kotakS(4, H - 28, 150, 24, 'var(--kotak)', 'var(--line)', 1, 6) + alat.benda(baris[0]?.id ?? 'apel', 20, H - 16, 18) + teks(34, H - 11, '= ' + kunci + ' anak', { size: 12.5, w: 800, anchor: 'start' }) + '</svg>';
 }
 function batang(judul: string, baris: { label: string; n: number | null }[], maks: number, sumbu: Sumbu, bantu?: boolean): string {
   const bw = 40, gap = 16, x0 = 34, ch = 14, W = x0 + baris.length * (bw + gap) + 10, y0 = 32 + maks * ch, H = y0 + 24;

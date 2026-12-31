@@ -13,10 +13,10 @@ export const metadata: Metadata = {
   description: deskripsi,
   applicationName: 'Alsyams Math Quest',
   authors: [{ name: 'alsyamsDev Production' }],
-  openGraph: { title: 'Alsyams Math Quest', description: deskripsi, type: 'website', locale: 'id_ID', siteName: 'Alsyams Math Quest', images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Kapten Syams si matahari dan perahu pinisi berlayar ke pulau-pulau matematika' }] },
+  openGraph: { title: 'Alsyams Math Quest', description: deskripsi, type: 'website', locale: 'id_ID', siteName: 'Alsyams Math Quest', images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Logo Alsyams Math Quest: huruf A berbentuk gunung dengan matahari terbit, di sebelah pulau tempat belajar pecahan dan Kapten Syams' }] },
   twitter: { card: 'summary_large_image' },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#2bbccd' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: [{ media: '(prefers-color-scheme: light)', color: '#1f63e0' }, { media: '(prefers-color-scheme: dark)', color: '#0a1533' }] };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
