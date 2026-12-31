@@ -7,9 +7,9 @@ import { BAB, BAB2, KELAS_BAB, babJelas, babLanjut, statusTeropong, teropong, SI
 import { baruTumbuh, bagian, tahapKampung, tandaiDilihat, warnaLayar, type Elemen } from '@/lib/kampung.ts';
 import { gambarBagian, pemandangan } from '@/lib/seniKampung.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
-import { parseDay, today } from '@/lib/store.ts';
+import { parseDay, today, pulauDi } from '@/lib/store.ts';
 import { ringkasUji } from '@/lib/ujiawal.ts';
-import { BINTANG, MISI3D, PULAU3D } from '@/lib/gambarPeta.ts';
+import { BINTANG, MISI3D, gambarTempat } from '@/lib/gambarPeta.ts';
 import kapten from '@/gambar/kapten.webp';
 import { Amplop, IsiSurat, Kontak } from '../Surat.tsx';
 import { Bintang, Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
@@ -94,7 +94,7 @@ function Resmikan() {
 
 /** Gambar satu bab. Yang belum diteropong tertutup kabut. */
 function GambarBab({ no, kelas, jelas }: { no: number; kelas: number; jelas: boolean }) {
-  const { S } = useGame(), p = E.pulauMain(kelas), foto = no === 3 ? MISI3D[p - 1] : no === 5 ? (p < 6 ? PULAU3D[p] : BINTANG) : null;
+  const { S } = useGame(), p = E.pulauMain(kelas), foto = no === 3 ? MISI3D[p - 1] : no === 5 ? (p < 6 ? gambarTempat(p + 1, S.profil?.mode) : BINTANG) : null;
   return (
     <span className={s.gbrbab + (jelas ? '' : ' ' + s.kabut) + (no === 2 && jelas && terbatas(S) ? ' ' + s.bayang : '')} data-no={no} aria-hidden="true">
       {no === 2 ? <Svg html={BAYANG.ukur} /> : no === 4 ? <Svg html={G.detektif(150)} /> : <img src={foto!} alt="" loading="lazy" />}
@@ -117,7 +117,7 @@ function Rute() {
       <h2 className="h3" id="rutebab">Setelah Bab 1</h2>
       <p className={st === 'siap' ? s.siap : ''} aria-live="polite">{PESAN_TEROPONG[st]}</p>
       <div>
-        {babLanjut(kelas).map((b) => {
+        {babLanjut(kelas, S.profil?.mode).map((b) => {
           const jelas = babJelas(S, b.no);
           return (
             <button key={b.no} onClick={() => buka(b.no)} aria-label={'Bab ' + b.no + ': ' + b.judul + (jelas ? ', terkunci' : st === 'siap' ? ', lihat dengan teropong' : ', masih samar')}>
@@ -220,7 +220,7 @@ export function BabTamat() {
 export function Bab2() {
   const { S, go, data } = useGame();
   const punya = kelasGratis(S), kunci = terbatas(S), tamat = tamatBab(S, punya), lain = Number(data.kelas), kelas = BAB[lain] && lain !== punya ? lain : 0;
-  const L = babLanjut(punya).find((b) => b.no === Number(data.bab)) ?? babLanjut(punya)[0], dua = !kelas && L.no === 2, jelas = babJelas(S, L.no);
+  const L = babLanjut(punya, S.profil?.mode).find((b) => b.no === Number(data.bab)) ?? babLanjut(punya, S.profil?.mode)[0], dua = !kelas && L.no === 2, jelas = babJelas(S, L.no);
   const isi: { id: NodeId; gbr: string; ket: string; bayang: boolean }[] = kelas
     ? BAB[kelas].map((id, i) => ({ id, gbr: gambarBagian(URUT[i], 2, '#e8481f'), ket: bagian(URUT[i])!.bidang, bayang: false }))
     : BAB2[punya].map((id, i) => ({ id, gbr: i ? BAYANG.data : BAYANG.ukur, ket: i ? 'Data, untuk mercusuar' : 'Pengukuran, untuk kapal', bayang: kunci }));
@@ -262,7 +262,7 @@ export function OrtuBab() {
   useEffect(() => { if (adaSurat(S)) ubah((x) => { x.surat = 'dibaca'; }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [kode, setKode] = useState(''), [salah, setSalah] = useState(false), [yakin, setYakin] = useState(false);
   if (!S.profil) return null;
-  const R = ringkasUji(S), nama = S.profil.nama || 'Anak', kb = kelasTetap(S) ? kelasGratis(S) : saranKelas(S.profil.kelas, R), P = E.PULAU_ISI[E.pulauMain(kb) - 1];
+  const R = ringkasUji(S), nama = S.profil.nama || 'Anak', kb = kelasTetap(S) ? kelasGratis(S) : saranKelas(S.profil.kelas, R), P = pulauDi(S, E.pulauMain(kb));
   const bidang = (R?.bidang ?? []).filter((b) => b.dari), kuatkan = (b: (typeof bidang)[number]) => !!b.alasan || b.benar / b.dari < 0.7;
   const lemah = [...bidang].sort((a, b) => a.benar / a.dari - b.benar / b.dari)[0];
   const main = Object.keys(S.nodes).filter((id) => (S.nodes[id as NodeId]?.bintang ?? 0) >= 2) as NodeId[];
@@ -290,7 +290,7 @@ export function OrtuBab() {
           <h2 className="h3">Rute berikutnya untuk {nama}</h2>
           <p><b>{sisaLevel(S, kb)} level</b> di {P.nama}, dan {P.misi}.</p>
           <h2 className={'h3 ' + s.lengkap}>Versi lengkap untuk satu keluarga</h2>
-          <ul className={s.daftarbab}>{babLanjut(kelasGratis(S)).map((b) => <li key={b.no}><b>Bab {b.no}: {b.judul}.</b> {b.isi}</li>)}</ul>
+          <ul className={s.daftarbab}>{babLanjut(kelasGratis(S), S.profil?.mode).map((b) => <li key={b.no}><b>Bab {b.no}: {b.judul}.</b> {b.isi}</li>)}</ul>
           <p>Ditambah semua pulau dan misi kelas 1 sampai 9, Kantor Detektif, Simulasi TKA, dan rapor setiap minggu. Versi ini sedang disiapkan. Keluarga uji coba bisa membukanya dengan kode undangan. Belum punya kodenya? Minta lewat WhatsApp atau Instagram di bawah.</p>
           <form className={s.kode} onSubmit={buka}>
             <label htmlFor="kode">Kode undangan</label>

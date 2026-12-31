@@ -2,12 +2,12 @@
 import { useState, useSyncExternalStore } from 'react';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
-import { HARI, TARGET_DETIK, addDays, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, pulauTerbuka, rangkaian, today } from '@/lib/store.ts';
+import { HARI, TARGET_DETIK, addDays, cekLencana, kuasai, parseDay, pelindungAda, persenZona, posisi, posisiZona, pulauTerbuka, rangkaian, today, pulauDi } from '@/lib/store.ts';
 import { PILIH_JALUR, namaJalur, type Mode } from '@/lib/jalur.ts';
 import { ringkasUji } from '@/lib/ujiawal.ts';
 import { daftarKasus, tertangkap } from '@/lib/pola.ts';
 import { daftarRumah } from '@/lib/topik.ts';
-import { pulau } from '@/lib/seni.ts';
+import { gambarTempat } from '@/lib/gambarPeta.ts';
 import { dengarLuring, statusLuring } from '@/lib/luring.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { labelMinat } from './Awal.tsx';
@@ -72,7 +72,7 @@ export function Ortu() {
     .filter(([, s]) => s.soal >= 3).map(([id, s]) => ({ id, acc: s.pertama / s.soal, s }))
     .filter((x) => x.acc < 0.8).sort((x, y) => x.acc - y.acc).slice(0, 3);
   const rumah = daftarRumah(S), uji = ringkasUji(S), kasus = daftarKasus(S), beres = tertangkap(S);
-  const pulauIni = E.PULAU_ISI[pos.pulau - 1] ?? E.PULAU_ISI[0];
+  const pulauIni = pulauDi(S, pos.pulau);
   const persenPulau = (p: number) => {
     const zs = E.zonaPulau(p);
     const t = zs.reduce((x, z) => x + E.wajibZona(z).length, 0), k = zs.reduce((x, z) => x + E.wajibZona(z).filter((id) => kuasai(S, id)).length, 0);
@@ -95,15 +95,15 @@ export function Ortu() {
           <div><dt>Bintang</dt><dd>{bintang}</dd></div>
         </dl>
         <div className="grid2">
-          <div className="card posisi"><Svg html={pulau(pulauIni.no)} /><div><p className="muted small">Posisi di peta</p><p className="num">{pos.nama.startsWith(pulauIni.nama + ' · ') ? <>{pulauIni.nama}<small>{pos.nama.slice(pulauIni.nama.length + 3)}</small></> : <>{pulauIni.nama}<small>{pos.nama}</small></>}</p></div></div>
-          <div className="card"><h2 className="h3">Kemajuan per pulau</h2>
+          <div className="card posisi"><img src={gambarTempat(pulauIni.no, S.profil?.mode)} alt="" width={476} height={482} /><div><p className="muted small">Posisi di peta</p><p className="num">{pos.nama.startsWith(pulauIni.nama + ' · ') ? <>{pulauIni.nama}<small>{pos.nama.slice(pulauIni.nama.length + 3)}</small></> : <>{pulauIni.nama}<small>{pos.nama}</small></>}</p></div></div>
+          <div className="card"><h2 className="h3">Kemajuan per {S.profil.mode === 'dunia' ? 'benua' : 'pulau'}</h2>
             {E.PULAU_ISI.map((p) => (
               <div key={p.no} style={{ marginTop: 6 }}>
-                <span className="small" style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}><span>{p.nama}</span><span>{persenPulau(p.no)}%</span></span>
+                <span className="small" style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}><span>{pulauDi(S, p.no).nama}</span><span>{persenPulau(p.no)}%</span></span>
                 <div className="bar"><i style={{ width: persenPulau(p.no) + '%', background: 'var(--leaf)' }} /></div>
               </div>
             ))}
-            {gerbang.map(({ no, g }) => <p key={no} className="small muted" style={{ marginTop: 6 }}>Gerbang Pulau {no}: {g ? (g.lulus ? 'lulus' : 'belum lulus') + ', skor terbaik ' + g.skor + '/' + E.GERBANG_SOAL : 'belum dicoba'}</p>)}</div>
+            {gerbang.map(({ no, g }) => <p key={no} className="small muted" style={{ marginTop: 6 }}>Gerbang ke {pulauDi(S, no).nama}: {g ? (g.lulus ? 'lulus' : 'belum lulus') + ', skor terbaik ' + g.skor + '/' + E.GERBANG_SOAL : 'belum dicoba'}</p>)}</div>
         </div>
         <div className="card">
           <h2 className="h3">Hasil uji awal</h2>
@@ -128,7 +128,7 @@ export function Ortu() {
               const id = posisiZona(S, z);
               return (
                 <div key={z.id} style={{ flexDirection: 'column', alignItems: 'stretch', gap: 4 }}>
-                  <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>{z.nama}{z.pulau > 1 ? ' · Pulau ' + z.pulau : ''}</span><span>{persenZona(S, z)}%</span></span>
+                  <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>{z.nama}{z.pulau > 1 ? ' · ' + pulauDi(S, z.pulau).nama : ''}</span><span>{persenZona(S, z)}%</span></span>
                   <div className="bar" style={{ height: 10, flex: 'none' }}><i style={{ width: persenZona(S, z) + '%', background: 'var(--leaf)' }} /></div>
                   <span className="small muted" style={{ fontWeight: 600 }}>{id ? 'Sekarang: ' + E.NODE[id].title : 'Selesai'}</span>
                 </div>
@@ -175,26 +175,26 @@ export function Ortu() {
         <div className="card">
           <h2 className="h3">Galeri hasil misi</h2>
           {S.galeri.length ? <><HasilMisi k={S.galeri[0]} /><div className="row" style={{ marginTop: 10 }}><SalinStruk k={S.galeri[0]} /></div></>
-            : <p className="muted">Menu dan struk Warung Mini muncul di sini setelah misi Pulau 1 selesai.</p>}
+            : <p className="muted">Menu dan struk Warung Mini muncul di sini setelah Misi Warung Mini selesai.</p>}
           <div style={{ marginTop: 14 }}>
             {S.galeri2?.length ? <><HasilPesta k={S.galeri2[0]} /><div className="row" style={{ marginTop: 10 }}><SalinPesta k={S.galeri2[0]} /></div></>
-              : <p className="muted">Diagram survei dan daftar belanja Pesta Kelas muncul di sini setelah misi Pulau 2 selesai.</p>}
+              : <p className="muted">Diagram survei dan daftar belanja Pesta Kelas muncul di sini setelah Misi Pesta Kelas selesai.</p>}
           </div>
           <div style={{ marginTop: 14 }}>
             {S.galeri3?.length ? <><HasilTaman k={S.galeri3[0]} /><div className="row" style={{ marginTop: 10 }}><SalinTaman k={S.galeri3[0]} /></div></>
-              : <p className="muted">Denah dan rincian biaya Taman Sekolah muncul di sini setelah misi Pulau 3 selesai.</p>}
+              : <p className="muted">Denah dan rincian biaya Taman Sekolah muncul di sini setelah Misi Taman Sekolah selesai.</p>}
           </div>
           <div style={{ marginTop: 14 }}>
             {S.galeri4?.length ? <><HasilHarta k={S.galeri4[0]} /><div className="row" style={{ marginTop: 10 }}><SalinHarta k={S.galeri4[0]} /></div></>
-              : <p className="muted">Peta berskala dan rencana perjalanan Peta Harta Karun muncul di sini setelah misi Pulau 4 selesai.</p>}
+              : <p className="muted">Peta berskala dan rencana perjalanan Peta Harta Karun muncul di sini setelah misinya selesai.</p>}
           </div>
           <div style={{ marginTop: 14 }}>
             {S.galeri5?.length ? <><HasilPaket k={S.galeri5[0]} /><div className="row" style={{ marginTop: 10 }}><SalinPaket k={S.galeri5[0]} /></div></>
-              : <p className="muted">Grafik perbandingan dan surat rekomendasi Paket Data Termurah muncul di sini setelah misi Pulau 5 selesai.</p>}
+              : <p className="muted">Grafik perbandingan dan surat rekomendasi Paket Data Termurah muncul di sini setelah misinya selesai.</p>}
           </div>
           <div style={{ marginTop: 14 }}>
             {S.galeri6?.length ? <><HasilPemadam k={S.galeri6[0]} /><div className="row" style={{ marginTop: 10 }}><SalinPemadam k={S.galeri6[0]} /></div></>
-              : <p className="muted">Sketsa tangga dan laporan regu Tangga Pemadam muncul di sini setelah misi Pulau 6 selesai.</p>}
+              : <p className="muted">Sketsa tangga dan laporan regu Tangga Pemadam muncul di sini setelah misinya selesai.</p>}
           </div>
         </div>
         <div className="card">
@@ -207,7 +207,7 @@ export function Ortu() {
             <table className="stack">
               <thead><tr><th>Level</th><th>Kurikulum Merdeka</th><th>Yang dilatih</th></tr></thead>
               <tbody>{E.ZONA.map((z) => [
-                <tr key={z.id}><th colSpan={3} className="zrow">{E.PULAU_ISI[z.pulau - 1].nama} · {z.nama}</th></tr>,
+                <tr key={z.id}><th colSpan={3} className="zrow">{pulauDi(S, z.pulau).nama} · {z.nama}</th></tr>,
                 ...z.seq.map((id) => { const n = E.NODE[id]; return <tr key={n.id}><td data-l="Level">{n.title}{n.bonus ? ' (tambahan)' : ''}</td><td data-l="Kurikulum Merdeka">{n.cp}</td><td data-l="Yang dilatih">{n.bisa}</td></tr>; }),
               ])}</tbody>
             </table>

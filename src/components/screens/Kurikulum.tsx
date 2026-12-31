@@ -6,7 +6,7 @@ import type { NodeId } from '@/lib/engine.ts';
 import { KEMBAR } from '@/lib/gabungan.ts';
 import { JALUR_DUNIA, JALUR_GABUNGAN, JALUR_INDONESIA, namaJalur } from '@/lib/jalur.ts';
 import { FASE, LETAK, jumlahJenis, majuDunia, majuFase, majuGabungan, type Maju } from '@/lib/kurikulum.ts';
-import { kuasai, posisi, posisiZona, terbuka, zonaTerbuka, type State } from '@/lib/store.ts';
+import { kuasai, posisi, posisiZona, terbuka, zonaTerbuka, pulauDi, type State } from '@/lib/store.ts';
 import { Bintang, Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 
 const FASE_KOLOM: [string, number][] = [['A', 1], ['B', 1], ['C', 1], ['D', 3]];
@@ -24,7 +24,7 @@ export function DuaRel({ S, pilih, onPilih, gabungan = true }: { S: State; pilih
     <div className="duarel">
       {onPilih ? (
         <div className="kelas-baris" role="group" aria-label="Pilih kelas">
-          {E.PULAU_ISI.map((p) => <button key={p.no} aria-pressed={p.no === pilih} aria-label={p.kelas + ', ' + p.nama} onClick={() => onPilih(p.no)}><small>Kelas</small>{kelasPendek(p.no)}</button>)}
+          {E.PULAU_ISI.map((p) => <button key={p.no} aria-pressed={p.no === pilih} aria-label={p.kelas + ', ' + pulauDi(S, p.no).nama} onClick={() => onPilih(p.no)}><small>Kelas</small>{kelasPendek(p.no)}</button>)}
         </div>
       ) : null}
       <p className="relnama mer">{JALUR_INDONESIA}</p>
@@ -45,7 +45,7 @@ export function Kurikulum() {
   const [elemen, setElemen] = useState<string>(() => String(data.elemen ?? 'bilangan'));
   const [lihat, setLihat] = useState<NodeId | null>(null);
   const zs = E.zonaPulau(pulau), zona = zs.find((z) => z.elemen === elemen) ?? zs[0];
-  const P = E.PULAU_ISI[pulau - 1], f = majuFase(S, FASE[pulau]), s = majuDunia(S, pulau), n = jumlahJenis(zona.seq);
+  const P = pulauDi(S, pulau), f = majuFase(S, FASE[pulau]), s = majuDunia(S, pulau), n = jumlahJenis(zona.seq);
   const kini = zonaTerbuka(S, zona) ? posisiZona(S, zona) : null;
   const mode = S.profil?.mode ?? 'dunia', padu = mode === 'padu', sekolah = majuGabungan(S, pulau, 'sama'), tantang = majuGabungan(S, pulau, 'plus');
   const lagi = zona.seq.filter((id) => KEMBAR[id]).length;
@@ -101,7 +101,7 @@ export function Kurikulum() {
                       <div className="mer"><small>Materi sekolah</small><p>{N.cp}</p></div>
                       <div className="dun"><small>Yang dilatih</small><p>{N.bisa}</p></div>
                       {bk ? <button className="btn" onClick={() => go('level', { node: id })}>{ok ? 'Main lagi' : 'Mainkan'}{ok ? <Bintang n={S.nodes[id]?.bintang ?? 0} size={18} /> : null}</button>
-                        : <p className="small muted">Level ini masih terkunci. {zonaTerbuka(S, zona) ? 'Kuasai level sebelumnya dulu.' : 'Zonanya terbuka setelah Gerbang Pulau ' + pulau + '.'}</p>}
+                        : <p className="small muted">Level ini masih terkunci. {zonaTerbuka(S, zona) ? 'Kuasai level sebelumnya dulu.' : 'Zonanya terbuka setelah Gerbang ke ' + P.nama + '.'}</p>}
                     </div>
                   ) : null}
                 </li>

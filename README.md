@@ -4,7 +4,7 @@ Aplikasi belajar matematika berbentuk peta petualangan, dari kelas 1 SD sampai k
 
 Versi ini berisi enam pulau, masing-masing dengan lima zona sesuai elemen CP.
 
-### Pulau 1, Pulau Hitung (kelas 1–2, fase A)
+### Pulau 1, Papua dan Asia (kelas 1–2, fase A)
 
 | Zona | Level wajib | Level tambahan (Jalur Dunia) |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Versi ini berisi enam pulau, masing-masing dengan lima zona sesuai elemen CP.
 
 Level "Setengah dan seperempat" wajib di kedua jalur tetapi tidak masuk tangga uji awal (`sisip` di `engine.ts`), supaya titik mulai pemain lama tidak bergeser. Anak yang sudah melewati Pulau 1 tidak diminta mengulangnya.
 
-### Pulau 2, Kepulauan Kali-Bagi (kelas 3–4, fase B)
+### Pulau 2, Sumatra dan Afrika (kelas 3–4, fase B)
 
 | Zona | Level wajib | Level tambahan (Jalur Dunia) |
 | --- | --- | --- |
@@ -28,9 +28,9 @@ Level "Setengah dan seperempat" wajib di kedua jalur tetapi tidak masuk tangga u
 
 - **Gerbang Pulau 2:** 10 soal campuran dari dua level terakhir setiap zona Pulau 1. Lulus jika minimal 8 benar di percobaan pertama, petunjuk paling tinggi tingkat 3. Lulus gerbang membuka kelima zona Pulau 2 dan menandai level Pulau 1 sebagai dikuasai. Zona Pulau 2 juga terbuka sendiri jika tes penempatan menempatkan anak di sana.
 - **Misi Pesta Kelas:** membuat diagram batang dari turus pilihan 24 anak, menentukan camilan favorit, lalu menghitung 9 langkah daftar belanja (bungkus camilan, pak jus, potongan pita, total, dan sisa uang kas). Terbuka setelah level pembagian, sentimeter dan meter, serta diagram batang dikuasai.
-- **Lencana Pulau 2:** satu per zona, Penembus Gerbang, Panitia Pesta, Penjelajah Kali-Bagi.
+- **Lencana Pulau 2:** satu per zona, Penembus Gerbang, Panitia Pesta, Penjelajah Sumatra.
 
-### Pulau 3, Benteng Pecahan (kelas 5–6, fase C)
+### Pulau 3, Bali dan Amerika Utara (kelas 5–6, fase C)
 
 | Zona | Level wajib | Level tambahan (Jalur Dunia) |
 | --- | --- | --- |
@@ -42,9 +42,9 @@ Level "Setengah dan seperempat" wajib di kedua jalur tetapi tidak masuk tangga u
 
 - **Gerbang Pulau 3:** 10 soal dari dua level terakhir setiap zona Pulau 2, aturan lulus sama dengan Gerbang Pulau 2. Lulus membuka kelima zona Pulau 3 dan menandai level Pulau 2 sebagai dikuasai.
 - **Misi Taman Sekolah:** lahan berbentuk L di kertas berpetak (1 petak = 1 m). Anak merancang petak bunga berbentuk persegi panjang dengan luas tertentu dengan mengetuk petak, lalu menghitung 9 langkah: keliling pagar, biaya pagar, luas taman, luas rumput, biaya rumput, banyak bibit, biaya bibit, total, dan sisa dana. Terbuka setelah level uang, bangun gabungan, dan peta berpetak dikuasai.
-- **Lencana Pulau 3:** satu per zona, Pendobrak Benteng, Arsitek Taman, Penjelajah Benteng Pecahan.
+- **Lencana Pulau 3:** satu per zona, Penjaga Pecahan, Arsitek Taman, Penjelajah Bali.
 
-### Pulau 4, Lembah Bilangan Bulat (kelas 7, fase D awal)
+### Pulau 4, Maluku dan Amerika Selatan (kelas 7, fase D awal)
 
 | Zona | Level wajib | Level tambahan (Jalur Dunia) |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Level "Setengah dan seperempat" wajib di kedua jalur tetapi tidak masuk tangga u
 
 - **Gerbang Pulau 4:** 10 soal dari dua level terakhir setiap zona Pulau 3, aturan lulus sama dengan gerbang lain.
 - **Misi Peta Harta Karun:** peta berpetak berskala (1 petak = 2.000, 5.000, atau 10.000 cm). Anak mencari letak pohon kelapa, batu besar, dan harta dengan mengetuk peta, lalu menghitung 9 langkah: letak petak, tiga arah mata angin, tiga jarak sebenarnya dalam meter, jarak total, dan waktu tempuh dengan laju tertentu. Terbuka setelah level skala, laju, dan koordinat Kartesius dikuasai.
-- **Lencana Pulau 4:** satu per zona, Penuruni Lembah, Pemburu Harta, Penjelajah Lembah Bilangan Bulat.
+- **Lencana Pulau 4:** satu per zona, Penyelam Bilangan, Pemburu Harta, Penjelajah Maluku.
 - **Kelas 7** bisa dipilih di perkenalan dan tes penempatan dimulai di awal Pulau 4.
 
 Setiap zona terbuka sendiri-sendiri, jadi anak bisa lebih maju di satu bidang. Fitur lainnya:
@@ -71,9 +71,9 @@ Setiap zona terbuka sendiri-sendiri, jadi anak bisa lebih maju di satu bidang. F
 - **Level:** 5 soal acak per level, pengecoh dari kesalahan umum, maskot Kapten Syams dengan tangga petunjuk 5 tingkat (baca ulang, pancingan, ganti cara melihat, langkah pertama, contoh kembar) yang tidak memberikan jawaban.
 - **Ragam soal di setiap level:** soal 1 memilih jawaban, soal 2 dan 4 diisi sendiri dengan papan angka, soal 3 memeriksa jawaban teman, dan soal 5 memberi alasan (122 soal) atau soal bertahap (30 cerita, satu per zona, 2 sampai 4 langkah). Kunci soal isian dan soal memeriksa tetap dari mesin soal. Nilai yang tepat dengan bentuk lain, misalnya 2/4 untuk 1/2, dibalas "nilainya sudah tepat" dan tidak dihitung salah. Setelah dua kali keliru, soal isian bisa dibuka pilihannya. Level yang jawabannya bukan bilangan memakai jenis soal yang cocok saja.
 - **Soal bergambar:** pola, timbangan, pita, gelas, klip, jam, uang, bangun datar dan ruang, rak, simetri, turus, piktogram, dan koin digambar sebagai SVG; pilihan jawaban boleh berupa gambar.
-- **Hadiah:** XP, 1 sampai 3 bintang, 8 lencana (satu per zona, Langkah Pertama, Pemilik Warung, Penjelajah Pulau Hitung), target 10 menit per hari dengan satu pelindung rangkaian per minggu.
+- **Hadiah:** XP, 1 sampai 3 bintang, 8 lencana (satu per zona, Langkah Pertama, Pemilik Warung, Penjelajah Papua), target 10 menit per hari dengan satu pelindung rangkaian per minggu.
 - **Misi Warung Mini (Pulau 1):** menyusun harga, melayani 3 pembeli, menghitung total dan kembalian, mencatat turus, membaca piktogram, lalu menyimpan menu dan 3 struk.
-- **Bekal Kapten:** bekal singkat sebelum level, tiga bagian: Coba dulu (anak mencoba sendiri dengan alat peraga), Awas jebakan (memilih alasan mengapa sebuah jawaban pasti salah, terhubung ke Detektif Kesalahan), dan Pakai di rumah. Setiap level punya bekal, dibuka dari tombol Bekal di dalam level. Bekal umum disusun dari contoh, gambar, dan penjelasan milik level itu (`src/lib/topik.ts`) dan tidak dinilai. Tambah dan kurang pecahan di Benteng Pecahan punya bekal khusus dengan alat peraga sendiri (`src/lib/bekal.ts`), yang muncul sekali saat level itu pertama dibuka dan bisa dilewati.
+- **Bekal Kapten:** bekal singkat sebelum level, tiga bagian: Coba dulu (anak mencoba sendiri dengan alat peraga), Awas jebakan (memilih alasan mengapa sebuah jawaban pasti salah, terhubung ke Detektif Kesalahan), dan Pakai di rumah. Setiap level punya bekal, dibuka dari tombol Bekal di dalam level. Bekal umum disusun dari contoh, gambar, dan penjelasan milik level itu (`src/lib/topik.ts`) dan tidak dinilai. Tambah dan kurang pecahan di Pulau 3 punya bekal khusus dengan alat peraga sendiri (`src/lib/bekal.ts`), yang muncul sekali saat level itu pertama dibuka dan bisa dilewati.
 - **Topik terhubung:** setelah level selesai, halaman hasil menyambungkan topiknya ke Bekal Kapten, jebakannya di Kantor Detektif, misi pulau yang memakainya, dan satu kegiatan rumah. Kegiatan rumah yang ditandai sudah dicoba muncul di laporan orang tua.
 - **Detektif Kesalahan:** setiap pengecoh dipetakan ke satu jenis kekeliruan yang tetap (73 "jebakan", misalnya Kali Jadi Tambah atau Tanda Minus). Jawaban pertama anak dicatat per jenis. Sebuah pola baru disebut kasus bila muncul paling sedikit 3 kali dan di 40 persen dari 10 kesempatan terakhir, jadi satu kesalahan tidak pernah disimpulkan. Di Kantor Detektif anak melihat cara jebakannya bekerja, triknya, lalu mengerjakan 5 soal yang semuanya memuat jebakan itu. Yang disalahkan selalu jebakannya, bukan anaknya. Laporan orang tua memuat pola yang sama dengan satu kegiatan 10 menit di rumah. Catatannya hanya ada di perangkat.
 - **Tiga jalur:** Jalur Indonesia berisi 149 level wajib menurut fase CP. Jalur Dunia memuat semua level itu, lalu 90 level tambahan. Jalur Gabungan memuat 222 level: setiap topik sekolah langsung diteruskan ke tantangannya (73 level), dan 17 level tambahan yang topiknya datang lagi di pulau yang lebih jauh tidak dihitung (`KEMBAR` di `src/lib/gabungan.ts`). Anak yang mulai di tengah pulau lewat uji awal melanjutkan dari titik mulainya, lalu tantangan yang terlewat menyusul di akhir zona. Mengganti jalur tidak menghapus kemajuan. Di peta jalur, ketiganya digambar sebagai rel yang disejajarkan menurut kelas, dengan kemajuan sendiri-sendiri. Ketukan pada level membuka capaian CP, yang dilatih di level itu (teks `bisa`, ditulis sendiri), dan tombol untuk memainkannya. Nama jalur diatur di `src/lib/jalur.ts`. Peta ini susunan sendiri, bukan peta resmi.
@@ -131,7 +131,8 @@ npm run build
 | `src/lib/sinkron.ts`, `gabung.ts` | Menyamakan kemajuan perangkat dan akun, dan menggabungkan dua perangkat |
 | `src/components/akun/` | Halaman daftar, masuk, izin orang tua, simpan kemajuan, pilih anak, dan akun |
 | `src/app/privasi/` | Halaman Data dan privasi (tampil setelah akun dinyalakan) |
-| `src/lib/seni.ts` | Gambar asli yang dipakai permainan dan peta: Kapten Syams, sembilan pulau, kapal pinisi, poster misi, ikon |
+| `src/lib/seni.ts` | Gambar asli yang dipakai permainan dan peta: Kapten Syams, daftar tempat di peta, poster misi, ikon |
+| `src/lib/tempat.ts` | Nama enam pulau (Jalur Indonesia) dan enam benua (Jalur Dunia). Jalur Gabungan memakai keduanya. Nama cukup diganti di sini, nomor pulau dan kemajuan pemain tidak berubah |
 | `src/lib/awal.ts` | Isi halaman awal: soal per kelas, contoh Detektif Kesalahan, misi, dan ruas dua jalur |
 | `src/gambar/` | Gambar 3D halaman awal, dibuat sendiri untuk aplikasi ini |
 | `src/lib/kunci.ts` | Penyimpanan beberapa pemain di perangkat, dipisah supaya halaman awal tidak memuat mesin soal |
@@ -182,7 +183,7 @@ npm run build
 | `tests/luring.test.ts` | Uji service worker di lingkungan tiruan: tanpa internet, sinyal lemah, versi baru, unduhan gagal |
 | `tests/zona.test.ts` | Uji empat zona lain Pulau 1 (2.500 soal acak per level): kunci dihitung ulang dari soal dan gambarnya, pilihan unik, petunjuk 1 sampai 4 tidak menyebut jawaban, semua gambar bisa digambar, tes penempatan, aturan buka level dan lencana |
 
-### Pulau 5, Gunung Fungsi (kelas 8, fase D tengah)
+### Pulau 5, Jawa dan Australia (kelas 8, fase D tengah)
 
 | Zona | Level wajib | Level tambahan (Jalur Dunia) |
 | --- | --- | --- |
@@ -194,10 +195,10 @@ npm run build
 
 - **Gerbang Pulau 5:** 10 soal dari dua level terakhir setiap zona Pulau 4, aturan lulus sama dengan gerbang lain.
 - **Misi Paket Data Termurah:** dua paket internet, Paket A (biaya tetap ditambah biaya per GB) dan Paket B (hanya per GB). Anak mengisi tabel biaya, memilih rumus fungsi, membaca titik impas dari grafik, menghitung rata-rata pemakaian 6 bulan, memilih paket yang lebih hemat, dan menghitung selisihnya, lalu menyimpan grafik dan surat rekomendasi satu paragraf untuk keluarga (9 langkah). Terbuka setelah level nilai fungsi, grafik garis lurus, dan membandingkan dua data dikuasai.
-- **Lencana Pulau 5:** satu per zona, Pendaki Gunung, Penasihat Hemat, Penjelajah Gunung Fungsi.
+- **Lencana Pulau 5:** satu per zona, Pembaca Grafik, Penasihat Hemat, Penjelajah Jawa.
 - **Kelas 8** bisa dipilih di perkenalan dan tes penempatan dimulai di awal Pulau 5. 
 
-### Pulau 6, Kota Pythagoras (kelas 9, fase D akhir)
+### Pulau 6, Kalimantan dan Eropa (kelas 9, fase D akhir)
 
 | Zona | Level wajib | Level tambahan (Jalur Dunia) |
 | --- | --- | --- |
@@ -209,7 +210,7 @@ npm run build
 
 - **Gerbang Pulau 6:** 10 soal dari dua level terakhir setiap zona Pulau 5, aturan lulus sama dengan gerbang lain.
 - **Misi Tangga Pemadam:** anak menghitung beda tinggi dan jarak lurus dari truk ke dua jendela, memilih tangga menurut aturan regu, mencari tinggi yang dicapai truk kedua, menghitung isi tangki dan lama air bertahan, lalu menilai apakah air cukup sampai semua orang turun (9 langkah). Hasilnya sketsa dan laporan regu. Terbuka setelah level teorema Pythagoras, terapannya, dan bangun gabungan dikuasai.
-- **Lencana Pulau 6:** satu per zona, Warga Kota Pythagoras, Komandan Regu, Penjelajah Kota Pythagoras.
+- **Lencana Pulau 6:** satu per zona, Sahabat Pythagoras, Komandan Regu, Penjelajah Kalimantan.
 - **Kelas 9** bisa dipilih di perkenalan dan tes penempatan dimulai di awal Pulau 6.
 - **Catatan kurikulum:** CP fase D dibaca dari ringkasan pihak ketiga karena dokumen resminya tidak bisa dibuka saat penyusunan. Sebaiknya dicek sekali lagi dengan dokumen resmi. Pembagian fase D ke kelas 7, 8, dan 9 adalah susunan sendiri.
 

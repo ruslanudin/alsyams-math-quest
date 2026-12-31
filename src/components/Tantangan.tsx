@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { tekaHari } from '@/lib/bab.ts';
 import { today } from '@/lib/store.ts';
-import kapal from '@/gambar/kapal.webp';
+import balon from '@/gambar/balon.webp';
 import s from './Tantangan.module.css';
 
 /** Yang dilihat keluarga saat membuka tautan tantangan. Tidak ada nama anak, akun, atau isian lain. */
@@ -10,7 +10,7 @@ export default function Tantangan({ kelas, tanggal, mulai, tutup }: { kelas: num
   const T = tekaHari(kelas, tanggal), [isi, setIsi] = useState(''), [pesan, setPesan] = useState(''), [benar, setBenar] = useState(false);
   return (
     <main className={s.lembar}>
-      <img src={kapal.src} alt="Kapten Syams di kapal pinisi" width={1000} height={1000} />
+      <img src={balon.src} alt="Kapten Syams sebagai balon udara" width={800} height={800} />
       <div>
         <h1>{benar ? 'Betul!' : 'Teka-teki dari Kapten Syams'}</h1>
         <p className={s.tanya}>{T.tanya}</p>

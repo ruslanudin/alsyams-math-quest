@@ -5,6 +5,8 @@ import type { NodeId } from './engine.ts';
 import { kuasai, pemainBaru, today, type Profil, type State } from './store.ts';
 import type { RingkasUji } from './ujiawal.ts';
 import { MISI_AWAL } from './awal.ts';
+import type { Mode } from './jalur.ts';
+import { namaTempat } from './tempat.ts';
 
 export const BAB: Record<number, [NodeId, NodeId, NodeId]> = {
   1: ['n1', 'g1', 'a1'], 2: ['n3', 'g3', 'a3'], 3: ['b24', 'g21', 'a21'], 4: ['b27', 'g23', 'a24'], 5: ['b36', 'g31', 'a32'],
@@ -127,13 +129,13 @@ export const tekaSelesai = (S: State, kelas: number) => S.teka?.tanggal === toda
    Setelah teka-teki hari itu terjawab, anak boleh meneropong satu bab: gambarnya menjadi jelas, tetapi babnya tetap terkunci. */
 /** `ajak` untuk anak, `isi` untuk daftar di layar orang tua. */
 export interface BabLanjut { no: number; judul: string; ajak: string; isi: string }
-export function babLanjut(kelas: number): BabLanjut[] {
+export function babLanjut(kelas: number, mode?: Mode): BabLanjut[] {
   const p = E.pulauMain(kelas), M = MISI_AWAL[p - 1], N = E.PULAU_ISI[p];
   return [
     { no: 2, judul: 'Kapal di dermaga', ajak: 'Pak Baso mencari juru ukur untuk kapalnya. Kapal dan mercusuar ini berdiri dari hitunganmu.', isi: 'Pengukuran dan data, mulai dari level ' + BAB2[kelas].map((id) => '“' + E.NODE[id].title + '”').join(' dan ') + '.' },
     { no: 3, judul: M.n, ajak: M.t, isi: 'Misi proyek. ' + M.t },
     { no: 4, judul: 'Kantor Detektif', ajak: 'Setiap jebakan hitungan punya wajah dan kebiasaan. Kenali yang pernah menipumu, lalu tangkap.', isi: 'Latihan khusus untuk jebakan hitungan yang berulang pada anak.' },
-    N ? { no: 5, judul: N.nama, ajak: 'Lewati gerbangnya untuk menjelajahi pulau berikutnya, dengan warga, soal, dan misi yang baru.', isi: 'Pulau berikutnya, ' + N.kelas.toLowerCase() + ', dengan gerbang tantangan dan misinya sendiri.' }
+    N ? { no: 5, judul: namaTempat(N.no, mode), ajak: 'Lewati gerbangnya untuk menjelajahi tempat berikutnya, dengan warga, soal, dan misi yang baru.', isi: 'Tujuan berikutnya, ' + N.kelas.toLowerCase() + ', dengan gerbang tantangan dan misinya sendiri.' }
       : { no: 5, judul: 'Simulasi TKA', ajak: 'Uji dirimu dengan latihan buatan Kapten, lengkap dengan pembahasannya.', isi: 'Latihan buatan sendiri, lengkap dengan pembahasan setiap soal.' },
   ];
 }

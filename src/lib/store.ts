@@ -1,6 +1,7 @@
 /* Keadaan pemain dan aturan kemajuan. Saat ini disimpan di localStorage perangkat;
    bila orang tua masuk ke akunnya, kemajuan yang sama juga dikirim ke sana (lihat sinkron.ts). */
-import { wajibZona, ELEMEN, NAMA_PULAU, NODE, PULAU_ISI, ZONA, ZONA_BY, awalBidang, pulauLevel, pulauMain, tangga, zonaPulau, type Harga, type InfoZona, type NodeId, type Pembeli, type ZonaId } from './engine.ts';
+import { wajibZona, ELEMEN, NODE, PULAU_ISI, ZONA, ZONA_BY, awalBidang, pulauLevel, pulauMain, tangga, zonaPulau, type Harga, type InfoZona, type NodeId, type Pembeli, type ZonaId } from './engine.ts';
+import { namaTempat } from './tempat.ts';
 import type { Belanja } from './pulau2.ts';
 import type { RincianTaman, Sel } from './pulau3.ts';
 import type { RuteHarta } from './pulau4.ts';
@@ -187,11 +188,13 @@ const terlampaui = (S: State, z: InfoZona) => pulauLevel(z.elemen, S.tes?.zona?.
 /** Level berikutnya di satu bidang mulai dari titik mulainya, sampai sebelum pulau `p`. Untuk bidang yang mulai lebih awal dari pulau anak. */
 const bekal = (S: State, elemen: ZonaId, p: number): NodeId | undefined =>
   tangga(elemen).slice((S.tes?.zona?.[elemen] ?? 1) - 1).find((id) => ZONA_BY[NODE[id].zona].pulau < p && !kuasai(S, id) && terbuka(S, id));
+/** Satu pulau dengan nama menurut jalur anak: pulau, benua, atau keduanya. */
+export const pulauDi = (S: State, no: number) => ({ ...PULAU_ISI[no - 1], nama: namaTempat(no, S.profil?.mode) });
 /** Tempat berikutnya di peta, dimulai dari pulau yang sesuai dengan hasil uji awal. */
 export function posisi(S: State): { id: string; nama: string; pulau: number } {
-  const di = (id: NodeId) => { const z = ZONA_BY[NODE[id].zona], P = PULAU_ISI[z.pulau - 1]; return { id, nama: P.nama + ' · ' + z.nama + ': ' + NODE[id].title, pulau: z.pulau }; };
+  const di = (id: NodeId) => { const z = ZONA_BY[NODE[id].zona], P = pulauDi(S, z.pulau); return { id, nama: P.nama + ' · ' + z.nama + ': ' + NODE[id].title, pulau: z.pulau }; };
   for (const P of PULAU_ISI.slice(pulauAwal(S) - 1)) {
-    const zs = zonaPulau(P.no), gerbang = { id: 'gerbang', nama: 'Gerbang ke ' + P.nama, pulau: P.no - 1 };
+    const zs = zonaPulau(P.no), gerbang = { id: 'gerbang', nama: 'Gerbang ke ' + pulauDi(S, P.no).nama, pulau: P.no - 1 };
     if (!zs.some((z) => zonaTerbuka(S, z))) return gerbang;
     for (const z of zs) {
       if (!zonaTerbuka(S, z) || terlampaui(S, z)) continue;
@@ -207,7 +210,7 @@ export function posisi(S: State): { id: string; nama: string; pulau: number } {
     if (!misiSelesai(S, P.no) && (akhir || !zs.every((z) => terlampaui(S, z)))) return { id: 'misi', nama: P.misi, pulau: P.no };
   }
   const n = PULAU_ISI.length + 1;
-  return { id: 'gerbang' + n, nama: 'Gerbang ke ' + NAMA_PULAU[n - 1] + ' (segera)', pulau: PULAU_ISI.length };
+  return { id: 'gerbang' + n, nama: 'Gerbang ke ' + namaTempat(n) + ' (segera)', pulau: PULAU_ISI.length };
 }
 /** Titik mulai kelima bidang di awal satu pulau. */
 export const mulaiDiPulau = (p: number): Partial<Record<ZonaId, number>> => Object.fromEntries(ELEMEN.map((z) => [z.id, awalBidang(z.id, p)]));
@@ -237,53 +240,58 @@ export function catatGerbang(S: State, p: number, skor: number, lulus: boolean) 
 
 export const LENCANA: Record<string, { nama: string; cara: string; pulau: number }> = {
   langkah: { nama: 'Langkah Pertama', cara: 'Selesaikan satu level', pulau: 1 },
-  bilangan: { nama: 'Ahli Bilangan Pulau Hitung', cara: 'Kuasai semua level zona Bilangan', pulau: 1 },
-  aljabar: { nama: 'Ahli Pola Pulau Hitung', cara: 'Kuasai semua level zona Aljabar', pulau: 1 },
-  ukur: { nama: 'Ahli Ukur Pulau Hitung', cara: 'Kuasai semua level zona Pengukuran', pulau: 1 },
-  geo: { nama: 'Ahli Bangun Pulau Hitung', cara: 'Kuasai semua level zona Geometri', pulau: 1 },
-  data: { nama: 'Ahli Data Pulau Hitung', cara: 'Kuasai semua level zona Data dan Peluang', pulau: 1 },
+  bilangan: { nama: 'Ahli Bilangan Papua', cara: 'Kuasai semua level zona Bilangan di Papua', pulau: 1 },
+  aljabar: { nama: 'Ahli Pola Papua', cara: 'Kuasai semua level zona Aljabar di Papua', pulau: 1 },
+  ukur: { nama: 'Ahli Ukur Papua', cara: 'Kuasai semua level zona Pengukuran di Papua', pulau: 1 },
+  geo: { nama: 'Ahli Bangun Papua', cara: 'Kuasai semua level zona Geometri di Papua', pulau: 1 },
+  data: { nama: 'Ahli Data Papua', cara: 'Kuasai semua level zona Data dan Peluang di Papua', pulau: 1 },
   warung: { nama: 'Pemilik Warung', cara: 'Selesaikan misi Warung Mini', pulau: 1 },
-  pulau: { nama: 'Penjelajah Pulau Hitung', cara: 'Selesaikan kelima zona dan misi Warung Mini', pulau: 1 },
-  gerbang2: { nama: 'Penembus Gerbang', cara: 'Lulus Gerbang ke Kepulauan Kali-Bagi', pulau: 2 },
-  bilangan2: { nama: 'Ahli Bilangan Kali-Bagi', cara: 'Kuasai semua level zona Bilangan di Kepulauan Kali-Bagi', pulau: 2 },
-  aljabar2: { nama: 'Ahli Pola Kali-Bagi', cara: 'Kuasai semua level zona Aljabar di Kepulauan Kali-Bagi', pulau: 2 },
-  ukur2: { nama: 'Ahli Ukur Kali-Bagi', cara: 'Kuasai semua level zona Pengukuran di Kepulauan Kali-Bagi', pulau: 2 },
-  geo2: { nama: 'Ahli Bangun Kali-Bagi', cara: 'Kuasai semua level zona Geometri di Kepulauan Kali-Bagi', pulau: 2 },
-  data2: { nama: 'Ahli Data Kali-Bagi', cara: 'Kuasai semua level zona Data dan Peluang di Kepulauan Kali-Bagi', pulau: 2 },
+  pulau: { nama: 'Penjelajah Papua', cara: 'Selesaikan kelima zona dan misi Warung Mini', pulau: 1 },
+  gerbang2: { nama: 'Penembus Gerbang', cara: 'Lulus Gerbang ke Sumatra', pulau: 2 },
+  bilangan2: { nama: 'Ahli Bilangan Sumatra', cara: 'Kuasai semua level zona Bilangan di Sumatra', pulau: 2 },
+  aljabar2: { nama: 'Ahli Pola Sumatra', cara: 'Kuasai semua level zona Aljabar di Sumatra', pulau: 2 },
+  ukur2: { nama: 'Ahli Ukur Sumatra', cara: 'Kuasai semua level zona Pengukuran di Sumatra', pulau: 2 },
+  geo2: { nama: 'Ahli Bangun Sumatra', cara: 'Kuasai semua level zona Geometri di Sumatra', pulau: 2 },
+  data2: { nama: 'Ahli Data Sumatra', cara: 'Kuasai semua level zona Data dan Peluang di Sumatra', pulau: 2 },
   pesta: { nama: 'Panitia Pesta', cara: 'Selesaikan misi Pesta Kelas', pulau: 2 },
-  pulau2: { nama: 'Penjelajah Kali-Bagi', cara: 'Selesaikan kelima zona dan misi Pesta Kelas', pulau: 2 },
-  gerbang3: { nama: 'Pendobrak Benteng', cara: 'Lulus Gerbang ke Benteng Pecahan', pulau: 3 },
-  bilangan3: { nama: 'Ahli Bilangan Benteng', cara: 'Kuasai semua level zona Bilangan di Benteng Pecahan', pulau: 3 },
-  aljabar3: { nama: 'Ahli Pola Benteng', cara: 'Kuasai semua level zona Aljabar di Benteng Pecahan', pulau: 3 },
-  ukur3: { nama: 'Ahli Ukur Benteng', cara: 'Kuasai semua level zona Pengukuran di Benteng Pecahan', pulau: 3 },
-  geo3: { nama: 'Ahli Bangun Benteng', cara: 'Kuasai semua level zona Geometri di Benteng Pecahan', pulau: 3 },
-  data3: { nama: 'Ahli Data Benteng', cara: 'Kuasai semua level zona Data dan Peluang di Benteng Pecahan', pulau: 3 },
+  pulau2: { nama: 'Penjelajah Sumatra', cara: 'Selesaikan kelima zona dan misi Pesta Kelas', pulau: 2 },
+  gerbang3: { nama: 'Penjaga Pecahan', cara: 'Lulus Gerbang ke Bali', pulau: 3 },
+  bilangan3: { nama: 'Ahli Bilangan Bali', cara: 'Kuasai semua level zona Bilangan di Bali', pulau: 3 },
+  aljabar3: { nama: 'Ahli Pola Bali', cara: 'Kuasai semua level zona Aljabar di Bali', pulau: 3 },
+  ukur3: { nama: 'Ahli Ukur Bali', cara: 'Kuasai semua level zona Pengukuran di Bali', pulau: 3 },
+  geo3: { nama: 'Ahli Bangun Bali', cara: 'Kuasai semua level zona Geometri di Bali', pulau: 3 },
+  data3: { nama: 'Ahli Data Bali', cara: 'Kuasai semua level zona Data dan Peluang di Bali', pulau: 3 },
   taman: { nama: 'Arsitek Taman', cara: 'Selesaikan misi Taman Sekolah', pulau: 3 },
-  pulau3: { nama: 'Penjelajah Benteng Pecahan', cara: 'Selesaikan kelima zona dan misi Taman Sekolah', pulau: 3 },
-  gerbang4: { nama: 'Penuruni Lembah', cara: 'Lulus Gerbang ke Lembah Bilangan Bulat', pulau: 4 },
-  bilangan4: { nama: 'Ahli Bilangan Lembah', cara: 'Kuasai semua level zona Bilangan di Lembah Bilangan Bulat', pulau: 4 },
-  aljabar4: { nama: 'Ahli Aljabar Lembah', cara: 'Kuasai semua level zona Aljabar di Lembah Bilangan Bulat', pulau: 4 },
-  ukur4: { nama: 'Ahli Ukur Lembah', cara: 'Kuasai semua level zona Pengukuran di Lembah Bilangan Bulat', pulau: 4 },
-  geo4: { nama: 'Ahli Bangun Lembah', cara: 'Kuasai semua level zona Geometri di Lembah Bilangan Bulat', pulau: 4 },
-  data4: { nama: 'Ahli Data Lembah', cara: 'Kuasai semua level zona Data dan Peluang di Lembah Bilangan Bulat', pulau: 4 },
+  pulau3: { nama: 'Penjelajah Bali', cara: 'Selesaikan kelima zona dan misi Taman Sekolah', pulau: 3 },
+  gerbang4: { nama: 'Penyelam Bilangan', cara: 'Lulus Gerbang ke Maluku', pulau: 4 },
+  bilangan4: { nama: 'Ahli Bilangan Maluku', cara: 'Kuasai semua level zona Bilangan di Maluku', pulau: 4 },
+  aljabar4: { nama: 'Ahli Aljabar Maluku', cara: 'Kuasai semua level zona Aljabar di Maluku', pulau: 4 },
+  ukur4: { nama: 'Ahli Ukur Maluku', cara: 'Kuasai semua level zona Pengukuran di Maluku', pulau: 4 },
+  geo4: { nama: 'Ahli Bangun Maluku', cara: 'Kuasai semua level zona Geometri di Maluku', pulau: 4 },
+  data4: { nama: 'Ahli Data Maluku', cara: 'Kuasai semua level zona Data dan Peluang di Maluku', pulau: 4 },
   harta: { nama: 'Pemburu Harta', cara: 'Selesaikan misi Peta Harta Karun', pulau: 4 },
-  pulau4: { nama: 'Penjelajah Lembah Bilangan Bulat', cara: 'Selesaikan kelima zona dan misi Peta Harta Karun', pulau: 4 },
-  gerbang5: { nama: 'Pendaki Gunung', cara: 'Lulus Gerbang ke Gunung Fungsi', pulau: 5 },
-  bilangan5: { nama: 'Ahli Bilangan Gunung', cara: 'Kuasai semua level zona Bilangan di Gunung Fungsi', pulau: 5 },
-  aljabar5: { nama: 'Ahli Fungsi Gunung', cara: 'Kuasai semua level zona Aljabar di Gunung Fungsi', pulau: 5 },
-  ukur5: { nama: 'Ahli Ukur Gunung', cara: 'Kuasai semua level zona Pengukuran di Gunung Fungsi', pulau: 5 },
-  geo5: { nama: 'Ahli Bangun Gunung', cara: 'Kuasai semua level zona Geometri di Gunung Fungsi', pulau: 5 },
-  data5: { nama: 'Ahli Data Gunung', cara: 'Kuasai semua level zona Data dan Peluang di Gunung Fungsi', pulau: 5 },
+  pulau4: { nama: 'Penjelajah Maluku', cara: 'Selesaikan kelima zona dan misi Peta Harta Karun', pulau: 4 },
+  gerbang5: { nama: 'Pembaca Grafik', cara: 'Lulus Gerbang ke Jawa', pulau: 5 },
+  bilangan5: { nama: 'Ahli Bilangan Jawa', cara: 'Kuasai semua level zona Bilangan di Jawa', pulau: 5 },
+  aljabar5: { nama: 'Ahli Fungsi Jawa', cara: 'Kuasai semua level zona Aljabar di Jawa', pulau: 5 },
+  ukur5: { nama: 'Ahli Ukur Jawa', cara: 'Kuasai semua level zona Pengukuran di Jawa', pulau: 5 },
+  geo5: { nama: 'Ahli Bangun Jawa', cara: 'Kuasai semua level zona Geometri di Jawa', pulau: 5 },
+  data5: { nama: 'Ahli Data Jawa', cara: 'Kuasai semua level zona Data dan Peluang di Jawa', pulau: 5 },
   paket: { nama: 'Penasihat Hemat', cara: 'Selesaikan misi Paket Data Termurah', pulau: 5 },
-  pulau5: { nama: 'Penjelajah Gunung Fungsi', cara: 'Selesaikan kelima zona dan misi Paket Data Termurah', pulau: 5 },
-  gerbang6: { nama: 'Warga Kota Pythagoras', cara: 'Lulus Gerbang ke Kota Pythagoras', pulau: 6 },
-  bilangan6: { nama: 'Ahli Bilangan Kota', cara: 'Kuasai semua level zona Bilangan di Kota Pythagoras', pulau: 6 },
-  aljabar6: { nama: 'Ahli Aljabar Kota', cara: 'Kuasai semua level zona Aljabar di Kota Pythagoras', pulau: 6 },
-  ukur6: { nama: 'Ahli Ukur Kota', cara: 'Kuasai semua level zona Pengukuran di Kota Pythagoras', pulau: 6 },
-  geo6: { nama: 'Ahli Bangun Kota', cara: 'Kuasai semua level zona Geometri di Kota Pythagoras', pulau: 6 },
-  data6: { nama: 'Ahli Data Kota', cara: 'Kuasai semua level zona Data dan Peluang di Kota Pythagoras', pulau: 6 },
+  pulau5: { nama: 'Penjelajah Jawa', cara: 'Selesaikan kelima zona dan misi Paket Data Termurah', pulau: 5 },
+  gerbang6: { nama: 'Sahabat Pythagoras', cara: 'Lulus Gerbang ke Kalimantan', pulau: 6 },
+  bilangan6: { nama: 'Ahli Bilangan Kalimantan', cara: 'Kuasai semua level zona Bilangan di Kalimantan', pulau: 6 },
+  aljabar6: { nama: 'Ahli Aljabar Kalimantan', cara: 'Kuasai semua level zona Aljabar di Kalimantan', pulau: 6 },
+  ukur6: { nama: 'Ahli Ukur Kalimantan', cara: 'Kuasai semua level zona Pengukuran di Kalimantan', pulau: 6 },
+  geo6: { nama: 'Ahli Bangun Kalimantan', cara: 'Kuasai semua level zona Geometri di Kalimantan', pulau: 6 },
+  data6: { nama: 'Ahli Data Kalimantan', cara: 'Kuasai semua level zona Data dan Peluang di Kalimantan', pulau: 6 },
   pemadam: { nama: 'Komandan Regu', cara: 'Selesaikan misi Tangga Pemadam', pulau: 6 },
-  pulau6: { nama: 'Penjelajah Kota Pythagoras', cara: 'Selesaikan kelima zona dan misi Tangga Pemadam', pulau: 6 },
+  pulau6: { nama: 'Penjelajah Kalimantan', cara: 'Selesaikan kelima zona dan misi Tangga Pemadam', pulau: 6 },
+};
+/** Lencana dengan nama tempat menurut jalur anak. Kuncinya tetap, jadi lencana yang sudah didapat tidak hilang saat jalurnya berganti. */
+export const lencanaDi = (S: State, k: string) => {
+  const l = LENCANA[k], ganti = (t: string) => t.replace(namaTempat(l.pulau), namaTempat(l.pulau, S.profil?.mode));
+  return { ...l, nama: ganti(l.nama), cara: ganti(l.cara) };
 };
 /** Memberi lencana yang syaratnya terpenuhi. Mengubah S dan mengembalikan lencana yang baru didapat. */
 export function cekLencana(S: State): string[] {

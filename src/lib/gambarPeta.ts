@@ -1,10 +1,16 @@
 /* Gambar 3D untuk peta di dalam permainan. Hanya dipakai layar peta, jadi halaman awal tidak ikut mengunduhnya. */
-import p1 from '@/gambar/peta/p1.webp';
-import p2 from '@/gambar/peta/p2.webp';
-import p3 from '@/gambar/peta/p3.webp';
-import p4 from '@/gambar/peta/p4.webp';
-import p5 from '@/gambar/peta/p5.webp';
-import p6 from '@/gambar/peta/p6.webp';
+import i1 from '@/gambar/peta/i1.webp';
+import i2 from '@/gambar/peta/i2.webp';
+import i3 from '@/gambar/peta/i3.webp';
+import i4 from '@/gambar/peta/i4.webp';
+import i5 from '@/gambar/peta/i5.webp';
+import i6 from '@/gambar/peta/i6.webp';
+import b1 from '@/gambar/peta/b1.webp';
+import b2 from '@/gambar/peta/b2.webp';
+import b3 from '@/gambar/peta/b3.webp';
+import b4 from '@/gambar/peta/b4.webp';
+import b5 from '@/gambar/peta/b5.webp';
+import b6 from '@/gambar/peta/b6.webp';
 import p7 from '@/gambar/peta/p7.webp';
 import p8 from '@/gambar/peta/p8.webp';
 import p9 from '@/gambar/peta/p9.webp';
@@ -30,15 +36,20 @@ import laut from '@/gambar/peta/laut.webp';
 import tombol from '@/gambar/peta/tombol.webp';
 import gerbang from '@/gambar/peta/gerbang.webp';
 import awan from '@/gambar/peta/awan.webp';
-import perahu from '@/gambar/peta/perahu.webp';
+import balon from '@/gambar/peta/balon.webp';
 import bintang from '@/gambar/peta/bintang.webp';
 import bintang0 from '@/gambar/peta/bintang0.webp';
 import kapten from '@/gambar/kapten.webp';
 
+import type { Mode } from './jalur.ts';
+
 const s = (x: { src: string }) => x.src, u = (x: { src: string }) => 'url("' + x.src + '")';
-export const PULAU3D = [p1, p2, p3, p4, p5, p6, p7, p8, p9].map(s);
+const PULAU3D = [i1, i2, i3, i4, i5, i6, p7, p8, p9].map(s), BENUA3D = [b1, b2, b3, b4, b5, b6].map(s);
+/** Gambar tempat nomor `no`: benua di Jalur Dunia, pulau di dua jalur lainnya. Peta Jalur Gabungan menampilkan benuanya di samping pulaunya. */
+export const gambarTempat = (no: number, mode?: Mode) => (mode === 'dunia' && BENUA3D[no - 1]) || PULAU3D[no - 1];
+export const adaBenua = (no: number) => no <= BENUA3D.length;
 export const MISI3D = [m1, m2, m3, m4, m5, m6].map(s);
-export const GERBANG = s(gerbang), AWAN = s(awan), PERAHU = s(perahu), KAPTEN = s(kapten), BINTANG = s(bintang), BINTANG0 = s(bintang0);
+export const GERBANG = s(gerbang), AWAN = s(awan), BALON = s(balon), KAPTEN = s(kapten), BINTANG = s(bintang), BINTANG0 = s(bintang0);
 const HP = [h1, h2, h3, h4, h5, h6], LP = [l1, l2, l3, l4, l5, l6];
 /** Variabel CSS untuk latar laut dan tombol level. */
 export const latarLaut = { '--laut': u(laut) } as React.CSSProperties;
@@ -47,4 +58,4 @@ export const latarJalan = (no: number) => ({ '--hp': u(HP[no - 1]), '--lp': u(LP
 
 /** Semua gambar peta untuk disimpan di perangkat, supaya peta tetap lengkap saat main tanpa internet.
     Jalan pulau cukup satu ukuran, yaitu yang dipakai layar ini (batas lebarnya sama dengan di Peta3D.module.css). */
-export const berkasPeta = () => [...PULAU3D, ...MISI3D, GERBANG, AWAN, PERAHU, KAPTEN, BINTANG, BINTANG0, s(laut), s(tombol), ...(matchMedia('(min-width:460px)').matches ? LP : HP).map(s)];
+export const berkasPeta = (mode?: Mode) => [...(mode === 'padu' ? [...PULAU3D, ...BENUA3D] : PULAU3D.map((_, i) => gambarTempat(i + 1, mode))), ...MISI3D, GERBANG, AWAN, BALON, KAPTEN, BINTANG, BINTANG0, s(laut), s(tombol), ...(matchMedia('(min-width:460px)').matches ? LP : HP).map(s)];

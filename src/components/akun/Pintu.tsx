@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import * as A from '@/lib/awan.ts';
 import { EMAIL_ADA } from '@/lib/sesi.ts';
-import kapal from '@/gambar/kapal.webp';
+import balon from '@/gambar/balon.webp';
 import pelabuhan from '@/gambar/pelabuhan.webp';
 import suar from '@/gambar/suar.webp';
 import kapten from '@/gambar/kapten.webp';
@@ -18,7 +18,7 @@ export function Daftar({ ke, tutup, email, setEmail, sudahMasuk }: Umum) {
   const { sibuk, galat, kerja } = useKerja(), [sandi, setSandi] = useState(''), [periksa, setPeriksa] = useState(false);
   const eSalah = periksa && !emailBenar(email) ? EMAIL_KURANG : '', sSalah = periksa ? sandiSalah(sandi) : '';
   return (
-    <Bingkai rona="daftar" gambar={kapal} kata="Ganti HP? Peta dan bintangnya tetap ada." kembali={tutup} langkah={1}>
+    <Bingkai rona="daftar" gambar={balon} kata="Ganti HP? Peta dan bintangnya tetap ada." kembali={tutup} langkah={1}>
       <Judul>Buat akun orang tua</Judul>
       <p>Satu akun untuk semua anak di rumah, supaya kemajuan mereka tidak hilang saat ganti perangkat.</p>
       <Google atau />
@@ -43,7 +43,7 @@ export function Kode({ ke, email, sudahMasuk, toast }: Umum) {
   const { sibuk, galat, setGalat, kerja } = useKerja(), [kode, setKode] = useState(''), [periksa, setPeriksa] = useState(false);
   const pendek = periksa && kode.length < 6 ? 'Kodenya minimal 6 angka.' : '';
   return (
-    <Bingkai rona="kode" gambar={kapten} kata="Kodenya sudah berlayar ke email Anda." kembali={() => ke('daftar')} langkah={2}>
+    <Bingkai rona="kode" gambar={kapten} kata="Kodenya sudah terbang ke email Anda." kembali={() => ke('daftar')} langkah={2}>
       <Judul>Periksa email Anda</Judul>
       <p>Kami mengirim kode ke <b className="ak-email">{email}</b>.</p>
       <form noValidate onSubmit={(e) => { e.preventDefault(); setPeriksa(true); if (kode.length < 6) return; void kerja(async () => { await A.konfirmasi(email.trim(), kode); await sudahMasuk(); }); }}>

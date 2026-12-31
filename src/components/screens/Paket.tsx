@@ -99,7 +99,7 @@ export function Paket() {
         <HasilPaket k={karya} />
         <div className="row">
           <SalinPaket k={karya} />
-          <button className="btn" onClick={() => go('pulau', { pulau: 5 })} autoFocus>Ke peta pulau</button>
+          <button className="btn" onClick={() => go('pulau', { pulau: 5 })} autoFocus>Kembali ke peta</button>
         </div>
       </div>
       <Kaki />

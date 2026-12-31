@@ -106,7 +106,7 @@ export function Pesta() {
         <HasilPesta k={karya} />
         <div className="row">
           <SalinPesta k={karya} />
-          <button className="btn" onClick={() => go('pulau', { pulau: 2 })} autoFocus>Ke peta pulau</button>
+          <button className="btn" onClick={() => go('pulau', { pulau: 2 })} autoFocus>Kembali ke peta</button>
         </div>
       </div>
       <Kaki />

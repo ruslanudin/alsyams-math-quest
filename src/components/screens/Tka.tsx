@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
-import { terbuka } from '@/lib/store.ts';
+import { terbuka, pulauDi } from '@/lib/store.ts';
 import { NAMA_BENTUK, NAMA_JENJANG, TKA_INFO, banyakSoal, jamMenit, mulaiTka, nilai, ringkasTka, selesaiTka, terisi, type ButirTka, type HasilTka, type JalanTka, type JawabTka, type Jenjang, type Mode } from '@/lib/tka.ts';
 import { Kaki, KartuSoal, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 
@@ -227,7 +227,7 @@ function Hasil({ H, ulang }: { H: HasilTka; ulang: () => void }) {
         {R.latih.length ? (
           <div className="card">
             <h2 className="h3">Latih ini dulu</h2>
-            <ul className="latihdulu">{R.latih.map((id: NodeId) => { const P = E.PULAU_ISI[E.ZONA_BY[E.NODE[id].zona].pulau - 1], bisa = terbuka(S, id); return <li key={id}><div><b>{E.NODE[id].title}</b><span className="small muted">{P.nama}</span></div>{bisa ? <button className="kecil" onClick={() => go('level', { node: id })}>Latih</button> : <button className="kecil" onClick={() => go('dunia')}>Buka peta</button>}</li>; })}</ul>
+            <ul className="latihdulu">{R.latih.map((id: NodeId) => { const P = pulauDi(S, E.ZONA_BY[E.NODE[id].zona].pulau), bisa = terbuka(S, id); return <li key={id}><div><b>{E.NODE[id].title}</b><span className="small muted">{P.nama}</span></div>{bisa ? <button className="kecil" onClick={() => go('level', { node: id })}>Latih</button> : <button className="kecil" onClick={() => go('dunia')}>Buka peta</button>}</li>; })}</ul>
           </div>
         ) : null}
         <div className="card">

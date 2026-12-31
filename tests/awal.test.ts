@@ -20,8 +20,8 @@ test('setiap kelas 1 sampai 9 punya satu soal di pulaunya, dengan tepat satu jaw
   }
 });
 test('kunci soal halaman awal benar kalau dihitung ulang', () => {
-  const hitung: Record<number, string> = { 1: String(5 + 3), 2: String(3 * 5), 3: String(6 * 2), 4: String(12 / 4), 5: '{3/4}', 6: '3 : 1', 7: String(-2 + 5), 8: String(6 / 2 + 1), 9: String(3 ** 2 + 4 ** 2) };
-  assert.equal(1 / 2 + 1 / 4, 3 / 4);
+  const hitung: Record<number, string> = { 1: String(5 + 3), 2: String(2 * 10 + 4), 3: String(3 * 5), 4: String(15 / 3), 5: '{3/4}', 6: '2 : 1', 7: String(-2 + 5), 8: String(6 / 2 + 1), 9: String(Math.hypot(3, 4)) };
+  assert.equal(1 / 2 + 1 / 4, 3 / 4); assert.equal((1 / 2) / (1 / 4), 2);
   for (const k of Object.keys(hitung)) assert.deepEqual(kunci(Number(k)), [hitung[Number(k)]], 'kelas ' + k);
 });
 test('contoh Detektif Kesalahan sesuai dengan jebakan di aplikasi', () => {

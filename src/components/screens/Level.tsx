@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { HasilSoal, NodeId } from '@/lib/engine.ts';
-import { LENCANA, SOAL_PER_LEVEL, cekLencana, kuasai, misiTerbuka, terbuka } from '@/lib/store.ts';
+import { SOAL_PER_LEVEL, cekLencana, kuasai, misiTerbuka, terbuka, lencanaDi } from '@/lib/store.ts';
 import { tantangan } from '@/lib/gabungan.ts';
 import { infoPola, kasusAktif } from '@/lib/pola.ts';
 import { kelasGratis, kelasLevel, tamatBab, terbatas } from '@/lib/bab.ts';
@@ -125,7 +125,7 @@ export function Level() {
     <>
       <div className="wrap main">
         <div className="lvtop">
-          <button className="ibtn" onClick={() => (terbatas(S) ? go('bab') : go('pulau', { zona: N.zona }))} aria-label={terbatas(S) ? 'Kembali ke Bab 1' : 'Kembali ke pulau'}><Svg html={G.icon('back')} /></button>
+          <button className="ibtn" onClick={() => (terbatas(S) ? go('bab') : go('pulau', { zona: N.zona }))} aria-label={terbatas(S) ? 'Kembali ke Bab 1' : 'Kembali ke peta'}><Svg html={G.icon('back')} /></button>
           <h1>{N.title}</h1>
           <button className="chip tekan polos" onClick={() => go('bekal', { node })}>Bekal</button>
           <div className="dots" role="img" aria-label={'Soal ' + (i + 1) + ' dari ' + SOAL_PER_LEVEL}>
@@ -201,7 +201,7 @@ export function LevelAkhir() {
         <p>{pesan}</p>
         {data.buka && !bab ? <p className="chip" style={{ background: 'var(--ok)', color: 'var(--onok)' }}>Tempat baru terbuka di peta!</p> : null}
         {lenc.map((k) => (
-          <div key={k} className="badge"><Svg html={G.lencana(k, 48)} /><div>Lencana baru:<br />{LENCANA[k].nama}</div></div>
+          <div key={k} className="badge"><Svg html={G.lencana(k, 48)} /><div>Lencana baru:<br />{lencanaDi(S, k).nama}</div></div>
         ))}
         {tumbuh ? (
           <div className="badge temuan"><Svg className="gbrtumbuh" html={gambarBagian(tumbuh.id, tahapKampung(S)[tumbuh.id], warnaLayar(S))} /><div>Kampungmu tumbuh: {tumbuh.tahap[tahapKampung(S)[tumbuh.id]]}<span className="small">{bab ? <><b>{tumbuh.warga}:</b> {tumbuh.cerita[tahapKampung(S)[tumbuh.id]]}</> : <>Dari level {tumbuh.bidang} yang kamu kuasai.</>}</span></div><button className="kecil" onClick={() => (bab ? go(tamat ? 'babTamat' : 'bab') : go('kampung', { bagian: tumbuh.id }))}>Lihat</button></div>
@@ -215,7 +215,7 @@ export function LevelAkhir() {
         <div className="row" style={{ justifyContent: 'center' }}>
           <button className="btn alt" onClick={() => go('level', { node })}>Main lagi</button>
           {bab ? <button className="btn" onClick={() => go(tamat ? 'babTamat' : 'bab')} autoFocus>{tamat ? 'Lihat kampungmu' : 'Lanjut Bab 1'}</button>
-            : <button className={tantang ? 'btn alt' : 'btn'} onClick={() => go('pulau', { zona: E.NODE[node].zona })} autoFocus={!tantang}>Ke peta pulau</button>}
+            : <button className={tantang ? 'btn alt' : 'btn'} onClick={() => go('pulau', { zona: E.NODE[node].zona })} autoFocus={!tantang}>Kembali ke peta</button>}
         </div>
         <TopikLanjut node={node} bekal={b < 3} />
       </div>

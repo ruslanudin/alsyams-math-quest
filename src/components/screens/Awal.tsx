@@ -3,7 +3,8 @@ import { useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import { PILIH_JALUR, namaJalur, type Mode } from '@/lib/jalur.ts';
-import { lewatiUji } from '@/lib/store.ts';
+import { namaTempat } from '@/lib/tempat.ts';
+import { lewatiUji, pulauDi } from '@/lib/store.ts';
 import { terbatas } from '@/lib/bab.ts';
 import { batasUji } from '@/lib/ujiawal.ts';
 import { Kaki, Sapa, Svg, useGame } from '../ui.tsx';
@@ -34,7 +35,7 @@ export function Kenalan() {
   return (
     <Bingkai langkah={1}>
       <h1 className="sr">Kenalan dengan Kapten Syams</h1>
-      <Sapa>Selamat datang di kapal. Aku Kapten Syams, teman berlayarmu. Siapa namamu?</Sapa>
+      <Sapa>Selamat datang di balonku. Aku Kapten Syams, teman terbangmu. Siapa namamu?</Sapa>
       <div className="card form">
         <div className="bagian">
           <label htmlFor="nama"><h2 className="h3">Nama panggilanmu</h2></label>
@@ -49,7 +50,7 @@ export function Kenalan() {
               </div>
             ))}
           </div>
-          <p className="muted small" aria-live="polite">{kelas ? 'Pulau untuk kelasmu: ' + E.PULAU_ISI[E.pulauKelas(kelas) - 1].nama + '. Bab 1 di kelas ini gratis.' : 'Pulau untuk SMA segera hadir.'}</p>
+          <p className="muted small" aria-live="polite">{kelas ? 'Tujuanmu: ' + namaTempat(E.pulauKelas(kelas), mode ?? 'nasional') + '. Bab 1 di kelas ini gratis.' : 'Tujuan untuk SMA segera hadir.'}</p>
         </div>
         <div className="bagian">
           <h2 className="h3">Pilih jalur</h2>
@@ -110,7 +111,7 @@ export function TesIntro() {
         <p className="muted small">{J ? 'Tersisa paling banyak ' + (batasUji(J) - sudah) + ' soal.' : 'Biasanya 15 sampai 25 soal, paling banyak 34.'}</p>
         {sudah ? <button className="link" onClick={() => { ubah((S2) => { delete S2.ujiJalan; }); go('tes'); }}>Ulangi dari soal pertama</button> : null}
         {ulang ? <button className="link" onClick={() => go('dunia')}>Kembali ke peta</button>
-          : <button className="link" onClick={() => { ubah(lewatiUji); go('dunia'); }}>Lewati, langsung ke {terbatas(S) ? 'Bab 1' : E.PULAU_ISI[E.pulauMain(S.profil?.kelas ?? 1) - 1].nama}</button>}
+          : <button className="link" onClick={() => { ubah(lewatiUji); go('dunia'); }}>Lewati, langsung ke {terbatas(S) ? 'Bab 1' : pulauDi(S, E.pulauMain(S.profil?.kelas ?? 1)).nama}</button>}
       </div>
     </Bingkai>
   );

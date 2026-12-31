@@ -6,6 +6,7 @@ import { fmtN } from '@/lib/pulau2.ts';
 import { cekLencana, today, type KaryaPemadam } from '@/lib/store.ts';
 import { kembangApi, percik } from '@/lib/perayaan.ts';
 import { posterMisi } from '@/lib/seni.ts';
+import { namaTempat } from '@/lib/tempat.ts';
 import { Kaki, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
 import { TINGKAT } from './Level.tsx';
 
@@ -78,7 +79,7 @@ export function Pemadam() {
       <div className="wrap">{kembali}
         <div className="card center" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="babak m6"><Svg html={posterMisi(5)} /></div>
-          <h2>Pimpin regu pemadam Kota Pythagoras!</h2>
+          <h2>Pimpin regu pemadam di {namaTempat(6, S.profil?.mode)}!</h2>
           <p>Ada api di sebuah gedung, dan orang di jendela A dan B menunggu dijemput. Hitung jarak dari truk ke setiap jendela, pilih tangga yang cukup panjang, lalu periksa apakah air di tangki cukup sampai semua orang turun.</p>
           <p className="muted small">Hasil akhirnya: sketsa posisi truk dan tangga, serta laporan regu satu paragraf. Angka di misi ini hanya untuk latihan matematika. Kalau ada kebakaran sungguhan, menjauhlah dan panggil petugas.</p>
           <button className="btn wide" onClick={mulai} autoFocus>Mulai</button>
@@ -94,7 +95,7 @@ export function Pemadam() {
         <HasilPemadam k={karya} />
         <div className="row">
           <SalinPemadam k={karya} />
-          <button className="btn" onClick={() => go('pulau', { pulau: 6 })} autoFocus>Ke peta pulau</button>
+          <button className="btn" onClick={() => go('pulau', { pulau: 6 })} autoFocus>Kembali ke peta</button>
         </div>
       </div>
       <Kaki />
@@ -135,12 +136,13 @@ export function Pemadam() {
 }
 
 export function HasilPemadam({ k }: { k: KaryaPemadam }) {
+  const { S } = useGame();
   const cukup = P.cukupAir(k), turun = k.orang * k.per;
   return (
     <>
       <div className="card vis"><Svg html={G.visual(sketsa(k, k.LA, k.LB))} /></div>
       <div className="struk">
-        <div style={{ textAlign: 'center', fontWeight: 700 }}>LAPORAN REGU PEMADAM<br />Kota Pythagoras</div><hr />
+        <div style={{ textAlign: 'center', fontWeight: 700 }}>LAPORAN REGU PEMADAM<br />{namaTempat(6, S.profil?.mode)}</div><hr />
         <table className="daftar" style={{ fontFamily: 'inherit', fontSize: 14 }}>
           <thead><tr><th>Jendela</th><th>Tinggi</th><th>Jarak</th></tr></thead>
           <tbody>
@@ -161,13 +163,13 @@ export function HasilPemadam({ k }: { k: KaryaPemadam }) {
   );
 }
 
-const teksPemadam = (k: KaryaPemadam) => 'LAPORAN REGU PEMADAM, KOTA PYTHAGORAS\nJendela A: tinggi ' + k.hA + ' m, jarak ' + k.LA + ' m\nJendela B: tinggi ' + k.hB + ' m, jarak ' + k.LB + ' m\nTangga: ' + k.tangga + ' m. Truk kedua mencapai ' + k.capai + ' m\n' +
+const teksPemadam = (k: KaryaPemadam, kota: string) => 'LAPORAN REGU PEMADAM, ' + kota.toUpperCase() + '\nJendela A: tinggi ' + k.hA + ' m, jarak ' + k.LA + ' m\nJendela B: tinggi ' + k.hB + ' m, jarak ' + k.LB + ' m\nTangga: ' + k.tangga + ' m. Truk kedua mencapai ' + k.capai + ' m\n' +
   'Isi tangki ' + fmtN(k.volume) + ' liter, bertahan ' + k.tahan + ' menit. Evakuasi ' + k.orang * k.per + ' menit\n\n' + k.laporan;
 
 export function SalinPemadam({ k }: { k: KaryaPemadam }) {
-  const { toast } = useGame();
+  const { S, toast } = useGame();
   const salin = () => {
-    try { navigator.clipboard.writeText(teksPemadam(k)).then(() => toast('Laporan regu tersalin. Tempel di catatan atau pesan.'), () => toast('Tidak bisa menyalin di sini.')); }
+    try { navigator.clipboard.writeText(teksPemadam(k, namaTempat(6, S.profil?.mode))).then(() => toast('Laporan regu tersalin. Tempel di catatan atau pesan.'), () => toast('Tidak bisa menyalin di sini.')); }
     catch { toast('Tidak bisa menyalin di sini.'); }
   };
   return (

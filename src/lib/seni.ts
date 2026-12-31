@@ -1,6 +1,8 @@
-/* Ilustrasi Alsyams Math Quest: maskot Kapten Syams, sembilan pulau, perahu pinisi, dan ikon.
+/* Ilustrasi Alsyams Math Quest: maskot Kapten Syams, daftar tempat di peta, perahu pinisi, dan ikon.
    Semua gambar asli milik aplikasi. Berkas ini sengaja tidak mengimpor mesin soal, supaya halaman awal tetap ringan.
    Arah cahaya selalu dari kanan atas. Tidak memakai id SVG, jadi aman dipasang berkali-kali di satu halaman. */
+
+import { TEMPAT, namaTempat } from './tempat.ts';
 
 export function starPts(cx: number, cy: number, r: number): string {
   const p = [];
@@ -81,15 +83,15 @@ export const JUMLAH_JADI = 6;
 /** Banyak level di pulau yang sudah jadi (dijaga oleh tests/seni.test.ts supaya sama dengan mesin soal). */
 export const JUMLAH_LEVEL = 239;
 export const PULAU: InfoPulau[] = [
-  { n: 'Pulau Hitung', k: 'Kelas 1–2', jenjang: 'SD', isi: 'Bilangan sampai 100, tambah, kurang, dan pola' },
-  { n: 'Kepulauan Kali-Bagi', k: 'Kelas 3–4', jenjang: 'SD', isi: 'Perkalian, pembagian, pecahan awal, dan luas' },
-  { n: 'Benteng Pecahan', k: 'Kelas 5–6', jenjang: 'SD', isi: 'Pecahan, desimal, rasio, dan bangun gabungan' },
-  { n: 'Lembah Bilangan Bulat', k: 'Kelas 7', jenjang: 'SMP', isi: 'Bilangan negatif, aljabar, skala, dan koordinat' },
-  { n: 'Gunung Fungsi', k: 'Kelas 8', jenjang: 'SMP', isi: 'Fungsi, grafik garis lurus, persen, dan peluang' },
-  { n: 'Kota Pythagoras', k: 'Kelas 9', jenjang: 'SMP', isi: 'Teorema Pythagoras, bentuk akar, bola, dan dua variabel' },
-  { n: 'Samudra Eksponen', k: 'Kelas 10', jenjang: 'SMA', isi: 'Eksponen, barisan, dan trigonometri' },
-  { n: 'Pelabuhan Model', k: 'Kelas 11–12', jenjang: 'SMA', isi: 'Pemodelan, statistika, dan peluang' },
-  { n: 'Puncak Kalkulus', k: 'Kelas 11–12 pilihan', jenjang: 'SMA', isi: 'Limit, turunan, dan integral' },
+  { n: namaTempat(1), k: 'Kelas 1–2', jenjang: 'SD', isi: 'Bilangan sampai 100, tambah, kurang, dan pola' },
+  { n: namaTempat(2), k: 'Kelas 3–4', jenjang: 'SD', isi: 'Perkalian, pembagian, pecahan awal, dan luas' },
+  { n: namaTempat(3), k: 'Kelas 5–6', jenjang: 'SD', isi: 'Pecahan, desimal, rasio, dan bangun gabungan' },
+  { n: namaTempat(4), k: 'Kelas 7', jenjang: 'SMP', isi: 'Bilangan negatif, aljabar, skala, dan koordinat' },
+  { n: namaTempat(5), k: 'Kelas 8', jenjang: 'SMP', isi: 'Fungsi, grafik garis lurus, persen, dan peluang' },
+  { n: namaTempat(6), k: 'Kelas 9', jenjang: 'SMP', isi: 'Teorema Pythagoras, bentuk akar, bola, dan dua variabel' },
+  { n: namaTempat(7), k: 'Kelas 10', jenjang: 'SMA', isi: 'Eksponen, barisan, dan trigonometri' },
+  { n: namaTempat(8), k: 'Kelas 11–12', jenjang: 'SMA', isi: 'Pemodelan, statistika, dan peluang' },
+  { n: namaTempat(9), k: 'Kelas 11–12 pilihan', jenjang: 'SMA', isi: 'Limit, turunan, dan integral' },
 ];
 
 function daratan(rumput = '#58bd68', o: { cx?: number; rx?: number; y?: number } = {}): string {
@@ -113,79 +115,6 @@ export const pohon = (x: number, y: number, s = 1, c = '#2f9e57', t = '#53bf70')
 export const bendera = (x: number, y: number, h: number, c: string) => '<path d="M' + x + ' ' + y + ' v-' + h + '" stroke="#6b4423" stroke-width="2.400" stroke-linecap="round"/><path d="M' + (x + 1) + ' ' + (y - h) + ' q8 -4 17 0 q-3 5 0 10 q-9 -4 -17 0z" fill="' + c + '"/>';
 export const awan = (x: number, y: number, s = 1, o = 1) => '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M-30 8 a9 9 0 0 1 3 -17 a14 14 0 0 1 26 -5 a11 11 0 0 1 19 5 a9 9 0 0 1 9 17z" fill="#fff" opacity="' + o + '"/>';
 
-const SENI: (() => string)[] = [
-  // 1. Pulau Hitung: warung, sempoa, dan pohon kelapa
-  () => daratan() + palem(186, 134, 1.25) + palem(170, 138, 0.85, true) +
-    '<path d="M86 96 h64 v40 h-64z" fill="#ffd590"/><path d="M128 96 h22 v40 h-22z" fill="#ffe6b5"/><path d="M80 98 L118 66 L156 98z" fill="#a8471d"/><path d="M118 66 L156 98 h-20z" fill="#cf6230"/>' +
-    '<rect x="92" y="112" width="34" height="24" fill="#7a3d18"/><rect x="90" y="122" width="38" height="14" rx="1.500" fill="#b86a30"/>' +
-    [0, 1, 2, 3, 4].map((i) => '<path d="M' + (87 + i * 9) + ' 100 h9 v7 a4.500 4.500 0 0 1 -9 0z" fill="' + (i % 2 ? '#fff' : '#e8481f') + '"/>').join('') +
-    '<rect x="134" y="106" width="12" height="13" rx="1.500" fill="#2a9db5"/><path d="M140 106 v13 M134 112.500 h12" stroke="#fff" stroke-width="1.500"/>' +
-    // sempoa
-    '<rect x="34" y="96" width="42" height="42" rx="3" fill="#8a5528"/><rect x="38" y="100" width="34" height="34" fill="#fff4d8"/>' +
-    [107, 117, 127].map((y, r) => '<path d="M38 ' + y + ' h34" stroke="#b98a55" stroke-width="1.500"/>' + Array.from({ length: r + 1 }, (_, i) => '<ellipse cx="' + (43.5 + i * 7) + '" cy="' + y + '" rx="3" ry="4" fill="' + ['#e8481f', '#ffbe1f', '#1fa7bd'][r] + '"/>').join('') + Array.from({ length: 1 }, () => '<ellipse cx="67.500" cy="' + y + '" rx="3" ry="4" fill="' + ['#e8481f', '#ffbe1f', '#1fa7bd'][r] + '"/>').join('')).join(''),
-  // 2. Kepulauan Kali-Bagi: tiga pulau kecil, masing-masing dua pohon
-  () => daratan('#6cc46c', { cx: 120, rx: 42, y: 100 }) + pohon(106, 97, 1) + pohon(134, 97, 1) +
-    daratan('#58bd68', { cx: 58, rx: 48, y: 142 }) + daratan('#58bd68', { cx: 184, rx: 48, y: 142 }) +
-    '<path d="M84 128 Q92 112 104 108" stroke="#8a5528" stroke-width="5" fill="none"/><path d="M84 124 Q92 108 104 104" stroke="#d79b57" stroke-width="2" fill="none"/>' +
-    '<path d="M158 128 Q150 112 138 108" stroke="#8a5528" stroke-width="5" fill="none"/><path d="M158 124 Q150 108 138 104" stroke="#d79b57" stroke-width="2" fill="none"/>' +
-    '<path d="M100 146 Q121 134 142 146" stroke="#8a5528" stroke-width="6" fill="none"/><path d="M100 141 Q121 129 142 141" stroke="#d79b57" stroke-width="2.200" fill="none"/>' +
-    pohon(42, 140, 1.25) + pohon(74, 140, 1.25) + pohon(168, 140, 1.25) + pohon(200, 140, 1.25),
-  // 3. Benteng Pecahan: dinding terbagi empat, satu bagian berwarna
-  () => daratan() +
-    '<rect x="66" y="84" width="108" height="52" fill="#d9b98c"/>' + [0, 1, 2, 3].map((i) => '<rect x="' + (66 + i * 27) + '" y="84" width="27" height="52" fill="' + (i === 0 ? '#ffb21f' : i === 3 ? '#efd6ad' : '#e3c497') + '" stroke="#a98455" stroke-width="1.500"/>').join('') +
-    [0, 1, 2, 3, 4, 5].map((i) => '<rect x="' + (68 + i * 18) + '" y="75" width="11" height="10" fill="' + (i > 3 ? '#efd6ad' : '#d9b98c') + '"/>').join('') +
-    '<path d="M108 136 v-20 a12 12 0 0 1 24 0 v20z" fill="#6b4423"/><path d="M114 136 v-19 M120 136 v-24 M126 136 v-19" stroke="#a9763f" stroke-width="1.600"/>' +
-    '<rect x="42" y="64" width="30" height="73" fill="#c7a271"/><rect x="58" y="64" width="14" height="73" fill="#dcbc8d"/><path d="M36 66 L57 32 L78 66z" fill="#a8371a"/><path d="M57 32 L78 66 h-14z" fill="#d9532c"/><rect x="52" y="82" width="9" height="14" rx="4.500" fill="#6b4423"/>' +
-    '<rect x="168" y="56" width="32" height="81" fill="#c7a271"/><rect x="185" y="56" width="15" height="81" fill="#e6c99c"/><path d="M162 58 L184 22 L206 58z" fill="#a8371a"/><path d="M184 22 L206 58 h-15z" fill="#d9532c"/><rect x="179" y="76" width="10" height="15" rx="5" fill="#6b4423"/>' +
-    bendera(57, 33, 16, '#ffbe1f') + bendera(184, 23, 16, '#fff') + pohon(30, 138, 0.8) + pohon(214, 138, 0.8),
-  // 4. Lembah Bilangan Bulat: dua bukit, telaga di bawah permukaan laut, dan tiang ukur
-  () => daratan('#4fae72') +
-    '<path d="M24 138 Q40 58 72 56 Q100 58 116 138z" fill="#2f8f63"/><path d="M72 56 Q100 58 116 138 h-26 Q92 84 72 56z" fill="#46ab77"/>' +
-    '<path d="M126 138 Q140 42 172 40 Q204 46 218 138z" fill="#37996a"/><path d="M172 40 Q204 46 218 138 h-32 Q194 78 172 40z" fill="#5cc088"/>' +
-    '<path d="M88 138 Q108 96 121 96 Q136 98 152 138 Q120 150 88 138z" fill="#0c6f8d"/><path d="M96 134 Q120 126 145 134 Q120 144 96 134z" fill="#2fb4cb"/>' +
-    '<path d="M76 74 Q86 92 90 118 Q96 128 104 130 Q96 104 84 74z" fill="#bff0f2"/>' +
-    '<rect x="118" y="62" width="8" height="70" rx="2" fill="#fff"/><path d="M118 72 h8 M118 82 h8 M118 92 h8 M118 112 h8 M118 122 h8" stroke="#c9d8da" stroke-width="1.500"/><rect x="114" y="99" width="16" height="4" rx="1.500" fill="#e8481f"/>' +
-    '<circle cx="122" cy="56" r="8" fill="#ffbe1f"/><path d="M118 56 h8 M122 52 v8" stroke="#5a3200" stroke-width="2.200" stroke-linecap="round"/>' +
-    pohon(46, 128, 0.7, '#1f7a50', '#39a06c') + pohon(196, 122, 0.8, '#1f7a50', '#39a06c') + pohon(182, 134, 0.65, '#1f7a50', '#39a06c'),
-  // 5. Gunung Fungsi: gunung api dengan jalur grafik
-  () => daratan('#69b85e') + awan(122, 26, 0.7, 0.9) + awan(146, 14, 0.5, 0.75) +
-    '<path d="M22 138 Q74 108 98 46 h40 Q160 108 220 138 Q120 150 22 138z" fill="#8c4a3c"/><path d="M138 46 Q160 108 220 138 Q170 146 128 144 Q150 96 122 46z" fill="#b2634a"/>' +
-    '<path d="M98 46 q20 9 40 0 l5 15 q-6 9 -11 1 q-5 12 -11 0 q-6 14 -12 1 q-7 8 -13 -3z" fill="#ff7a2d"/><ellipse cx="118" cy="46" rx="20" ry="5" fill="#ffd257"/>' +
-    '<path d="M50 132 C84 126 96 110 112 92 S146 74 166 68" stroke="#fff" stroke-width="3.500" stroke-dasharray="1 7" stroke-linecap="round" fill="none"/>' +
-    '<circle cx="50" cy="132" r="4.500" fill="#ffbe1f"/><circle cx="104" cy="101" r="4.500" fill="#ffbe1f"/><circle cx="140" cy="77" r="4.500" fill="#ffbe1f"/>' +
-    '<path d="M174 134 v-34 M170 134 h38" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><path d="M174 130 L202 104" stroke="#ffd257" stroke-width="3" stroke-linecap="round"/>' +
-    palem(38, 138, 0.8, true) + pohon(214, 138, 0.7),
-  // 6. Kota Pythagoras: menara dan atap segitiga siku-siku
-  () => daratan() +
-    '<rect x="44" y="84" width="34" height="53" fill="#e7c9a0"/><rect x="62" y="84" width="16" height="53" fill="#f7e2c0"/><path d="M42 84 V52 L80 84z" fill="#7b52c9"/>' +
-    '<rect x="84" y="56" width="42" height="81" fill="#d98a5c"/><rect x="107" y="56" width="19" height="81" fill="#f0a878"/><path d="M82 56 V18 L130 56z" fill="#e8481f"/>' +
-    '<rect x="132" y="74" width="34" height="63" fill="#e7c9a0"/><rect x="150" y="74" width="16" height="63" fill="#f7e2c0"/><path d="M130 74 h38 V44z" fill="#ffbe1f"/>' +
-    '<rect x="172" y="96" width="30" height="41" fill="#c97a50"/><rect x="188" y="96" width="14" height="41" fill="#eba277"/><path d="M170 96 V72 L204 96z" fill="#7b52c9"/>' +
-    [[52, 94], [52, 112], [92, 68], [92, 88], [92, 108], [112, 68], [112, 88], [112, 108], [140, 86], [140, 106], [154, 86], [154, 106], [179, 106], [192, 106]].map(([x, y]) => '<rect x="' + x + '" y="' + y + '" width="7" height="11" rx="1" fill="#0b4a63" opacity=".75"/>').join('') +
-    '<path d="M82 50 h6 v6" stroke="#fff" stroke-width="1.800" fill="none"/>' + pohon(32, 139, 0.75) + pohon(212, 139, 0.75),
-  // 7. Samudra Eksponen: mercusuar dan batu yang berlipat dua
-  () => daratan('#4fae72', { cx: 172, rx: 56, y: 140 }) +
-    '<path d="M158 138 L164 62 h22 L192 138z" fill="#fff"/><path d="M178 62 h8 L192 138 h-12z" fill="#dfeef0"/><path d="M162.500 82 h25 l1.200 15 h-27.400z M160.200 112 h29.600 l1.200 15 h-32z" fill="#e8481f"/><rect x="164" y="48" width="22" height="14" fill="#ffd257"/><path d="M160 48 h30 l-15 -14z" fill="#a8371a"/><path d="M164 52 L120 40 v24z" fill="#ffe9a8" opacity=".55"/>' +
-    '<g fill="#5f7f8a"><circle cx="30" cy="150" r="6"/><circle cx="52" cy="148" r="9"/><circle cx="82" cy="144" r="14"/></g><g fill="#86a5ae"><path d="M32 144 a6 6 0 0 1 3 9 a8 8 0 0 0 -3 -9z M55 139 a9 9 0 0 1 4 14 a12 12 0 0 0 -4 -14z M86 131 a14 14 0 0 1 7 21 a18 18 0 0 0 -7 -21z"/></g>' +
-    '<path d="M18 154 q10 -6 20 0 t20 0 t20 0 t20 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>' +
-    '<path d="M44 108 q16 4 18 22 q3 -18 19 -20 q-10 -10 -19 2 q-8 -14 -18 -4z" fill="#0c5f7c"/>',
-  // 8. Pelabuhan Model: derek dan peti kemas
-  () => daratan('#69b85e') + '<rect x="24" y="126" width="112" height="13" fill="#9aa9ad"/><rect x="24" y="126" width="112" height="4" fill="#cfd9db"/>' +
-    '<path d="M150 134 V44 M172 134 V44" stroke="#e59a14" stroke-width="5"/><path d="M150 60 L172 82 M172 60 L150 82 M150 90 L172 112 M172 90 L150 112" stroke="#ffbe1f" stroke-width="2.500"/><path d="M60 42 h138" stroke="#ffbe1f" stroke-width="7" stroke-linecap="round"/><path d="M161 20 L78 40 M161 20 L194 40 M161 20 v24" stroke="#e59a14" stroke-width="2.200"/><rect x="180" y="44" width="18" height="16" fill="#7b8d92"/>' +
-    '<path d="M84 44 v36" stroke="#4b5f66" stroke-width="2"/><rect x="66" y="80" width="36" height="18" fill="#e8481f"/><path d="M75 80 v18 M84 80 v18 M93 80 v18" stroke="#a8371a" stroke-width="1.500"/>' +
-    [[34, 108, '#1c8ba6'], [72, 108, '#2f9e57'], [34, 90, '#ffbe1f']].map(([x, y, c]) => '<rect x="' + x + '" y="' + y + '" width="36" height="18" fill="' + c + '"/><path d="M' + (Number(x) + 9) + ' ' + y + ' v18 M' + (Number(x) + 18) + ' ' + y + ' v18 M' + (Number(x) + 27) + ' ' + y + ' v18" stroke="#043f55" stroke-opacity=".3" stroke-width="1.500"/>').join('') + pohon(206, 138, 0.8),
-  // 9. Puncak Kalkulus: gunung salju, kurva, dan garis singgung
-  () => daratan('#4fae72') +
-    '<path d="M20 138 L74 66 L96 88 L132 14 L222 138 Q120 150 20 138z" fill="#3f7489"/><path d="M132 14 L222 138 Q180 145 146 145 L158 84z" fill="#6b9fb0"/><path d="M74 66 L96 88 L84 143 Q92 100 74 66z" fill="#5a8ea0"/>' +
-    '<path d="M132 14 L108 63 l9 -5 l8 9 l9 -10 l9 9 l10 -9 l11 7z" fill="#fff"/><path d="M132 14 L164 64 l-11 -7 l-6 5z" fill="#dcecf0"/><path d="M74 66 L60 85 l8 -3 l6 5 l7 -6 l6 -2z" fill="#fff"/>' +
-    '<path d="M40 126 Q92 132 116 98 T186 76" stroke="#ffbe1f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M84 132 L148 70" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><circle cx="114" cy="102" r="5" fill="#e8481f" stroke="#fff" stroke-width="2"/>' +
-    bendera(132, 16, 14, '#e8481f') + pohon(34, 139, 0.8) + pohon(208, 139, 0.8),
-];
-/** Gambar satu pulau, nomor mulai 1. `kabut` menutup pulau yang belum dibangun. */
-export function pulau(no: number, o: { kabut?: boolean } = {}): string {
-  return '<svg viewBox="0 0 240 182" aria-hidden="true">' + SENI[no - 1]() +
-    (o.kabut ? '<g>' + awan(60, 142, 1.5, 0.92) + awan(182, 146, 1.6, 0.92) + awan(122, 158, 1.7, 0.96) + awan(84, 84, 0.9, 0.7) + awan(176, 70, 0.8, 0.6) + '</g>' : '') + '</svg>';
-}
 
 // =====================================================================
 // Perahu pinisi dengan dua penjelajah cilik

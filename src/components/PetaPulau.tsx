@@ -1,6 +1,8 @@
 'use client';
-import { AWAN, PERAHU, PULAU3D } from '@/lib/gambarPeta.ts';
+import { AWAN, BALON, adaBenua, gambarTempat } from '@/lib/gambarPeta.ts';
+import type { Mode } from '@/lib/jalur.ts';
 import * as A from '@/lib/seni.ts';
+import { TEMPAT, namaTempat } from '@/lib/tempat.ts';
 import { Svg } from './Gambar.tsx';
 import s from './Peta3D.module.css';
 
@@ -11,7 +13,7 @@ const LABEL: Record<StatusPulau, string> = { kini: 'Kamu di sini', buka: 'Terbuk
 const HP = { w: 360, h: 1980, x: (i: number) => (i % 2 ? 250 : 110), y: (i: number) => 92 + i * 214 };
 const LP = { w: 1120, h: 1325, x: (i: number) => { const b = Math.floor(i / 3), k = i % 3; return 190 + (b % 2 ? 2 - k : k) * 370; }, y: (i: number) => 185 + Math.floor(i / 3) * 435 + (i % 3 === 1 ? 34 : 0) };
 const no9 = A.PULAU.map((_, i) => i);
-/** Ruas laut dari pulau i-1 ke pulau i. */
+/** Jalur terbang dari pulau i-1 ke pulau i. */
 const ruasHp = (i: number) => {
   const x0 = HP.x(i - 1), y0 = HP.y(i - 1) + 20, x = HP.x(i), y = HP.y(i) + 20;
   return 'M' + x0 + ' ' + y0 + ' C' + (x0 + (x - x0) * 0.95) + ' ' + (y0 + 4) + ' ' + (x + (x - x0) * 0.1) + ' ' + (y - 140) + ' ' + x + ' ' + y;
@@ -27,34 +29,37 @@ const Rute = ({ w, h, ruas, kelas, kini }: { w: number; h: number; ruas: (i: num
   </svg>
 );
 
-/** Peta sembilan pulau 3D. `kini` adalah pulau tempat perahu berlabuh. */
-export function PetaPulau({ status, kini, onPilih, onKunci }: {
-  status: (no: number) => StatusPulau; kini: number; onPilih: (no: number, gambar: HTMLElement | null) => void; onKunci: (no: number) => void;
+/** Letak satu tempat di peta HP (--x, --y) dan peta laptop (--X, --Y). */
+const letak = (i: number) => ({ '--x': (HP.x(i) / HP.w) * 100 + '%', '--y': (HP.y(i) / HP.h) * 100 + '%', '--X': (LP.x(i) / LP.w) * 100 + '%', '--Y': (LP.y(i) / LP.h) * 100 + '%', '--n': i }) as React.CSSProperties;
+
+/** Peta sembilan tempat 3D. Tempat yang belum terbuka masih gelap, dan menyala saat Kapten Syams sampai di sana. `kini` adalah tempat balonnya sekarang. */
+export function PetaPulau({ mode, status, kini, onPilih, onKunci }: {
+  mode: Mode; status: (no: number) => StatusPulau; kini: number; onPilih: (no: number, gambar: HTMLElement | null) => void; onKunci: (no: number) => void;
 }) {
   return (
-    <ol className={s.peta} aria-label="Rute sembilan pulau">
+    <ol className={s.peta} aria-label={'Rute ' + (mode === 'dunia' ? 'benua' : mode === 'padu' ? 'pulau dan benua' : 'pulau')}>
       {no9.map((i) => {
-        const no = i + 1, P = A.PULAU[i], st = status(no), bisa = st === 'kini' || st === 'buka';
-        const gaya = { '--x': (HP.x(i) / HP.w) * 100 + '%', '--y': (HP.y(i) / HP.h) * 100 + '%', '--X': (LP.x(i) / LP.w) * 100 + '%', '--Y': (LP.y(i) / LP.h) * 100 + '%', '--n': i } as React.CSSProperties;
+        const no = i + 1, P = A.PULAU[i], nama = namaTempat(no, mode), dua = mode === 'padu' && adaBenua(no), st = status(no), bisa = st === 'kini' || st === 'buka';
         return (
-          <li key={no} className={s.pl + ' ' + s[st]} style={gaya}>
-            <button data-act={bisa ? 'island' : 'locked'} data-arg={i} aria-label={P.n + ', ' + P.k + ', ' + LABEL[st].toLowerCase()}
+          <li key={no} className={s.pl + ' ' + s[st] + (dua ? ' ' + s.dua : '')} style={letak(i)}>
+            <button data-act={bisa ? 'island' : 'locked'} data-arg={i} aria-label={nama + ', ' + P.k + ', ' + LABEL[st].toLowerCase()}
               onClick={(e) => (bisa ? onPilih(no, e.currentTarget.querySelector('img')) : onKunci(no))}>
               <span className={s.gbr}>
-                <img src={PULAU3D[i]} alt="" width={476} height={482} loading={i < 3 || Math.abs(no - kini) < 2 ? 'eager' : 'lazy'} />
+                <img src={gambarTempat(no, mode)} alt="" width={476} height={482} loading={i < 3 || Math.abs(no - kini) < 2 ? 'eager' : 'lazy'} />
+                {dua ? <img className={s.benua} src={gambarTempat(no, 'dunia')} alt="" width={476} height={482} loading={i < 3 || Math.abs(no - kini) < 2 ? 'eager' : 'lazy'} /> : null}
                 {st === 'segera' ? <><img className={s.awan1} src={AWAN} alt="" width={300} height={116} loading="lazy" /><img className={s.awan2} src={AWAN} alt="" width={300} height={116} loading="lazy" /></> : null}
               </span>
               <span className={s.plat}>
-                <b>{no}. {P.n}</b>
-                <span className={s.kls}>{P.k}</span>
+                <b>{no}. {nama}</b>
+                <span className={s.kls}>{P.k}{TEMPAT[i] ? ' · ' + TEMPAT[i].topik : ''}</span>
                 <span className={s.rinci}>{P.isi}</span>
                 <span className={s.cap}>{bisa ? null : <Svg html={A.icon(st === 'kunci' ? 'lock' : 'clock', 13)} />}{LABEL[st]}</span>
               </span>
             </button>
-            {st === 'kini' ? <img className={s.perahu} src={PERAHU} alt="" width={300} height={267} /> : null}
           </li>
         );
       })}
+      <li aria-hidden="true" className={[s.pl, s.udara, kini % 2 ? '' : s.kanan, mode === 'padu' ? s.dua : ''].join(' ')} data-no={kini} style={letak(kini - 1)}><img className={s.balon} src={BALON} alt="" width={225} height={300} /></li>
       <li aria-hidden="true" className={s.lapis}><Rute w={HP.w} h={HP.h} ruas={ruasHp} kelas={s.hp} kini={kini} /><Rute w={LP.w} h={LP.h} ruas={ruasLp} kelas={s.lp} kini={kini} /></li>
     </ol>
   );

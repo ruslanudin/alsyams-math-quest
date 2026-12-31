@@ -2,7 +2,8 @@
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { NodeId } from '@/lib/engine.ts';
-import { LENCANA, SYARAT_MISI, TARGET_DETIK, bonusWajib, gerbangLulus, kuasai, misiSelesai, misiTerbuka, pelindungAda, persenZona, posisi, pulauAwal, posisiZona, pulauSelesai, pulauTerbuka, terbuka, today, zonaSelesai, zonaTerbuka } from '@/lib/store.ts';
+import { LENCANA, SYARAT_MISI, TARGET_DETIK, bonusWajib, gerbangLulus, kuasai, misiSelesai, misiTerbuka, pelindungAda, persenZona, posisi, pulauAwal, posisiZona, pulauSelesai, pulauTerbuka, terbuka, today, zonaSelesai, zonaTerbuka, lencanaDi, pulauDi } from '@/lib/store.ts';
+import { namaTempat } from '@/lib/tempat.ts';
 import { JALUR_DUNIA, namaJalur } from '@/lib/jalur.ts';
 import { KEMBAR } from '@/lib/gabungan.ts';
 import { daftarKasus } from '@/lib/pola.ts';
@@ -10,7 +11,7 @@ import { flushSync } from 'react-dom';
 import { Kaki, Svg, TopBar, useGame } from '../ui.tsx';
 import { KartuKampung } from './Kampung.tsx';
 import { PetaPulau } from '../PetaPulau.tsx';
-import { BINTANG, BINTANG0, GERBANG, KAPTEN, MISI3D, PULAU3D, latarJalan, latarLaut } from '@/lib/gambarPeta.ts';
+import { BINTANG, BINTANG0, GERBANG, KAPTEN, MISI3D, gambarTempat, latarJalan, latarLaut } from '@/lib/gambarPeta.ts';
 import s3 from '../Peta3D.module.css';
 
 /** Pulau yang ditekan membesar menjadi kepala halaman pulau. Browser lama langsung berpindah seperti biasa. */
@@ -29,8 +30,8 @@ export function Dunia() {
   const kini = Math.min(pos.pulau, E.PULAU_ISI.length);
   const kasus = daftarKasus(S);
   const kunci = (no: number) => {
-    if (no <= E.PULAU_ISI.length) toast(E.PULAU_ISI[no - 1].nama + ' terbuka setelah kamu lulus Gerbang Pulau ' + no + '. Gerbangnya ada di peta ' + E.PULAU_ISI[no - 2].nama + ', dan boleh dicoba kapan saja.');
-    else toast(G.PULAU[no - 1].n + ' masih dibangun.');
+    if (no <= E.PULAU_ISI.length) toast(pulauDi(S, no).nama + ' terbuka setelah kamu lulus gerbangnya. Gerbangnya ada di peta ' + pulauDi(S, no - 1).nama + ', dan boleh dicoba kapan saja.');
+    else toast(namaTempat(no) + ' masih dibangun.');
   };
   return (
     <>
@@ -42,7 +43,7 @@ export function Dunia() {
             <div className="kt">
               <h1>Halo, {S.profil?.nama || 'Petualang'}!</h1>
               {S.profil ? <p className="kelasku"><span>Kelas {S.profil.kelas}</span><span>{E.faseKelas(S.profil.kelas)}</span><span>{namaJalur(S.profil.mode)}</span></p> : null}
-              <p>{level ? <>Berikutnya: <b>{level.title}</b> di {E.PULAU_ISI[kini - 1].nama}.</> : <>Berikutnya: <b>{pos.nama}</b>.</>}</p>
+              <p>{level ? <>Berikutnya: <b>{level.title}</b> di {pulauDi(S, kini).nama}.</> : <>Berikutnya: <b>{pos.nama}</b>.</>}</p>
               <div className="goal"><span className="small">Hari ini {Math.floor(det / 60)} dari {TARGET_DETIK / 60} menit</span><div className="bar"><i style={{ width: Math.min(100, Math.round((det / TARGET_DETIK) * 100)) + '%' }} /></div></div>
             </div>
             <button className="btn" onClick={() => (level ? go('level', { node: pos.id }) : go('pulau', { pulau: kini }))}>Lanjutkan <Svg html={G.icon('next', 20)} /></button>
@@ -63,7 +64,7 @@ export function Dunia() {
             </div>
           ) : null}
           <KartuKampung />
-          <PetaPulau kini={kini} onPilih={(no, g) => masukPulau(g, () => go('pulau', { pulau: no }))} onKunci={kunci}
+          <PetaPulau mode={S.profil?.mode ?? 'nasional'} kini={kini} onPilih={(no, g) => masukPulau(g, () => go('pulau', { pulau: no }))} onKunci={kunci}
             status={(no) => (no > E.PULAU_ISI.length ? 'segera' : no === kini ? 'kini' : pulauTerbuka(S, no) ? 'buka' : 'kunci')} />
         </div>
       </section>
@@ -82,7 +83,7 @@ export function Pulau() {
   const zData = data.zona ? E.ZONA_BY[data.zona as E.ZonaId] : null;
   let no = Number(data.pulau) || zData?.pulau || S.pulau || 1;
   if (!pulauTerbuka(S, no)) no = 1;
-  const P = E.PULAU_ISI[no - 1];
+  const P = pulauDi(S, no), mode = S.profil?.mode;
   const zs = E.zonaPulau(no);
   const zSimpan = S.zona ? E.ZONA_BY[S.zona] : null;
   const zona = zData && zData.pulau === no ? zData : zSimpan && zSimpan.pulau === no ? zSimpan : zs.find((z) => zonaTerbuka(S, z)) ?? zs[0];
@@ -92,8 +93,8 @@ export function Pulau() {
   const pilihPulau = (n: number) => { ubah((S2) => { S2.pulau = n; }); go('pulau', { pulau: n }); };
   const kunciPesan = (id: NodeId) => {
     const lebihAwal = !buka && S.tes?.zona ? E.tangga(zona.elemen)[(S.tes.zona[zona.elemen] ?? 1) - 1] : null;
-    if (lebihAwal && no <= pulauAwal(S)) return 'Di bidang ' + zona.nama + ' kamu mulai lebih awal, dari ' + E.NODE[lebihAwal].title + ' di ' + E.PULAU_ISI[E.ZONA_BY[E.NODE[lebihAwal].zona].pulau - 1].nama + '. Zona ini terbuka setelah Gerbang Pulau ' + no + '.';
-    if (!buka) return 'Zona ini terbuka setelah kamu lulus Gerbang Pulau ' + no + ' di peta ' + E.PULAU_ISI[no - 2].nama + '.';
+    if (lebihAwal && no <= pulauAwal(S)) return 'Di bidang ' + zona.nama + ' kamu mulai lebih awal, dari ' + E.NODE[lebihAwal].title + ' di ' + pulauDi(S, E.ZONA_BY[E.NODE[lebihAwal].zona].pulau).nama + '. Zona ini terbuka setelah Gerbang ke ' + P.nama + '.';
+    if (!buka) return 'Zona ini terbuka setelah kamu lulus Gerbang ke ' + P.nama + ' di peta ' + pulauDi(S, no - 1).nama + '.';
     const syarat = zona.syarat[id];
     return syarat ? 'Level ini terbuka setelah ' + E.NODE[syarat].title + ' dikuasai.' : 'Kuasai level sebelumnya dulu (minimal 2 bintang).';
   };
@@ -101,7 +102,7 @@ export function Pulau() {
   const misiBuka = misiTerbuka(S, no);
   const tampilMisi = no === 1 ? zona.id === 'bilangan' : no === 2 ? zona.id === 'bilangan2' || zona.id === 'data2' : no === 3 ? zona.id === 'ukur3' || zona.id === 'geo3' : no === 4 ? zona.id === 'bilangan4' || zona.id === 'geo4' : no === 5 ? zona.id === 'aljabar5' || zona.id === 'data5' : zona.id === 'geo6' || zona.id === 'ukur6';
   const layarMisi = (['misi', 'pesta', 'taman', 'harta', 'paket', 'pemadam'] as const)[no - 1];
-  const berikut = E.PULAU_ISI[no], namaBerikut = E.NAMA_PULAU[no];
+  const berikut = E.PULAU_ISI[no], namaBerikut = namaTempat(no + 1, mode);
   const syaratMisi = SYARAT_MISI[no].map((id) => E.NODE[id].title).join(', ');
   const pulauIni = E.PULAU_ISI.filter((p) => pulauTerbuka(S, p.no));
   // Jalan level: tiap baris setinggi BARIS px. Letaknya sama dengan lingkaran jalan di gambar (lihat latarJalan), yang berulang tiap 4 baris.
@@ -134,10 +135,10 @@ export function Pulau() {
     <><span className={s3.nama}>{misiBuka ? null : <Svg html={G.icon('lock', 16)} />}{P.misi}{misiSelesai(S, no) ? <Svg html={G.icon('check', 18, '#1a7f45')} /> : null}</span><span className={s3.tanda}>Misi proyek</span></>
   ), () => (misiBuka ? go(layarMisi) : toast(P.misi + ' terbuka setelah ' + syaratMisi + ' dikuasai.')), P.misi + (misiBuka ? '' : ', terkunci'), MISI3D[no - 1]);
   if (berikut) taruh({ kini: P0.id === 'gerbang' && P0.pulau === no }, null, (
-    <><span className={s3.nama}>Gerbang Pulau {no + 1}{gerbangLulus(S, no + 1) ? <Svg html={G.icon('check', 18, '#1a7f45')} /> : null}</span><span className={s3.tanda}>{gerbangLulus(S, no + 1) ? 'Sudah lulus' : 'Tantangan 10 soal'}</span></>
-  ), () => go('gerbang', { pulau: no + 1 }), 'Gerbang ke ' + berikut.nama, GERBANG);
+    <><span className={s3.nama}>Gerbang ke {namaBerikut}{gerbangLulus(S, no + 1) ? <Svg html={G.icon('check', 18, '#1a7f45')} /> : null}</span><span className={s3.tanda}>{gerbangLulus(S, no + 1) ? 'Sudah lulus' : 'Tantangan 10 soal'}</span></>
+  ), () => go('gerbang', { pulau: no + 1 }), 'Gerbang ke ' + namaBerikut, GERBANG);
   else taruh({ tutup: true }, null, (
-    <><span className={s3.nama}><Svg html={G.icon('lock', 16)} />Gerbang Pulau {no + 1}</span><span className={s3.tanda}>Segera hadir</span></>
+    <><span className={s3.nama}><Svg html={G.icon('lock', 16)} />Gerbang ke {namaBerikut}</span><span className={s3.tanda}>Segera hadir</span></>
   ), () => toast(pulauSelesai(S, no) ? 'Kamu sudah menjelajahi ' + P.nama + '! ' + namaBerikut + ' masih dibangun.' : 'Gerbang ke ' + namaBerikut + ' masih dibangun.'), 'Gerbang ke ' + namaBerikut + ', segera hadir', GERBANG);
   const tinggi = simpul.length * BARIS + 14;
 
@@ -150,19 +151,19 @@ export function Pulau() {
             <h1>{P.nama}</h1>
             <p className="chips"><span className="chip">{P.kelas}</span><span className="chip">{P.fase}</span><button className="chip tekan" onClick={() => go('kurikulum', { pulau: no, elemen: zona.elemen, dari: 'pulau' })}>Lihat jalurnya</button></p>
           </div>
-          <img className={s3.foto} src={PULAU3D[no - 1]} alt="" width={476} height={482} style={{ viewTransitionName: 'pulau' }} />
+          <span className={s3.foto} style={{ viewTransitionName: 'pulau' }}><img src={gambarTempat(no, mode)} alt="" width={476} height={482} />{padu ? <img className={s3.kedua} src={gambarTempat(no, 'dunia')} alt="" width={476} height={482} /> : null}</span>
         </div>
       </section>
       <div className="wrap lebar">
         {pulauIni.length > 1 ? (
           <div className="pulau-tab" role="group" aria-label="Pilih pulau">
-            {pulauIni.map((p) => <button key={p.no} ref={p.no === no ? tampakkan : undefined} aria-pressed={p.no === no} onClick={() => pilihPulau(p.no)}>{p.no}. {p.nama}</button>)}
+            {pulauIni.map((p) => <button key={p.no} ref={p.no === no ? tampakkan : undefined} aria-pressed={p.no === no} onClick={() => pilihPulau(p.no)}>{p.no}. {pulauDi(S, p.no).nama}</button>)}
           </div>
         ) : null}
         {no < awal ? (
           <div className="card latihan">
-            <p><b>{P.nama} adalah latihan tambahan.</b> Bonus dan misinya boleh dimainkan, tapi tidak wajib. Pulaumu sekarang {E.PULAU_ISI[awal - 1].nama}.</p>
-            <button className="btn alt" onClick={() => pilihPulau(awal)}>Ke {E.PULAU_ISI[awal - 1].nama}</button>
+            <p><b>{P.nama} adalah latihan tambahan.</b> Bonus dan misinya boleh dimainkan, tapi tidak wajib. Tujuanmu sekarang {pulauDi(S, awal).nama}.</p>
+            <button className="btn alt" onClick={() => pilihPulau(awal)}>Ke {pulauDi(S, awal).nama}</button>
           </div>
         ) : null}
         <div className="zones" role="tablist" aria-label={'Zona ' + P.nama}>
@@ -189,8 +190,9 @@ export function Pulau() {
             <div className="card">
               <h2 className="h3">Lencanaku</h2>
               <div className="badges" style={{ marginTop: 10 }}>
-                {Object.entries(LENCANA).filter(([, l]) => l.pulau === no).map(([key, l]) => {
-                  const punya = S.lencana.includes(key);
+                {Object.entries(LENCANA).filter(([, l]) => l.pulau === no)
+                  .map(([key]) => {
+                  const l = lencanaDi(S, key), punya = S.lencana.includes(key);
                   return (
                     <div key={key} className={'badge' + (punya ? '' : ' no')}>
                       <Svg html={G.lencana(key, 44)} />

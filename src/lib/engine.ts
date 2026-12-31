@@ -1,6 +1,8 @@
 /* Alsyams Math Quest: mesin soal Pulau 1 (Pulau Hitung), lima zona: Bilangan, Aljabar, Pengukuran, Geometri, Data dan Peluang.
    Tanpa DOM, supaya bisa diuji dengan Node (node --test) dan dipakai komponen React. */
 
+import { namaTempat } from './tempat.ts';
+
 export type NodeId = 'n1' | 'n2' | 'n3' | 'n4' | 'n5' | 'n6' | 'bonus'
   | 'a1' | 'a2' | 'a3' | 'ab'
   | 'u1' | 'u2' | 'u3' | 'u4' | 'uu' | 'uj'
@@ -665,14 +667,14 @@ export const ZONA: InfoZona[] = [
   { id: 'geo6', pulau: 6, elemen: 'geo', nama: 'Geometri', main: ['g61', 'g62', 'g63', 'g64', 'g65', 'g66'], bonus: ['g6t', 'g6l', 'g6r', 'g6s', 'g6j'], seq: ['g61', 'g62', 'g63', 'g6r', 'g64', 'g65', 'g6t', 'g66', 'g6s', 'g6l', 'g6j'], syarat: { g6r: 'g63', g6t: 'g65', g6s: 'g66', g6l: 'g66', g6j: 'g66' }, lencana: 'geo6' },
   { id: 'data6', pulau: 6, elemen: 'data', nama: 'Data dan Peluang', main: ['d61', 'd62', 'd63', 'd64', 'd65'], bonus: ['d6l', 'd6b'], seq: ['d61', 'd62', 'd63', 'd64', 'd6l', 'd6b', 'd65'], syarat: { d6l: 'd64', d6b: 'd64' }, lencana: 'data6' },
 ];
-/** Pulau yang sudah dibangun. */
+/** Pulau yang sudah dibangun, dengan nama di Jalur Indonesia. Untuk nama menurut jalur anak, pakai pulauDi() di store.ts. */
 export const PULAU_ISI = [
-  { no: 1, nama: 'Pulau Hitung', kelas: 'Kelas 1–2', fase: 'Fase A', misi: 'Misi Warung Mini' },
-  { no: 2, nama: 'Kepulauan Kali-Bagi', kelas: 'Kelas 3–4', fase: 'Fase B', misi: 'Misi Pesta Kelas' },
-  { no: 3, nama: 'Benteng Pecahan', kelas: 'Kelas 5–6', fase: 'Fase C', misi: 'Misi Taman Sekolah' },
-  { no: 4, nama: 'Lembah Bilangan Bulat', kelas: 'Kelas 7', fase: 'Fase D awal', misi: 'Misi Peta Harta Karun' },
-  { no: 5, nama: 'Gunung Fungsi', kelas: 'Kelas 8', fase: 'Fase D tengah', misi: 'Misi Paket Data Termurah' },
-  { no: 6, nama: 'Kota Pythagoras', kelas: 'Kelas 9', fase: 'Fase D akhir', misi: 'Misi Tangga Pemadam' },
+  { no: 1, nama: namaTempat(1), kelas: 'Kelas 1–2', fase: 'Fase A', misi: 'Misi Warung Mini' },
+  { no: 2, nama: namaTempat(2), kelas: 'Kelas 3–4', fase: 'Fase B', misi: 'Misi Pesta Kelas' },
+  { no: 3, nama: namaTempat(3), kelas: 'Kelas 5–6', fase: 'Fase C', misi: 'Misi Taman Sekolah' },
+  { no: 4, nama: namaTempat(4), kelas: 'Kelas 7', fase: 'Fase D awal', misi: 'Misi Peta Harta Karun' },
+  { no: 5, nama: namaTempat(5), kelas: 'Kelas 8', fase: 'Fase D tengah', misi: 'Misi Paket Data Termurah' },
+  { no: 6, nama: namaTempat(6), kelas: 'Kelas 9', fase: 'Fase D akhir', misi: 'Misi Tangga Pemadam' },
 ];
 /** Pulau yang cocok untuk satu kelas: SD dua kelas per pulau, SMP satu kelas per pulau (kelas 7 Pulau 4, kelas 8 Pulau 5, kelas 9 Pulau 6). */
 export const pulauKelas = (kelas: number) => (kelas <= 6 ? Math.max(1, Math.ceil(kelas / 2)) : kelas - 3);
@@ -681,7 +683,7 @@ export const faseKelas = (kelas: number) => 'Fase ' + (kelas <= 6 ? 'ABC'[Math.c
 /** Pulau untuk satu kelas yang sudah bisa dimainkan. Kelas yang pulaunya belum dibangun memakai pulau terakhir. */
 export const pulauMain = (kelas: number) => Math.min(PULAU_ISI.length, pulauKelas(kelas));
 /** Nama kesembilan pulau di peta dunia, termasuk yang belum dibangun. */
-export const NAMA_PULAU = ['Pulau Hitung', 'Kepulauan Kali-Bagi', 'Benteng Pecahan', 'Lembah Bilangan Bulat', 'Gunung Fungsi', 'Kota Pythagoras', 'Samudra Eksponen', 'Pelabuhan Model', 'Puncak Kalkulus'];
+export const NAMA_PULAU = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((no) => namaTempat(no));
 export const zonaPulau = (p: number): InfoZona[] => ZONA.filter((z) => z.pulau === p);
 /** Elemen CP (zona di Pulau 1) dipakai sebagai nama bidang di tes penempatan. */
 export const ELEMEN = zonaPulau(1);

@@ -1,7 +1,7 @@
 /* Uji awal (tes penempatan): lima bidang bertingkat, bisa dijeda, dan hasilnya disimpan lengkap dengan soalnya. */
 import * as E from './engine.ts';
 import type { Soal, Tes, ZonaId } from './engine.ts';
-import { cekLencana, mulaiDiPulau, posisi, terbuka, today, type State } from './store.ts';
+import { cekLencana, mulaiDiPulau, posisi, pulauDi, terbuka, today, type State } from './store.ts';
 
 /** Satu soal yang sudah dijawab: soalnya utuh supaya bisa dibahas lagi, dan pilihan yang diambil. */
 export interface CatatanUji { zona: ZonaId; q: Soal; i: number }
@@ -88,7 +88,7 @@ export function ringkasUji(S: State): RingkasUji | null {
     const alasan = pulau < cocok ? 'Soal kelas ' + kelas + ' di bidang ini masih menantang, jadi kita kuatkan bekalnya dulu. Itu wajar, dan kamu bisa menyusul.' : undefined;
     return { id: z.id, nama: z.nama, benar: c.filter(benarkah).length, dari: c.length, lulus, tangga: T.length, mulai, pulau, tingkat: belum ? BELUM : mulai ? 'Sekitar ' + E.PULAU_ISI[pulau - 1].kelas : TUNTAS, alasan };
   });
-  const tengah = bidang.map((b) => b.pulau).sort((a, b) => a - b)[2], pulau = Math.min(n, tengah), P = E.PULAU_ISI[pulau - 1];
+  const tengah = bidang.map((b) => b.pulau).sort((a, b) => a - b)[2], pulau = Math.min(n, tengah), P = pulauDi(S, pulau);
   const belum = bidang.filter((b) => b.tingkat === BELUM).length >= 3;
   // Kalau masih ada bidang di bawah kelasnya, jangan menyebut anak sudah di atas kelas.
   const susul = bidang.filter((b) => b.alasan).map((b) => b.nama), ada = susul.length > 0 && susul.length < 3;
