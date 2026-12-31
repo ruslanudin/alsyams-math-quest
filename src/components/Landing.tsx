@@ -117,10 +117,10 @@ function Detektif() {
 
 /** Isi setiap jalur di halaman awal: banyak levelnya, tempat yang dijelajahi, dan ruas di bawah petanya. */
 const SEKOLAH = JUMLAH_LEVEL - JUMLAH_TAMBAHAN;
-const JALUR: Record<Mode, { level: string; tempat: string; ruas: [string, number, number][]; warna: string; akhiran: string }> = {
-  nasional: { level: SEKOLAH + ' level', tempat: JUMLAH_JADI + ' pulau', ruas: RUAS_MERDEKA, warna: s.m, akhiran: '' },
-  dunia: { level: JUMLAH_LEVEL + ' level', tempat: JUMLAH_JADI + ' benua', ruas: RUAS_DUNIA, warna: s.c, akhiran: ' lanjutan' },
-  padu: { level: SEKOLAH + ' level sekolah + ' + JUMLAH_TANTANGAN + ' tantangan dunia', tempat: JUMLAH_JADI + ' pulau dan ' + JUMLAH_JADI + ' benua', ruas: RUAS_GABUNGAN, warna: s.p, akhiran: ' dunia' },
+const JALUR: Record<Mode, { level: number; tempat: string; ruas: [string, number, number][]; warna: string; akhiran: string }> = {
+  nasional: { level: SEKOLAH, tempat: JUMLAH_JADI + ' pulau', ruas: RUAS_MERDEKA, warna: s.m, akhiran: '' },
+  dunia: { level: JUMLAH_LEVEL, tempat: JUMLAH_JADI + ' benua', ruas: RUAS_DUNIA, warna: s.c, akhiran: ' lanjutan' },
+  padu: { level: SEKOLAH + JUMLAH_TANTANGAN, tempat: JUMLAH_JADI + ' pulau dan ' + JUMLAH_JADI + ' benua', ruas: RUAS_GABUNGAN, warna: s.p, akhiran: ' dunia' },
 };
 /** Dua gambar kecil di kartu jalur, supaya bedanya terlihat sebelum dibaca. */
 const CONTOH: Record<Mode, [{ src: string }, { src: string }]> = { nasional: [sumatraK, kalimantanK], dunia: [b2, b3], padu: [baliK, b1] };
@@ -137,7 +137,7 @@ function Jalur({ jalur, onPilih, onMulai }: { jalur: Mode; onPilih: (m: Mode) =>
           {PILIH_JALUR.map(([m, d]) => (
             <button key={m} className={kls(s.kartu, JALUR[m].warna)} aria-pressed={m === jalur} onClick={() => onPilih(m)}>
               <span className={s.duagbr}>{CONTOH[m].map((g) => <img key={g.src} src={g.src} alt="" loading="lazy" width={240} height={240} />)}</span>
-              <span className={s.isikartu}><b>{namaJalur(m)}</b><span>{d}.</span><small>{JALUR[m].level}, {JALUR[m].tempat}</small></span>
+              <span className={s.isikartu}><b>{namaJalur(m)}</b><span>{d}.</span><small>{JALUR[m].level} level, {JALUR[m].tempat}</small></span>
             </button>
           ))}
         </div>
