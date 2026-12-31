@@ -26,7 +26,7 @@
 --salah:light-dark(#8f3a05,#ffbe93);--salahbg:light-dark(#ffe6d3,#4d2c17);--salahtanda:light-dark(#d2600f,#ff9d5c);--okbg:light-dark(#e3f4e6,#123f33);--oktulis:light-dark(#14532d,#a6ecc0);
 --lock:light-dark(#7c8bab,#7487b8);--lock2:light-dark(#d9e1f0,#293a6c);
 --g-laut:light-dark(#0b6f8c,#7fd6ea);--g-coklat:light-dark(#a85500,#ffb868);--g-ungu:light-dark(#7a48cf,#c9b2ff);
---samudra:light-dark(#e4ecfd,#0f1d44);--dalam:light-dark(#0c1f4d,#050c20);--putih:light-dark(#ffffff,#16254f);
+--samudra:light-dark(#e4ecfd,#24397a);--dalam:light-dark(#0c1f4d,#050c20);--putih:light-dark(#ffffff,#16254f);
 --bay:light-dark(rgba(15,35,80,.13),rgba(0,0,0,.4));--aksen:var(--sea);
 --onok:light-dark(#fff,#04202b);--okb:light-dark(#155c33,#2f8f57);--anak:light-dark(#fff6e3,#1b2b59);--lajur:light-dark(#e4ecfd,#16254f);--kosong:light-dark(rgba(255,255,255,.55),rgba(19,33,72,.55))}}
 /* Di latar gelap huruf logo putih, seperti versi latar biru. */
@@ -65,7 +65,7 @@ svg text{font-family:var(--judul)}
 .card{background:var(--card);border-radius:26px;padding:20px;box-shadow:0 0 0 1.5px var(--line)}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:var(--kotak);font-weight:700;font-size:14.500px;line-height:1.3;white-space:nowrap}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.ibtn{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--card);box-shadow:0 2px 0 var(--bay);flex:none}
+.ibtn{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--card);box-shadow:0 0 0 1.5px var(--line);flex:none}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .opts.tiga{grid-template-columns:repeat(3,minmax(0,1fr))}
 .opts.jalur3{grid-template-columns:1fr}
@@ -382,7 +382,7 @@ th.zrow{background:var(--kotak);font:700 16px/1.3 var(--judul)}
 .tempat .mer,.duajalur .mer{background:var(--mermuda)}.tempat .dun,.duajalur .dun{background:var(--duniamuda)}.tempat .samar{background:none;box-shadow:inset 0 0 0 1.500px var(--line);color:var(--muted)}
 .duajalur{margin:0 0 14px 60px;display:grid;gap:10px;justify-items:start}.duajalur>div{width:100%;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.45}.duajalur small{font-size:13.500px;font-weight:700}.duajalur .mer small{color:var(--mer)}.duajalur .dun small{color:var(--dunia)}
 @media(min-width:640px){.duajalur{grid-template-columns:1fr 1fr}.duajalur>:nth-child(n+3){grid-column:1/-1}.kelas-baris,.relbaris{gap:8px}}
-.chip.tekan{min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.chip.tekan.polos{flex:none;background:none;color:var(--sea);padding-inline:4px}.chip.tekan{min-height:36px;text-decoration:underline;text-underline-offset:3px}
 /* ---------- Kampung Nusantara ---------- */
 .kartu-kampung{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px 16px;align-items:center;padding:14px 20px 14px 14px}.kartu-kampung .btn{grid-column:1/-1}
 .kecilan{width:112px;height:112px;border-radius:18px;overflow:hidden}.kecilan svg{width:100%;height:100%;display:block}
@@ -407,7 +407,7 @@ th.zrow{background:var(--kotak);font:700 16px/1.3 var(--judul)}
 .kartu-rapor{display:grid;gap:14px;background:var(--anak)}.kartu-rapor .small{margin-bottom:6px}
 .pekan{display:flex;align-items:center;justify-content:space-between;gap:12px;font:700 18px/1.2 var(--judul);text-align:center}.pekan .balik svg{transform:scaleX(-1)}.pekan button:disabled{opacity:.35}
 .lembar{background:var(--card);border-radius:26px;padding:24px 22px;display:flex;flex-direction:column;gap:18px;box-shadow:0 2px 0 var(--bay)}
-.lembar header{display:flex;align-items:center;gap:14px}.lembar h1{font-size:30px;line-height:1.1}.lembar h2{font:700 18px/1.25 var(--judul)}.kop{font:700 14px/1.3 var(--judul);color:var(--muted)}
+.lembar header{display:flex;align-items:center;gap:14px}.lembar h1{font-size:30px;line-height:1.1}.lembar h2{font:700 18px/1.25 var(--judul)}.kop{color:var(--logo);margin-bottom:10px}
 .ringkas{font:600 20px/1.4 var(--judul)}.kecilket{font-size:14.500px;line-height:1.45;color:var(--muted)}
 .hariku{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end}.hariku div{display:grid;justify-items:center;gap:4px;font-size:14px}.hariku i{width:100%;max-width:40px;border-radius:8px 8px 3px 3px;background:var(--sea)}.hariku .cukup{background:var(--leaf)}
 .sepuluh{background:var(--anak);border-radius:20px;padding:18px;display:grid;gap:10px}.sepuluh ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}.sepuluh li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px}.sepuluh li b{font:700 16px/1.55 var(--judul)}
