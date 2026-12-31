@@ -1,26 +1,33 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { DUNIA, JUMLAH_JEBAKAN, JUMLAH_TAMBAHAN, JUMLAH_TANTANGAN, KASUS, MISI_AWAL, RUAS_DUNIA, RUAS_GABUNGAN, RUAS_MERDEKA, SOAL_AWAL } from '@/lib/awal.ts';
-import { JALUR_DUNIA, JALUR_GABUNGAN, JALUR_MERDEKA } from '@/lib/jalur.ts';
+import { JALUR_DUNIA, JALUR_GABUNGAN, JALUR_INDONESIA } from '@/lib/jalur.ts';
 import type { Pemain } from '@/lib/kunci.ts';
 import { rayakanBenar } from '@/lib/perayaan.ts';
 import { JUMLAH_JADI, JUMLAH_LEVEL, PULAU } from '@/lib/seni.ts';
-import benteng from '@/gambar/benteng.webp';
-import bentengK from '@/gambar/benteng-k.webp';
-import gunung from '@/gambar/gunung.webp';
-import gunungK from '@/gambar/gunung-k.webp';
-import kali from '@/gambar/kali.webp';
-import kaliK from '@/gambar/kali-k.webp';
-import kota from '@/gambar/kota.webp';
-import kotaK from '@/gambar/kota-k.webp';
-import lembah from '@/gambar/lembah.webp';
-import lembahK from '@/gambar/lembah-k.webp';
-import warung from '@/gambar/warung.webp';
-import warungK from '@/gambar/warung-k.webp';
+import { TEMPAT } from '@/lib/tempat.ts';
+import papua from '@/gambar/papua.webp';
+import papuaK from '@/gambar/papua-k.webp';
+import sumatra from '@/gambar/sumatra.webp';
+import sumatraK from '@/gambar/sumatra-k.webp';
+import bali from '@/gambar/bali.webp';
+import baliK from '@/gambar/bali-k.webp';
+import maluku from '@/gambar/maluku.webp';
+import malukuK from '@/gambar/maluku-k.webp';
+import jawa from '@/gambar/jawa.webp';
+import jawaK from '@/gambar/jawa-k.webp';
+import kalimantan from '@/gambar/kalimantan.webp';
+import kalimantanK from '@/gambar/kalimantan-k.webp';
 import suar from '@/gambar/suar.webp';
 import pelabuhan from '@/gambar/pelabuhan.webp';
 import puncak from '@/gambar/puncak.webp';
-import kapal from '@/gambar/kapal.webp';
+import balon from '@/gambar/balon.webp';
+import b1 from '@/gambar/peta/b1.webp';
+import b2 from '@/gambar/peta/b2.webp';
+import b3 from '@/gambar/peta/b3.webp';
+import b4 from '@/gambar/peta/b4.webp';
+import b5 from '@/gambar/peta/b5.webp';
+import b6 from '@/gambar/peta/b6.webp';
 import kaptenRiang from '@/gambar/kapten.webp';
 import kaptenSenyum from '@/gambar/kapten2.webp';
 import kaptenKecil from '@/gambar/kapten-kecil.webp';
@@ -34,8 +41,8 @@ import type { AksesAkun } from './ui.tsx';
 import { LogoAlsyams } from './Logo.tsx';
 import s from './Landing.module.css';
 
-const BESAR = { warung, kali, benteng, lembah, gunung, kota };
-const KECIL = [warungK, kaliK, bentengK, lembahK, gunungK, kotaK, suar, pelabuhan, puncak];
+const BESAR = { papua, sumatra, bali, maluku, jawa, kalimantan };
+const KECIL = [papuaK, sumatraK, baliK, malukuK, jawaK, kalimantanK, suar, pelabuhan, puncak], BENUA = [b1, b2, b3, b4, b5, b6];
 const MISI = { warung: mWarung, pesta: mPesta, taman: mTaman, harta: mHarta, paket: mPaket, pemadam: mPemadam };
 const KELAS = Object.keys(SOAL_AWAL).map(Number);
 const kls = (...x: (string | false | undefined)[]) => x.filter(Boolean).join(' ');
@@ -115,23 +122,23 @@ function Rute() {
     <section className={s.rute} id="rute">
       <div className={kls(s.isi, s.jdl, s.jdlrute)}>
         <div><h2>Satu rute, tiga jalur</h2>
-          <p>{JALUR_MERDEKA} mengikuti Capaian Pembelajaran nasional. {JALUR_GABUNGAN} langsung meneruskan setiap topik ke tantangan dunianya, {JUMLAH_TANTANGAN} level tanpa topik berulang. {JALUR_DUNIA} memuat semuanya, ditambah {JUMLAH_TAMBAHAN} topik lanjutan.</p></div>
+          <p>{JALUR_INDONESIA} mengikuti Capaian Pembelajaran nasional. {JALUR_GABUNGAN} langsung meneruskan setiap topik ke tantangan dunianya, {JUMLAH_TANTANGAN} level tanpa topik berulang. {JALUR_DUNIA} memuat semuanya, ditambah {JUMLAH_TAMBAHAN} topik lanjutan.</p></div>
         <div className={s.panah}><button onClick={() => geser(-1)} aria-label="Pulau sebelumnya">←</button><button onClick={() => geser(1)} aria-label="Pulau berikutnya">→</button></div>
       </div>
       <div className={s.geser} ref={ref} tabIndex={0} role="group" aria-label="Rute sembilan pulau">
         <div className={s.rel}>
           {PULAU.map((p, i) => (
             <article key={p.n} className={kls(s.kp, i >= JUMLAH_JADI && s.nanti)} style={{ gridColumn: i + 1 }}>
-              <img src={KECIL[i].src} alt="" loading="lazy" width={272} height={272} />
-              <h3>{p.n}</h3><p className={s.kl}>{p.k}{i >= JUMLAH_JADI ? ', segera' : ''}</p><p>{p.isi}</p>
+              <span className={s.gbrkp}><img src={KECIL[i].src} alt="" loading="lazy" width={272} height={272} />{BENUA[i] ? <img className={s.benua} src={BENUA[i].src} alt="" loading="lazy" width={476} height={482} /> : null}</span>
+              <h3>{p.n}</h3><p className={s.kl}>{p.k}{i >= JUMLAH_JADI ? ', segera' : ''}</p>{TEMPAT[i] ? <p>{JALUR_DUNIA}: <b>{TEMPAT[i].benua}</b></p> : null}<p>{p.isi}</p>
             </article>
           ))}
-          {ruas(RUAS_MERDEKA, 'Merdeka', s.m)}
+          {ruas(RUAS_MERDEKA, 'Indonesia', s.m)}
           {ruas(RUAS_GABUNGAN, 'Gabungan', s.p)}
           {ruas(RUAS_DUNIA, JALUR_DUNIA, s.c)}
         </div>
       </div>
-      <p className={kls(s.isi, s.ket)}>Rute ini disusun sendiri untuk aplikasi, bukan peta resmi. Pulau untuk SMA masih dibangun.</p>
+      <p className={kls(s.isi, s.ket)}>Pulau dan benua disusun menurut topik matematika, bukan menurut letaknya di peta. Tempat untuk SMA masih dibangun.</p>
     </section>
   );
 }
@@ -142,7 +149,7 @@ const TANYA: [string, string][] = [
   ['Apakah anak perlu akun?', 'Tidak. Anak langsung bermain, dan kemajuannya disimpan di browser perangkat itu. Karena itu, kemajuan belum ikut berpindah ke perangkat lain.'],
   ['Apa yang gratis?', 'Uji awal lengkap dengan pembahasannya, Bab 1 di kelas yang dipilih anak, dan satu teka-teki setiap hari. Bab berikutnya, kelas lain, dan semua misi ada di versi lengkap, yang sedang disiapkan.'],
   ['Mulai dari pulau mana?', 'Uji awal menentukan titik mulai anak di setiap bidang. Hasilnya bisa dibuka lagi, lengkap dengan pembahasannya.'],
-  ['Bagaimana untuk kelas 10 sampai 12?', 'Belum bisa dimainkan. Tiga pulau SMA sudah ada di peta dan masih dibangun.'],
+  ['Bagaimana untuk kelas 10 sampai 12?', 'Belum bisa dimainkan. Tiga tempat untuk SMA sudah ada di peta dan masih dibangun.'],
   ['Apakah ini produk resmi Kurikulum Merdeka?', 'Bukan. Aplikasinya dibuat mandiri dengan acuan Capaian Pembelajaran Kurikulum Merdeka. Semua soal, gambar, dan penjelasannya dibuat khusus untuk aplikasi ini.'],
   ['Perangkat apa yang dipakai?', 'HP, tablet, atau laptop dengan browser. Tidak ada yang perlu dipasang.'],
 ];
@@ -221,7 +228,7 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
         <section className={s.angka}>
           <div className={s.isi}>
             <p><b>{JUMLAH_LEVEL}</b>level permainan</p>
-            <p><b>{JUMLAH_JADI}</b>pulau untuk kelas 1–9</p>
+            <p><b>{JUMLAH_JADI * 2}</b>pulau dan benua</p>
             <p><b>{MISI_AWAL.length}</b>misi proyek</p>
             <p><b>3</b>jalur belajar</p>
           </div>
@@ -273,8 +280,8 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
 
         <section className={s.tutup}>
           <div className={s.isi}>
-            <div><h2>Kapalnya sudah siap berangkat</h2><button className={kls(s.tbl, s.besar)} onClick={() => mulai(pilihan)}><span className={s.potong}>{ajakan}</span></button></div>
-            <img src={kapal.src} alt="Kapten Syams si matahari berlayar dengan kapal pinisi" loading="lazy" width={1000} height={1000} />
+            <div><h2>Balonnya sudah siap terbang</h2><button className={kls(s.tbl, s.besar)} onClick={() => mulai(pilihan)}><span className={s.potong}>{ajakan}</span></button></div>
+            <img src={balon.src} alt="Kapten Syams si matahari menjadi balon udara dengan keranjang bambu" loading="lazy" width={800} height={800} />
           </div>
         </section>
       </main>

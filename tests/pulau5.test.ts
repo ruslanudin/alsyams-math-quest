@@ -394,6 +394,6 @@ test('aturan buka Pulau 5: gerbang, tes penempatan, misi, dan lencana', async ()
   St.cekLencana(S);
   for (const k of ['bilangan5', 'aljabar5', 'ukur5', 'geo5', 'data5', 'paket', 'pulau5']) assert.ok(S.lencana.includes(k), k);
   assert.equal(St.posisi(S).id, 'gerbang'); assert.equal(St.posisi(S).pulau, 5);
-  assert.match(St.posisi(S).nama, /Kota Pythagoras/);
+  assert.match(St.posisi(S).nama, /Eropa/);
   for (const k of Object.keys(St.LENCANA)) { const s = G.lencana(k, 40); assert.ok(s.startsWith('<svg') && !/NaN|undefined/.test(s), k); }
 });

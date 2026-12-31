@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { pulauDi } from '@/lib/store.ts';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import { catatPola } from '@/lib/pola.ts';
@@ -119,7 +120,7 @@ export function TesHasil() {
           </div>
         ) : s?.mulai ? (
           <div className="card titikmulai">
-            <h2 className="h3">Saran mulai: {E.PULAU_ISI[s.pulau - 1].nama}</h2>
+            <h2 className="h3">Saran mulai: {pulauDi(S, s.pulau).nama}</h2>
             <p>Mulai dari <b>{E.NODE[s.mulai].title}</b> di bidang {s.nama}.</p>
             <button className="btn" onClick={() => (R.saranBuka ? go('level', { node: s.mulai }) : go('pulau', { zona: E.NODE[s.mulai!].zona }))}>Mulai dari sini <Svg html={G.icon('next', 20)} /></button>
           </div>
@@ -133,7 +134,7 @@ export function TesHasil() {
                 <div>
                   <p className="baris"><b>{b.nama}</b>{b.dari ? <span>{b.benar} dari {b.dari} benar</span> : null}</p>
                   <div className="bar" role="img" aria-label={b.lulus + ' dari ' + b.tangga + ' level dikuasai'}><i style={{ width: Math.round((b.lulus / b.tangga) * 100) + '%', background: 'var(--leaf)' }} /></div>
-                  <p className="small muted">{b.tingkat}. {b.mulai ? 'Mulai dari ' + E.NODE[b.mulai].title + ' di ' + E.PULAU_ISI[b.pulau - 1].nama + '.' : 'Semua level sudah dikuasai.'}</p>
+                  <p className="small muted">{b.tingkat}. {b.mulai ? 'Mulai dari ' + E.NODE[b.mulai].title + ' di ' + pulauDi(S, b.pulau).nama + '.' : 'Semua level sudah dikuasai.'}</p>
                   {b.alasan ? <p className="small alasan">{b.alasan}</p> : null}
                 </div>
               </li>

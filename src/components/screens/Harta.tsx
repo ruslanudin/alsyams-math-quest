@@ -101,7 +101,7 @@ export function Harta() {
         <HasilHarta k={karya} />
         <div className="row">
           <SalinHarta k={karya} />
-          <button className="btn" onClick={() => go('pulau', { pulau: 4 })} autoFocus>Ke peta pulau</button>
+          <button className="btn" onClick={() => go('pulau', { pulau: 4 })} autoFocus>Kembali ke peta</button>
         </div>
       </div>
       <Kaki />

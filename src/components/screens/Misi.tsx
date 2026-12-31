@@ -164,7 +164,7 @@ export function Misi() {
         <HasilMisi k={karya} />
         <div className="row">
           <SalinStruk k={karya} />
-          <button className="btn" onClick={() => go('pulau', { pulau: 1 })} autoFocus>Ke peta pulau</button>
+          <button className="btn" onClick={() => go('pulau', { pulau: 1 })} autoFocus>Kembali ke peta</button>
         </div>
       </div>
       <Kaki />

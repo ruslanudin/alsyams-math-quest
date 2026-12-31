@@ -20,8 +20,8 @@ test('setiap kelas 1 sampai 9 punya satu soal di pulaunya, dengan tepat satu jaw
   }
 });
 test('kunci soal halaman awal benar kalau dihitung ulang', () => {
-  const hitung: Record<number, string> = { 1: String(5 + 3), 2: String(3 * 5), 3: String(6 * 2), 4: String(12 / 4), 5: '{3/4}', 6: '3 : 1', 7: String(-2 + 5), 8: String(6 / 2 + 1), 9: String(3 ** 2 + 4 ** 2) };
-  assert.equal(1 / 2 + 1 / 4, 3 / 4);
+  const hitung: Record<number, string> = { 1: String(5 + 3), 2: String(2 * 10 + 4), 3: String(3 * 5), 4: String(15 / 3), 5: '{3/4}', 6: '2 : 1', 7: String(-2 + 5), 8: String(6 / 2 + 1), 9: String(Math.hypot(3, 4)) };
+  assert.equal(1 / 2 + 1 / 4, 3 / 4); assert.equal((1 / 2) / (1 / 4), 2);
   for (const k of Object.keys(hitung)) assert.deepEqual(kunci(Number(k)), [hitung[Number(k)]], 'kelas ' + k);
 });
 test('contoh Detektif Kesalahan sesuai dengan jebakan di aplikasi', () => {
@@ -43,11 +43,11 @@ test('ruas kurikulum menutup sembilan pulau dan cocok dengan peta kurikulum', ()
   assert.equal(A.JUMLAH_TAMBAHAN, E.NODES.filter((n) => n.bonus).length);
   assert.equal(A.DUNIA.length, JUMLAH_JADI);
 });
-test('gambar yang dipakai halaman awal ada, dan gaya halaman awal tidak memakai light-dark()', () => {
+test('gambar yang dipakai halaman awal ada, dan gaya halaman awal memakai light-dark() hanya di dalam @supports', () => {
   const tsx = readFileSync(new URL('../src/components/Landing.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../src/components/Landing.module.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const [, f] of tsx.matchAll(/@\/gambar\/([\w-]+\.webp)/g)) assert.ok(existsSync(new URL('../src/gambar/' + f, import.meta.url)), f);
-  assert.doesNotMatch(css, /light-dark\(/);
+  assert.doesNotMatch(css.replace(/@supports[^{]*\{[^{}]*\{[^{}]*\}\}/g, ''), /light-dark\(/);
   for (const [, k] of tsx.matchAll(/\bs\.(\w+)/g)) assert.match(css, new RegExp('\\.' + k + '(?![\\w-])'), 'gaya .' + k);
 });
 test('gambar pulau tidak menutupi tombol kelas di HP', () => {

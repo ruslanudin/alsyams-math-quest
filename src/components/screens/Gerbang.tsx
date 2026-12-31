@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
 import type { HasilSoal, Soal } from '@/lib/engine.ts';
-import { LENCANA, catatGerbang, cekLencana, gerbangLulus } from '@/lib/store.ts';
+import { catatGerbang, cekLencana, gerbangLulus, lencanaDi, pulauDi } from '@/lib/store.ts';
 import { catatJawaban } from '@/lib/rapor.ts';
 import { kembangApi, rayakanBenar } from '@/lib/perayaan.ts';
 import { Kaki, KartuSoal, Kembali, Mentor, Svg, TopBar, useGame } from '../ui.tsx';
@@ -13,7 +13,7 @@ import { TINGKAT } from './Level.tsx';
 export function Gerbang() {
   const { S, ubah, go, data, bacakan } = useGame();
   const ke = Number(data.pulau) || 2;
-  const tujuan = E.PULAU_ISI[ke - 1], asal = E.PULAU_ISI[ke - 2];
+  const tujuan = pulauDi(S, ke), asal = pulauDi(S, ke - 1);
   const [tahap, setTahap] = useState<'intro' | 'main' | 'akhir'>('intro');
   const [soal, setSoal] = useState<Soal[]>([]);
   const [i, setI] = useState(0);
@@ -106,7 +106,7 @@ export function Gerbang() {
           <p style={{ fontSize: 20, fontWeight: 800 }}>{skor} dari {E.GERBANG_SOAL} benar di percobaan pertama</p>
           {lulus ? <p>Selamat datang di {tujuan.nama}! Lima zona baru dan misi {tujuan.misi.replace('Misi ', '')} menunggumu.</p>
             : <p>Butuh {E.GERBANG_LULUS} soal benar. {lemah.length ? 'Latih lagi zona ' + lemah.map((z) => z.nama).join(', ') + ' di ' + asal.nama + ', lalu coba gerbang lagi.' : 'Coba lagi, ya.'}</p>}
-          {lenc.map((key) => <div key={key} className="badge"><Svg html={G.lencana(key, 48)} /><div>Lencana baru:<br />{LENCANA[key].nama}</div></div>)}
+          {lenc.map((key) => <div key={key} className="badge"><Svg html={G.lencana(key, 48)} /><div>Lencana baru:<br />{lencanaDi(S, key).nama}</div></div>)}
           <div className="row" style={{ justifyContent: 'center' }}>
             {lulus ? <button className="btn" onClick={() => go('pulau', { pulau: ke })} autoFocus>Ke {tujuan.nama}</button>
               : <><button className="btn alt" onClick={() => go('pulau', { pulau: ke - 1 })}>Ke {asal.nama}</button><button className="btn" onClick={mulai} autoFocus>Coba lagi</button></>}

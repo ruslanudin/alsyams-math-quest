@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import * as G from '@/lib/gfx.ts';
 import * as E from '@/lib/engine.ts';
-import { HARI, TARGET_DETIK, parseDay, today } from '@/lib/store.ts';
+import { HARI, TARGET_DETIK, parseDay, today, pulauDi } from '@/lib/store.ts';
 import { buatRapor, daftarMinggu, mingguAwal, rentang, ringkas, teksRapor } from '@/lib/rapor.ts';
 import { Kaki, Kembali, Svg, TopBar, useGame } from '../ui.tsx';
 import { LogoAlsyams } from '../Logo.tsx';
@@ -84,7 +84,7 @@ export function Rapor() {
                   {r.baru.slice(0, 5).map((id) => <li key={id}><b>{E.NODE[id].title}</b></li>)}
                   {r.baru.length > 5 ? <li>dan {r.baru.length - 5} level lain</li> : null}
                   {r.misi.map((m) => <li key={m}><b>{m}</b> misi selesai</li>)}
-                  {r.gerbang.map((g) => <li key={g.no}><b>Gerbang Pulau {g.no}</b> {g.lulus ? 'lulus' : 'dicoba'}, skor {g.skor} dari {E.GERBANG_SOAL}</li>)}
+                  {r.gerbang.map((g) => <li key={g.no}><b>Gerbang ke {pulauDi(S, g.no).nama}</b> {g.lulus ? 'lulus' : 'dicoba'}, skor {g.skor} dari {E.GERBANG_SOAL}</li>)}
                   {r.simulasi.map((x, k) => <li key={k}><b>Simulasi TKA {x.jenjang}</b> {x.penuh} dari {x.dari} soal benar</li>)}
                 </ul> : <p>Belum ada level baru minggu ini. Mengulang level lama juga latihan yang baik.</p>}
               </Bagian>

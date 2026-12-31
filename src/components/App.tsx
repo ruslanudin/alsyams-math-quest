@@ -109,5 +109,5 @@ export default function App() {
     </>
   );
   if (Game) return <Game keluar={keluar} akun={AKUN_ADA ? { masuk: !!sesi, buka: bukaAkun } : null} {...main} />;
-  return muatLagi('Menyiapkan kapal…', () => masuk(main.mulai, main.kelas));
+  return muatLagi('Menyiapkan balon…', () => masuk(main.mulai, main.kelas));
 }

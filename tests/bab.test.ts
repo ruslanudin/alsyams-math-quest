@@ -62,7 +62,7 @@ test('Saran kelas dari uji awal', () => {
 });
 test('Teropong: satu bab per hari setelah teka-teki, babnya tetap terkunci', () => {
   const S = pemainBab(profil), T = today();
-  assert.deepEqual(babLanjut(5).map((b) => b.judul), ['Kapal di dermaga', 'Taman Sekolah', 'Kantor Detektif', 'Lembah Bilangan Bulat']); assert.equal(babLanjut(9)[3].judul, 'Simulasi TKA');
+  assert.deepEqual(babLanjut(5).map((b) => b.judul), ['Kapal di dermaga', 'Taman Sekolah', 'Kantor Detektif', 'Maluku']); assert.equal(babLanjut(9)[3].judul, 'Simulasi TKA');
   assert.equal(statusTeropong(S), 'teka'); assert.ok(!teropong(S, 3));
   S.teka = { tanggal: T, kelas: 5 }; assert.equal(statusTeropong(S), 'siap'); assert.ok(teropong(S, 3)); assert.ok(babJelas(S, 3)); assert.ok(!teropong(S, 4)); assert.equal(statusTeropong(S), 'besok');
   assert.ok(!levelBuka(S, BAB2[5][0])); S.teropong = { 2: '2026-01-01', 3: '2026-01-02', 4: '2026-01-03', 5: '2026-01-04' }; assert.equal(statusTeropong(S), 'habis');

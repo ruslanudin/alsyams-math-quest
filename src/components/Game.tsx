@@ -118,8 +118,9 @@ export default function Game({ keluar, mulai, kelas, akun }: PropsGame) {
   }, [toast]);
 
   // Mode offline: berkas permainan disimpan di perangkat setelah semuanya terunduh.
+  const mode = S.profil?.mode;
+  useEffect(() => { void pasangLuring(berkasPeta(mode)); }, [mode]);
   useEffect(() => {
-    void pasangLuring(berkasPeta());
     const putus = () => { if (statusLuring() === 'siap') toast('Internet terputus. Kamu tetap bisa bermain.'); };
     window.addEventListener('offline', putus);
     return () => window.removeEventListener('offline', putus);

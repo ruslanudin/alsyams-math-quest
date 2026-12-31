@@ -14,7 +14,6 @@ test('daftar pulau di halaman awal sama dengan mesin soal', () => {
 
 test('semua ilustrasi berupa SVG utuh tanpa id, jadi aman dipasang berulang', () => {
   const semua = [
-    ...A.PULAU.flatMap((_, i) => [A.pulau(i + 1), A.pulau(i + 1, { kabut: true })]),
     A.pinisi(), A.syamsi(40), A.syamsi(40, 'wow'), A.syamsi(40, 'riang'), A.ombak(),
     ...[0, 1, 2, 3, 4, 5].map(A.posterMisi), ...[0, 1, 2, 3].map(A.hiasan),
   ];

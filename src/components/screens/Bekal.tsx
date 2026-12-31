@@ -130,7 +130,7 @@ function Rangka({ node, i, pesan, selesai, onLanjut, children }: { node: NodeId;
     <>
       <div className="wrap main">
         <div className="lvtop">
-          <button className="ibtn" onClick={() => go('pulau', { zona: E.NODE[node].zona })} aria-label="Kembali ke pulau"><Svg html={G.icon('back')} /></button>
+          <button className="ibtn" onClick={() => go('pulau', { zona: E.NODE[node].zona })} aria-label="Kembali ke peta"><Svg html={G.icon('back')} /></button>
           <h1 className={s.judul}><small className={s.kecil}>Bekal Kapten</small>{E.NODE[node].title}</h1>
           <button className={'link ' + s.lewat} onClick={main}>{S.bekal?.[node] ? 'Ke level' : 'Lewati'}</button>
         </div>
