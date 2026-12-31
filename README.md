@@ -182,6 +182,7 @@ npm run build
 | `tests/tka.test.ts` | Uji Simulasi TKA: jumlah dan bentuk soal, tidak ada soal kembar, kunci cerita dihitung ulang dengan cara lain, penilaian, hasil dan rapor |
 | `tests/luring.test.ts` | Uji service worker di lingkungan tiruan: tanpa internet, sinyal lemah, versi baru, unduhan gagal |
 | `tests/zona.test.ts` | Uji empat zona lain Pulau 1 (2.500 soal acak per level): kunci dihitung ulang dari soal dan gambarnya, pilihan unik, petunjuk 1 sampai 4 tidak menyebut jawaban, semua gambar bisa digambar, tes penempatan, aturan buka level dan lencana |
+| `tests/petunjuk.test.ts` | Petunjuk 1 sampai 4 di semua level, soal cerita, dan soal bertahap tidak menyebut jawabannya. Acaknya memakai benih tetap |
 
 ### Pulau 5, Jawa dan Australia (kelas 8, fase D tengah)
 

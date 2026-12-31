@@ -298,7 +298,7 @@ function genB45(): Soal {
     return {
       node: 'b45', kind: kubik ? 'akarPangkat3' : 'akarKuadrat', prompt: tanda + fmtN(n) + ' = ?', visual: null, answer: k,
       choices: susunZ(k, [{ v: kubik ? Math.round(n / 3) : n / 2, why: 'Akar bukan ' + (kubik ? 'sepertiga' : 'setengah') + ' bilangannya.' }, { v: k + 1, why: 'Periksa: ' + (k + 1) + (kubik ? '³' : '²') + ' = ' + fmtN((k + 1) ** (kubik ? 3 : 2)) + '.' }, { v: k - 1, why: 'Periksa: ' + (k - 1) + (kubik ? '³' : '²') + ' = ' + fmtN((k - 1) ** (kubik ? 3 : 2)) + '.' }, { v: kubik ? k * k : n, why: 'Itu bukan akarnya.' }]),
-      hints: [kubik ? 'Akar pangkat tiga dari n adalah bilangan yang dipangkatkan tiga hasilnya n.' : 'Akar kuadrat dari n adalah bilangan positif yang dikuadratkan hasilnya n.', 'Coba tebak bilangannya, lalu periksa dengan ' + (kubik ? 'memangkatkan tiga' : 'mengkuadratkan') + '.', 'Lihat angka satuannya: ' + (kubik ? 'satuan bilangan kubik menunjukkan satuan akarnya.' : 'angka satuan ' + fmtN(n) + ' hanya cocok dengan beberapa angka satuan akar.'), 'Akarnya di antara ' + (Math.floor(k / 5) * 5 || 1) + ' dan ' + (Math.floor(k / 5) * 5 + 5) + '.', contohLain(kubik ? 'Contoh: ∛125 = 5 karena 5 × 5 × 5 = 125.' : 'Contoh: √196 = 14 karena 14 × 14 = 196.')],
+      hints: [kubik ? 'Akar pangkat tiga dari n adalah bilangan yang dipangkatkan tiga hasilnya n.' : 'Akar kuadrat dari n adalah bilangan positif yang dikuadratkan hasilnya n.', 'Coba tebak bilangannya, lalu periksa dengan ' + (kubik ? 'memangkatkan tiga' : 'mengkuadratkan') + '.', 'Lihat angka satuannya: ' + (kubik ? 'satuan bilangan kubik menunjukkan satuan akarnya.' : 'angka satuan ' + fmtN(n) + ' hanya cocok dengan beberapa angka satuan akar.'), 'Akarnya lebih dari ' + (Math.floor((k - 1) / 5) * 5 || 1) + ' dan kurang dari ' + (Math.floor(k / 5) * 5 + 5) + '.', contohLain(kubik ? 'Contoh: ∛125 = 5 karena 5 × 5 × 5 = 125.' : 'Contoh: √196 = 14 karena 14 × 14 = 196.')],
       hintVisual: { type: 'mesin', langkah: kubik ? ['× ?', '× ?'] : ['× ?'], masuk: '?', keluar: fmtN(n) },
     };
   }
@@ -485,7 +485,7 @@ function genB4P(): Soal {
     return {
       node: 'b4p', kind: kali ? 'kaliPangkat10' : 'bagiPangkat10', prompt: dzT(x, dp) + (kali ? ' × ' : ' : ') + fmtN(p) + ' = ?', visual: null, answer: ans,
       choices: susunQ(ans, [{ v: sal1, why: kali ? 'Mengalikan membuat bilangan lebih besar: koma bergeser ke kanan.' : 'Membagi membuat bilangan lebih kecil: koma bergeser ke kiri.' }, { v: sal2, why: fmtN(p) + ' punya ' + geser + ' angka nol, jadi koma bergeser ' + geser + ' tempat.' }, { v: sal3, why: fmtN(p) + ' punya ' + geser + ' angka nol, jadi koma bergeser ' + geser + ' tempat.' }]),
-      hints: ['Mengalikan dengan 10, 100, 1.000 menggeser angka ke kiri tabel nilai tempat (koma seolah ke kanan). Membagi kebalikannya.', fmtN(p) + ' punya ' + geser + ' angka nol.', 'Bayangkan tabel nilai tempat: setiap angka berpindah ' + geser + ' kolom.', 'Geser koma ' + geser + ' tempat ke ' + (kali ? 'kanan' : 'kiri') + '. Tambahkan nol bila perlu.', contohLain('Contoh: 3,47 × 100 = 347 dan 3,47 : 100 = 0,0347.')],
+      hints: ['Mengalikan dengan bilangan seperti sepuluh atau seratus menggeser angka ke kiri tabel nilai tempat (koma seolah ke kanan). Membagi kebalikannya.', fmtN(p) + ' punya ' + geser + ' angka nol.', 'Bayangkan tabel nilai tempat: setiap angka berpindah ' + geser + ' kolom.', 'Geser koma ' + geser + ' tempat ke ' + (kali ? 'kanan' : 'kiri') + '. Tambahkan nol bila perlu.', contohLain('Contoh: 3,47 × 100 = 347 dan 3,47 : 100 = 0,0347.')],
       hintVisual: { type: 'mesin', langkah: [(kali ? '× ' : ': ') + fmtN(p)], masuk: dzT(x, dp), keluar: '?' },
     };
   }
@@ -811,7 +811,7 @@ function genU42(): Soal {
     return {
       node: 'u42', kind: 'kelilingD', prompt: 'Diameter sebuah lingkaran ' + d + ' cm. Dengan π = ' + pi + ', berapa cm kelilingnya?', visual: { type: 'unsurLingkaran', sorot: 'diameter', d: d + ' cm' }, answer: K,
       choices: susunZ(K, [{ v: K * 2, why: 'Keliling = π × diameter. Diameter tidak dikali 2 lagi.' }, { v: Number.isInteger(K / 2) ? K / 2 : null, why: 'Keliling = π × diameter, atau 2 × π × jari-jari.' }, { v: pakai7 ? (22 * d * d) / 28 : null, why: 'Itu rumus luas, bukan keliling.' }, { v: 3 * d, why: 'π sedikit lebih dari 3. Pakai π = ' + pi + '.' }]),
-      hints: ['Keliling lingkaran = π × diameter.', 'π kira-kira 3,14 atau 22/7.', 'Lihat lingkaran: kelilingnya sedikit lebih dari 3 kali diameternya.', pakai7 ? 'Hitung 22/7 × ' + d + ': bagi ' + d + ' dengan 7 dulu, lalu kalikan 22.' : 'Hitung 3,14 × ' + d + '.', contohLain('Contoh: diameter 14 cm, keliling 22/7 × 14 = 44 cm.')],
+      hints: ['Keliling lingkaran = π × diameter.', 'π kira-kira 3,14 atau 22/7.', 'Lihat lingkaran: kelilingnya sedikit lebih dari 3 kali diameternya.', pakai7 ? (d === 7 ? 'Hitung 22/7 × 7. Sederhanakan dulu angka 7 di atas dan di bawah.' : 'Hitung 22/7 × ' + d + ': bagi ' + d + ' dengan 7 dulu, lalu kalikan 22.') : 'Hitung 3,14 × ' + d + '.', contohLain('Contoh: diameter 14 cm, keliling 22/7 × 14 = 44 cm.')],
       hintVisual: { type: 'unsurLingkaran', sorot: 'diameter', d: d + ' cm', gulung: true },
     };
   }
@@ -854,7 +854,7 @@ function genU43(): Soal {
     return {
       node: 'u43', kind: tanya === 2 ? 'tolakBelakang' : 'pelurus', prompt: 'Dua garis lurus berpotongan. Berapa derajat sudut yang bertanda tanya?', visual: { type: 'sudutPotong', arah: [d0, d0 + x], tahu: 0, tanya, nilai: x }, answer: ans,
       choices: susunZ(ans, [{ v: tanya === 2 ? 180 - x : x, why: tanya === 2 ? 'Sudut bertolak belakang besarnya sama, bukan berpelurus.' : 'Sudut ini bersebelahan dengan ' + x + '° pada garis lurus, jadi jumlahnya 180°.' }, { v: 360 - x, why: 'Sudut pada satu garis lurus berjumlah 180°, bukan 360°.' }, { v: x < 90 ? 90 - x : x - 90, why: 'Garis lurus membentuk 180°, bukan 90°.' }]),
-      hints: ['Sudut-sudut pada satu sisi garis lurus berjumlah 180°.', 'Sudut yang berhadapan (bertolak belakang) besarnya sama.', 'Lihat garis bantu setengah lingkaran 180°.', tanya === 2 ? 'Sudut bertanda tanya berhadapan dengan sudut ' + x + '°.' : 'Sudut bertanda tanya dan ' + x + '° berdampingan pada satu garis lurus.', contohLain('Contoh: sudut 65°. Sudut di sebelahnya 115°, sudut di seberangnya 65°.')],
+      hints: ['Sudut-sudut pada satu sisi garis lurus berjumlah 180°.', 'Sudut yang berhadapan (bertolak belakang) besarnya sama.', 'Lihat garis bantu setengah lingkaran 180°.', tanya === 2 ? 'Tunjuk sudut yang sudah diketahui. Letaknya di samping atau di seberang sudut bertanda tanya?' : 'Sudut bertanda tanya dan ' + x + '° berdampingan pada satu garis lurus.', contohLain('Contoh: sudut 65°. Sudut di sebelahnya 115°, sudut di seberangnya 65°.')],
       hintVisual: { type: 'sudutPotong', arah: [d0, d0 + x], tahu: 0, tanya, nilai: x, bantu: true },
     };
   }

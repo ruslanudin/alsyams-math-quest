@@ -1359,7 +1359,7 @@ function genD65(): Soal {
     }
     return S6('d65', 'kaliTampak', 'Pada gambar, batang ' + kat[1] + ' tampak berapa kali lebih tinggi dari batang ' + kat[0] + '?', vis, k,
       susunN(k, [{ v: k + 1, why: 'Hitung tinggi batang dari dasarnya: berapa kotak masing-masing?' }, { v: k + 2, why: 'Hitung tinggi batang dari dasarnya: berapa kotak masing-masing?' }, { v: B - A, why: 'Itu selisih nilainya. Yang ditanya perbandingan tinggi gambarnya.' }]),
-      ['Yang dibandingkan tinggi gambar batangnya, bukan nilainya.', 'Hitung tinggi setiap batang dalam kotak, mulai dari dasar gambar.', 'Lihat garis bantu di belakang batang.', 'Batang ' + kat[0] + ' setinggi ' + a + ' kotak dan batang ' + kat[1] + ' setinggi ' + b + ' kotak. Bagi keduanya.', 'Contoh: nilai 302 dan 310 dengan sumbu mulai dari 300 tampak seperti 1 banding 5, padahal nilainya hampir sama.'], vis);
+      ['Yang dibandingkan tinggi gambar batangnya, bukan nilainya.', 'Hitung tinggi setiap batang dalam kotak, mulai dari dasar gambar.', 'Lihat garis bantu di belakang batang.', a === 1 ? 'Batang ' + kat[0] + ' setinggi 1 kotak. Berapa kotak tinggi batang ' + kat[1] + '?' : 'Batang ' + kat[0] + ' setinggi ' + a + ' kotak dan batang ' + kat[1] + ' setinggi ' + b + ' kotak. Bagi keduanya.', 'Contoh: nilai 302 dan 310 dengan sumbu mulai dari 300 tampak seperti 1 banding 5, padahal nilainya hampir sama.'], vis);
   }
   const mode = pick(['potong', 'takRata', 'baik']), a = ri(2, 4), b = a + ri(1, 2);
   const vis: Visual = mode === 'potong' ? { type: 'batangSumbu', judul, sumbu, kategori: kat, ns: [dasar + a * langkah, dasar + b * langkah], dasar, langkah, maks: dasar + 6 * langkah }

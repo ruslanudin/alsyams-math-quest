@@ -119,7 +119,7 @@ function genB21(): Soal {
         { v: x === nilai ? null : x, why: 'Itu angkanya. Nilainya tergantung tempatnya.' },
       ], 4, { max: 9999, fmt: fmtV }),
       hints: ['Nilai angka tergantung tempatnya: ribuan, ratusan, puluhan, atau satuan.', 'Di tempat mana angka ' + x + ' berada? Hitung dari kanan: satuan, puluhan, ratusan, ribuan.',
-        'Lihat tabel nilai tempat. Cari kolom tempat angka ' + x + ' berada.', 'Angka ' + x + ' ada di kolom ' + NAMA_TEMPAT[i] + '. Satu ' + NAMA_TEMPAT[i].replace('an', '') + ' bernilai ' + fmtN(10 ** (3 - i)) + '. Kalikan dengan ' + x + '.',
+        'Lihat tabel nilai tempat. Cari kolom tempat angka ' + x + ' berada.', 'Angka ' + x + ' ada di kolom ' + NAMA_TEMPAT[i] + '. ' + (x === 1 ? 'Tulis angka itu, lalu ganti semua angka di kanannya dengan 0.' : 'Satu ' + NAMA_TEMPAT[i].replace('an', '') + ' bernilai ' + fmtN(10 ** (3 - i)) + '. Kalikan dengan ' + x + '.'),
         contohLain(() => 'Contoh: pada 3.582, angka 5 ada di tempat ratusan, jadi nilainya 500.')],
       hintVisual: { type: 'tabelNilai', ns: [n], sorot: i },
     };
@@ -323,7 +323,7 @@ function genB24(): Soal {
   ];
   const hv: Visual = { type: 'larik', r: a, k: b, potong: b > 5 ? 5 : undefined };
   const h4 = b > 5 ? 'Pecah ' + b + ' menjadi 5 dan ' + (b - 5) + '. Hitung ' + a + ' × 5 dulu, lalu ' + a + ' × ' + (b - 5) + ', kemudian jumlahkan keduanya.'
-    : 'Jumlahkan ' + b + ' sebanyak ' + a + ' kali: mulai dari ' + b + ', lalu ' + (2 * b) + ', lanjutkan.';
+    : 'Jumlahkan ' + b + ' sebanyak ' + a + ' kali: ' + (a > 2 ? 'mulai dari ' + b + ', lalu ' + (2 * b) + ', lanjutkan.' : 'mulai dari ' + b + ', lalu maju ' + b + ' langkah lagi.');
   if (r < 0.45) {
     return {
       node: 'b24', kind: 'kaliFakta', prompt: a + ' × ' + b + ' = ?', visual: null, answer: ans, choices: susun(ans, mist, 4, { max: 100 }),
@@ -437,7 +437,7 @@ function genB26(): Soal {
       node: 'b26', kind: 'kelipatan', prompt: 'Manakah yang merupakan kelipatan ' + k + '?', visual: null, answer: ans,
       choices: susun(ans, calon.map((x) => ({ v: x, why: x + ' : ' + k + ' tidak habis. Kelipatan ' + k + ' selalu habis dibagi ' + k + '.' })), 4, { max: 100 }),
       hints: ['Kelipatan ' + k + ' adalah hasil ' + k + ' × 1, ' + k + ' × 2, ' + k + ' × 3, dan seterusnya.', 'Kelipatan ' + k + ' selalu habis dibagi ' + k + '. Bagi setiap pilihan dengan ' + k + '.',
-        'Lihat lompatan ' + k + '-' + k + ' di garis bilangan.', 'Sebut kelipatan ' + k + ' satu per satu: ' + k + ', ' + 2 * k + ', ' + 3 * k + ', dan seterusnya. Pilihan mana yang kamu lewati?',
+        'Lihat lompatan ' + k + '-' + k + ' di garis bilangan.', 'Sebut kelipatan ' + k + ' satu per satu: ' + k + ', ' + 2 * k + ', dan seterusnya. Pilihan mana yang kamu lewati?',
         contohLain(() => 'Contoh: kelipatan 4 adalah 4, 8, 12, 16, 20, 24, dan seterusnya. Jadi 24 kelipatan 4, sedangkan 22 bukan.')],
       hintVisual: { type: 'garisN', lo: 0, hi: k * 10, step: k, label: k, tanda: Array.from({ length: 10 }, (_, i) => (i + 1) * k) },
     };
@@ -511,7 +511,7 @@ function genB27(): Soal {
         { v: atas ? d * k : null, why: 'Itu penyebutnya. Kita mencari pembilangnya.' },
       ], 4, { max: 100 }),
       hints: ['Pecahan senilai punya nilai sama, walaupun angkanya berbeda.', atas ? 'Penyebut ' + d + ' menjadi ' + d * k + '. Dikali berapa?' : 'Pembilang ' + n + ' menjadi ' + n * k + '. Dikali berapa?',
-        'Lihat dua pita sama panjang: pita bawah dipotong lebih kecil.', 'Kalikan bagian yang lain dengan ' + k + ' juga, karena pembilang dan penyebut harus dikali bilangan yang sama.',
+        'Lihat dua pita sama panjang: pita bawah dipotong lebih kecil.', (atas && n === 1 ? 'Pembilang dan penyebut harus dikali bilangan yang sama. Cari pengalinya dari penyebut, lalu pakai untuk pembilang.' : 'Kalikan bagian yang lain dengan ' + k + ' juga, karena pembilang dan penyebut harus dikali bilangan yang sama.'),
         contohLain(() => 'Contoh: 1/2 = __/6. Penyebut 2 dikali 3 menjadi 6, jadi pembilang 1 juga dikali 3: 1/2 = 3/6.')],
       hintVisual: { type: 'pecahan', bar: [{ n, d }, { n: 0, d: d * k }] },
     };
@@ -591,7 +591,7 @@ function genB28(): Soal {
       { v: n, why: 'Itu pembilangnya. Ubah dulu pecahannya menjadi perseratus.' },
     ], 4, { max: 100, fmt: persenF }),
     hints: ['Persen artinya per seratus. Ubah ' + pec(n, d) + ' menjadi pecahan berpenyebut 100.', 'Penyebut ' + d + ' dikali berapa supaya menjadi 100?',
-      'Lihat petak 100 kotak: ' + pec(n, d) + ' bagiannya diwarnai.', 'Penyebut ' + d + ' dikali ' + 100 / d + ' menjadi 100. Kalikan pembilang ' + n + ' dengan ' + 100 / d + ' juga.',
+      'Lihat petak 100 kotak: ' + pec(n, d) + ' bagiannya diwarnai.', (n === 1 ? 'Bagi 100 dengan ' + d + ' untuk mencari pengalinya. Kalikan pembilang dengan bilangan itu juga.' : 'Penyebut ' + d + ' dikali ' + 100 / d + ' menjadi 100. Kalikan pembilang ' + n + ' dengan ' + 100 / d + ' juga.'),
       contohLain(() => 'Contoh: 3/5 = 60/100 = 60%, karena 5 × 20 = 100 dan 3 × 20 = 60.')],
     hintVisual: { type: 'persen', n: ans, per: 100 },
   };

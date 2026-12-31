@@ -203,7 +203,7 @@ function genPersen(): Soal {
     return {
       node: 'b3s', kind: 'kePersen', prompt: n + ' dari ' + d + ' ' + siapa + ' ' + apa + '. Berapa persennya?', visual: null, answer: p,
       choices: susun(p, [{ v: n, why: n + ' dari ' + d + ', bukan ' + n + ' dari 100. Ubah dulu menjadi per seratus.' }, { v: 100 - p, why: 'Itu persen yang lainnya, yaitu ' + (d - n) + ' dari ' + d + '.' }, { v: d, why: 'Itu banyak semuanya.' }, { v: p === 50 ? 25 : p > 50 ? p - 10 : p + 10, why: 'Periksa: ' + (p > 50 ? p - 10 : p + 10) + ' per 100 tidak sama dengan ' + n + ' per ' + d + '.' }, { v: d - n, why: 'Itu selisihnya, bukan persennya.' }].filter((c) => c.v !== p && c.v <= 100), 4, { max: 100, fmt: (v) => v + '%' }),
-      hints: ['Persen berarti per seratus.', 'Tulis sebagai pecahan: ' + n + '/' + d + '. Ubah penyebutnya menjadi 100.', 'Lihat tabel ini. Kedua barisnya senilai.', d <= 100 ? d + ' × ' + 100 / d + ' = 100. Kalikan ' + n + ' dengan bilangan yang sama.' : d + ' : ' + d / 100 + ' = 100. Bagi ' + n + ' dengan bilangan yang sama.', 'Contoh: 11 dari 20. 11 × 5 = 55 dan 20 × 5 = 100, jadi 55%. Sekarang coba soalmu.'],
+      hints: ['Persen berarti per seratus.', 'Tulis sebagai pecahan: ' + n + '/' + d + '. Ubah penyebutnya menjadi 100.', 'Lihat tabel ini. Kedua barisnya senilai.', n === 1 ? 'Bagi 100 dengan ' + d + ' untuk mencari pengalinya. Pembilangnya dikali bilangan itu juga.' : d <= 100 ? d + ' × ' + 100 / d + ' = 100. Kalikan ' + n + ' dengan bilangan yang sama.' : d + ' : ' + d / 100 + ' = 100. Bagi ' + n + ' dengan bilangan yang sama.', 'Contoh: 11 dari 20. 11 × 5 = 55 dan 20 × 5 = 100, jadi 55%. Sekarang coba soalmu.'],
       hintVisual: { type: 'tabelDua', judul: 'Ubah menjadi per seratus', baris: [{ label: 'Bagian', ns: [n, null] }, { label: 'Semuanya', ns: [d, 100] }] },
     };
   }
@@ -254,7 +254,7 @@ function genZona(): Soal {
   if (Math.random() < 0.6) return {
     node: 'u3z', kind: 'jamKeMenitDes', prompt: dm(x) + ' jam sama dengan berapa menit?', visual: null, answer: ans,
     choices: susun(ans, [{ v: u * 60 + Number(dsk), why: 'Angka di belakang koma bukan menit. ' + dm(x % 1000) + ' jam berarti ' + dm(x % 1000) + ' × 60 menit.' }, { v: x / 10, why: '1 jam ada 60 menit, bukan 100 menit.' }, u ? { v: u * 60, why: 'Bagian di belakang komanya belum dihitung.' } : { v: 60, why: 'Itu satu jam penuh.' }, { v: ans + 15, why: 'Hitung lagi ' + dm(x % 1000) + ' × 60.' }].filter((c) => c.v !== ans), 4, { fmt: (v) => v + ' menit' }),
-    hints: ['1 jam ada 60 menit.', 'Pisahkan jam yang utuh dan bagian di belakang komanya.', 'Lihat model batang. Satu jam dibagi menjadi 4 bagian, masing-masing 15 menit.', (u ? u + ' jam = ' + u * 60 + ' menit. ' : '') + 'Hitung ' + dm(x % 1000) + ' dari 60 menit.', 'Contoh: 3,5 jam = 3 jam ditambah setengah jam, yaitu 180 + 30 = 210 menit. Sekarang coba soalmu.'],
+    hints: ['1 jam ada 60 menit.', 'Pisahkan jam yang utuh dan bagian di belakang komanya.', ans === 15 ? 'Lihat model batang. Satu jam dibagi menjadi 4 bagian sama besar.' : 'Lihat model batang. Satu jam dibagi menjadi 4 bagian, masing-masing 15 menit.', (u ? u + ' jam = ' + u * 60 + ' menit. ' : '') + 'Hitung ' + dm(x % 1000) + ' dari 60 menit.', 'Contoh: 3,5 jam = 3 jam ditambah setengah jam, yaitu 180 + 30 = 210 menit. Sekarang coba soalmu.'],
     hintVisual: { type: 'model', total: 60, bagian: [15, 15, 15, 15] },
   };
   return {
