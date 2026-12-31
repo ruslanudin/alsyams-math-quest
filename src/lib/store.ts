@@ -210,7 +210,7 @@ export function posisi(S: State): { id: string; nama: string; pulau: number } {
     if (!misiSelesai(S, P.no) && (akhir || !zs.every((z) => terlampaui(S, z)))) return { id: 'misi', nama: P.misi, pulau: P.no };
   }
   const n = PULAU_ISI.length + 1;
-  return { id: 'gerbang' + n, nama: 'Gerbang ke ' + namaTempat(n) + ' (segera)', pulau: PULAU_ISI.length };
+  return { id: 'gerbang' + n, nama: 'Gerbang ke ' + namaTempat(n, S.profil?.mode) + ' (segera)', pulau: PULAU_ISI.length };
 }
 /** Titik mulai kelima bidang di awal satu pulau. */
 export const mulaiDiPulau = (p: number): Partial<Record<ZonaId, number>> => Object.fromEntries(ELEMEN.map((z) => [z.id, awalBidang(z.id, p)]));

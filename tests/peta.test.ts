@@ -9,7 +9,7 @@ const berkas = [...sumber.matchAll(/from '@\/(gambar\/peta\/[^']+)'/g)].map((m) 
 
 test('setiap pulau di peta punya gambar, dan setiap pulau yang sudah jadi punya jalan dan misi', () => {
   for (const f of berkas) assert.ok(existsSync(f), f.pathname);
-  for (let i = 1; i <= PULAU.length; i++) for (const n of i <= JUMLAH_JADI ? ['i' + i, 'b' + i] : ['p' + i]) assert.match(sumber, new RegExp('peta/' + n + '\\.webp'));
+  for (let i = 1; i <= PULAU.length; i++) for (const n of ['i' + i, 'b' + i]) assert.match(sumber, new RegExp('peta/' + n + '\\.webp'));
   for (let i = 1; i <= JUMLAH_JADI; i++) for (const n of ['u' + i + '-hp', 'u' + i + '-lp', 'm' + i]) assert.match(sumber, new RegExp('peta/' + n + '\\.webp'));
 });
 test('gambar peta di HP tetap ringan: paling banyak 750 KB untuk semuanya', () => {

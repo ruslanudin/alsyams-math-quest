@@ -417,6 +417,6 @@ test('aturan buka Pulau 6: gerbang, tes penempatan, misi, dan lencana', async ()
   St.cekLencana(S);
   for (const k of ['bilangan6', 'aljabar6', 'ukur6', 'geo6', 'data6', 'pemadam', 'pulau6']) assert.ok(S.lencana.includes(k), k);
   assert.equal(St.posisi(S).id, 'gerbang7');
-  assert.match(St.posisi(S).nama, /Samudra Eksponen/);
+  assert.match(St.posisi(S).nama, /Samudra Pasifik/);
   for (const k of Object.keys(St.LENCANA)) { const s = G.lencana(k, 40); assert.ok(s.startsWith('<svg') && !/NaN|undefined/.test(s), k); }
 });

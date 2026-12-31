@@ -17,7 +17,7 @@
 .kini .cap{background:#ffc93d;color:#3b2200}.buka .cap{background:#e3f4e6;color:#14532d}
 /* Tempat yang belum terbuka masih malam. Saat gerbangnya lulus, gambarnya menyala. */
 .kunci .gbr>img:first-child,.kunci .benua{filter:brightness(.4) saturate(.75)}.gbr>img{transition:transform .3s cubic-bezier(.2,.8,.3,1.2),filter .8s}
-.segera .gbr>img:first-child{filter:saturate(.35) brightness(1.02)}
+.segera .gbr>img:first-child,.segera .benua{filter:saturate(.7) brightness(1.02)}
 .kunci .plat,.segera .plat{background:#dcecef}
 .awan1,.awan2{position:absolute;height:auto;width:72%;left:-6%;top:44%;animation:geser 9s ease-in-out infinite alternate}
 .awan2{width:62%;left:auto;right:-8%;top:25%;animation-duration:12s;animation-direction:alternate-reverse}

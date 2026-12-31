@@ -11,9 +11,12 @@ import b3 from '@/gambar/peta/b3.webp';
 import b4 from '@/gambar/peta/b4.webp';
 import b5 from '@/gambar/peta/b5.webp';
 import b6 from '@/gambar/peta/b6.webp';
-import p7 from '@/gambar/peta/p7.webp';
-import p8 from '@/gambar/peta/p8.webp';
-import p9 from '@/gambar/peta/p9.webp';
+import i7 from '@/gambar/peta/i7.webp';
+import b7 from '@/gambar/peta/b7.webp';
+import i8 from '@/gambar/peta/i8.webp';
+import b8 from '@/gambar/peta/b8.webp';
+import i9 from '@/gambar/peta/i9.webp';
+import b9 from '@/gambar/peta/b9.webp';
 import h1 from '@/gambar/peta/u1-hp.webp';
 import h2 from '@/gambar/peta/u2-hp.webp';
 import h3 from '@/gambar/peta/u3-hp.webp';
@@ -44,7 +47,7 @@ import kapten from '@/gambar/kapten.webp';
 import type { Mode } from './jalur.ts';
 
 const s = (x: { src: string }) => x.src, u = (x: { src: string }) => 'url("' + x.src + '")';
-const PULAU3D = [i1, i2, i3, i4, i5, i6, p7, p8, p9].map(s), BENUA3D = [b1, b2, b3, b4, b5, b6].map(s);
+const PULAU3D = [i1, i2, i3, i4, i5, i6, i7, i8, i9].map(s), BENUA3D = [b1, b2, b3, b4, b5, b6, b7, b8, b9].map(s);
 /** Gambar tempat nomor `no`: benua di Jalur Dunia, pulau di dua jalur lainnya. Peta Jalur Gabungan menampilkan benuanya di samping pulaunya. */
 export const gambarTempat = (no: number, mode?: Mode) => (mode === 'dunia' && BENUA3D[no - 1]) || PULAU3D[no - 1];
 export const adaBenua = (no: number) => no <= BENUA3D.length;

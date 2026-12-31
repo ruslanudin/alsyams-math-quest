@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { hapusAktif, jadikanAktif, pilihPemain } from '@/lib/kunci.ts';
 import { TARGET_DETIK, baru, capaiTarget, muat, simpan, today, type Profil, type State } from '@/lib/store.ts';
+import type { Mode } from '@/lib/jalur.ts';
 import { polaDariUji } from '@/lib/pola.ts';
 import { ucap } from '@/lib/suara.ts';
 import { BEKAL } from '@/lib/bekal.ts';
@@ -52,6 +53,8 @@ export interface PropsGame {
   mulai: 'lanjut' | 'pemain' | 'baru';
   /** Kelas yang sudah dipilih di halaman awal, supaya pemain baru tidak memilih dua kali. */
   kelas?: number;
+  /** Jalur yang sudah dipilih di halaman awal. Hanya untuk pemain baru, pemain lama tetap di jalurnya. */
+  jalur?: Mode;
   akun: AksesAkun | null;
 }
 type LayarGame = Exclude<Layar, 'sambut'>;
@@ -61,11 +64,11 @@ const layarAwal = (S: State): LayarGame => (!S.profil ? 'kenalan' : !S.tes ? 'te
 /** Membuka pemain aktif. Catatan jebakan pemain lama diisi dari uji awalnya. */
 const buka = (): State => { const S = muat(); polaDariUji(S); return S; };
 
-export default function Game({ keluar, mulai, kelas, akun }: PropsGame) {
+export default function Game({ keluar, mulai, kelas, jalur, akun }: PropsGame) {
   // Komponen ini hanya dimuat di browser (lihat App.tsx), jadi kemajuan bisa langsung dibaca dari localStorage.
   const [S, setS] = useState<State>(buka);
   const ref = useRef<State>(S);
-  const [nav, setNav] = useState<{ layar: LayarGame; data: Record<string, unknown>; k: number }>(() => ({ layar: mulai === 'pemain' ? 'pemain' : mulai === 'baru' ? 'kenalan' : layarAwal(S), data: mulai === 'baru' && kelas ? { kelas } : {}, k: 0 }));
+  const [nav, setNav] = useState<{ layar: LayarGame; data: Record<string, unknown>; k: number }>(() => ({ layar: mulai === 'pemain' ? 'pemain' : mulai === 'baru' ? 'kenalan' : layarAwal(S), data: mulai === 'baru' ? { ...(kelas && { kelas }), ...(jalur && { mode: jalur }) } : {}, k: 0 }));
   const navRef = useRef(nav);
   navRef.current = nav;
   const [pesan, setPesan] = useState<string | null>(null);

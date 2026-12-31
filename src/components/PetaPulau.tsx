@@ -2,7 +2,7 @@
 import { AWAN, BALON, adaBenua, gambarTempat } from '@/lib/gambarPeta.ts';
 import type { Mode } from '@/lib/jalur.ts';
 import * as A from '@/lib/seni.ts';
-import { TEMPAT, namaTempat } from '@/lib/tempat.ts';
+import { SEMUA_TEMPAT, namaTempat } from '@/lib/tempat.ts';
 import { Svg } from './Gambar.tsx';
 import s from './Peta3D.module.css';
 
@@ -51,7 +51,7 @@ export function PetaPulau({ mode, status, kini, onPilih, onKunci }: {
               </span>
               <span className={s.plat}>
                 <b>{no}. {nama}</b>
-                <span className={s.kls}>{P.k}{TEMPAT[i] ? ' · ' + TEMPAT[i].topik : ''}</span>
+                <span className={s.kls}>{P.k} · {SEMUA_TEMPAT[i].topik}</span>
                 <span className={s.rinci}>{P.isi}</span>
                 <span className={s.cap}>{bisa ? null : <Svg html={A.icon(st === 'kunci' ? 'lock' : 'clock', 13)} />}{LABEL[st]}</span>
               </span>
