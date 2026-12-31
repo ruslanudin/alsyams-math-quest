@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react';
 import { daftarPemain, dengarSimpan, type Pemain } from '@/lib/kunci.ts';
+import type { Mode } from '@/lib/jalur.ts';
 import { AKUN_ADA, bacaSesi, dengarSesi } from '@/lib/sesi.ts';
 import * as A from '@/lib/seni.ts';
 import { siapDitekan } from '@/lib/siaga.ts';
@@ -14,7 +15,7 @@ import type { PropsAkun } from './akun/Akun.tsx';
 /** Halaman awal tampil langsung dari server. Permainan dan mesin soalnya baru diunduh saat dibutuhkan. */
 export default function App() {
   const [Game, setGame] = useState<ComponentType<PropsGame> | null>(null);
-  const [main, setMain] = useState<Pick<PropsGame, 'mulai' | 'kelas'> | null>(null);
+  const [main, setMain] = useState<Pick<PropsGame, 'mulai' | 'kelas' | 'jalur'> | null>(null);
   const [gagal, setGagal] = useState(false);
   const [pemain, setPemain] = useState<Pemain[]>([]);
   const unduhan = useRef<Promise<void> | null>(null);
@@ -38,7 +39,7 @@ export default function App() {
   const unduh = useCallback(() => {
     unduhan.current ??= import('./Game.tsx').then((m) => { setGame(() => m.default); }, () => { unduhan.current = null; setGagal(true); });
   }, []);
-  const masuk = useCallback((mulai: Tujuan, kelas?: number) => { setGagal(false); unduh(); setMain({ mulai, kelas }); try { window.scrollTo(0, 0); } catch { /* abaikan */ } }, [unduh]);
+  const masuk = useCallback((mulai: Tujuan, kelas?: number, jalur?: Mode) => { setGagal(false); unduh(); setMain({ mulai, kelas, jalur }); try { window.scrollTo(0, 0); } catch { /* abaikan */ } }, [unduh]);
   const keluar = useCallback(() => { setPemain(daftarPemain()); setMain(null); try { window.scrollTo(0, 0); } catch { /* abaikan */ } }, []);
 
   const bukaAkun = useCallback((mulai: PropsAkun['mulai']) => {
@@ -104,10 +105,10 @@ export default function App() {
   if (surat && !main) return <surat.T kelas={surat.kelas} tutup={tutupTantang} />;
   if (!main) return (
     <>
-      <Landing pemain={pemain} akun={AKUN_ADA ? { masuk: !!sesi, buka: bukaAkun } : null} onMulai={(m, kelas) => (m === 'pemain' && sesi && AKUN_ADA ? bukaAkun('anak') : masuk(m, kelas))} />
+      <Landing pemain={pemain} akun={AKUN_ADA ? { masuk: !!sesi, buka: bukaAkun } : null} onMulai={(m, kelas, jalur) => (m === 'pemain' && sesi && AKUN_ADA ? bukaAkun('anak') : masuk(m, kelas, jalur))} />
       {pesan ? <div className="toast" role="status">{pesan}</div> : null}
     </>
   );
   if (Game) return <Game keluar={keluar} akun={AKUN_ADA ? { masuk: !!sesi, buka: bukaAkun } : null} {...main} />;
-  return muatLagi('Menyiapkan balon…', () => masuk(main.mulai, main.kelas));
+  return muatLagi('Menyiapkan balon…', () => masuk(main.mulai, main.kelas, main.jalur));
 }

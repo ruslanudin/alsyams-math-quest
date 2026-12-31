@@ -1,4 +1,4 @@
-/* Isi halaman awal: soal di layar pertama, contoh Detektif Kesalahan, misi, dan peta dua jalur.
+/* Isi halaman awal: soal di layar pertama, contoh Detektif Kesalahan, misi, dan pilihan tiga jalur.
    Berkas ini sengaja tidak mengimpor mesin soal, supaya halaman awal tetap ringan. Dijaga oleh tests/awal.test.ts.
    Pecahan ditulis {a/b}, lalu disusun atas-bawah oleh komponennya. */
 
@@ -48,7 +48,7 @@ export const MISI_AWAL = [
   { g: 'pemadam', n: 'Tangga Pemadam', w: '#f8d3df', t: 'Menghitung jarak ke jendela, memilih tangga, dan memeriksa isi tangki.' },
 ] as const;
 
-/** Ruas jalur di bawah peta: [nama, mulai di pulau, sepanjang berapa pulau]. Pulau 7 sampai 9 masih rencana. */
+/** Ruas setiap jalur di bawah petanya: [nama, mulai di pulau, sepanjang berapa pulau]. Pulau 7 sampai 9 masih rencana. */
 export const RUAS_MERDEKA: [string, number, number][] = [['Fase A', 1, 1], ['Fase B', 2, 1], ['Fase C', 3, 1], ['Fase D', 4, 3], ['Fase E', 7, 1], ['Fase F', 8, 2]];
 /** Level tambahan per pulau, dicocokkan dengan mesin soal di tests/awal.test.ts. */
 const TAMBAHAN = [12, 14, 17, 15, 16, 16];
@@ -56,5 +56,5 @@ export const JUMLAH_TAMBAHAN = TAMBAHAN.reduce((a, b) => a + b, 0);
 /** Tantangan per pulau di Jalur Gabungan, tanpa topik yang datang dua kali. */
 const GABUNGAN = [8, 10, 12, 11, 16, 16];
 export const JUMLAH_TANTANGAN = GABUNGAN.reduce((a, b) => a + b, 0);
-export const RUAS_GABUNGAN: [string, number, number][] = [...GABUNGAN.map((n, i): [string, number, number] => ['+' + n + ' tantangan', i + 1, 1]), ['SMA', 7, 3]];
-export const RUAS_DUNIA: [string, number, number][] = [...TAMBAHAN.map((n, i): [string, number, number] => ['+' + n + ' topik', i + 1, 1]), ['SMA', 7, 3]];
+export const RUAS_GABUNGAN: [string, number, number][] = [...GABUNGAN.map((n, i): [string, number, number] => ['+' + n + ' tantangan', i + 1, 1]), ['Segera', 7, 3]];
+export const RUAS_DUNIA: [string, number, number][] = [...TAMBAHAN.map((n, i): [string, number, number] => ['+' + n + ' topik', i + 1, 1]), ['Segera', 7, 3]];

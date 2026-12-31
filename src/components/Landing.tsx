@@ -1,11 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { DUNIA, JUMLAH_JEBAKAN, JUMLAH_TAMBAHAN, JUMLAH_TANTANGAN, KASUS, MISI_AWAL, RUAS_DUNIA, RUAS_GABUNGAN, RUAS_MERDEKA, SOAL_AWAL } from '@/lib/awal.ts';
-import { JALUR_DUNIA, JALUR_GABUNGAN, JALUR_INDONESIA } from '@/lib/jalur.ts';
+import { PILIH_JALUR, namaJalur, type Mode } from '@/lib/jalur.ts';
 import type { Pemain } from '@/lib/kunci.ts';
 import { rayakanBenar } from '@/lib/perayaan.ts';
 import { JUMLAH_JADI, JUMLAH_LEVEL, PULAU } from '@/lib/seni.ts';
-import { TEMPAT } from '@/lib/tempat.ts';
+import { namaTempat } from '@/lib/tempat.ts';
 import papua from '@/gambar/papua.webp';
 import papuaK from '@/gambar/papua-k.webp';
 import sumatra from '@/gambar/sumatra.webp';
@@ -112,33 +112,58 @@ function Detektif() {
   );
 }
 
-function Rute() {
-  const ref = useRef<HTMLDivElement>(null);
+/** Isi setiap jalur di halaman awal: banyak levelnya, tempat yang dijelajahi, dan ruas di bawah petanya. */
+const SEKOLAH = JUMLAH_LEVEL - JUMLAH_TAMBAHAN;
+const JALUR: Record<Mode, { level: number; tempat: string; ruas: [string, number, number][]; warna: string; akhiran: string }> = {
+  nasional: { level: SEKOLAH, tempat: JUMLAH_JADI + ' pulau', ruas: RUAS_MERDEKA, warna: s.m, akhiran: '' },
+  padu: { level: SEKOLAH + JUMLAH_TANTANGAN, tempat: JUMLAH_JADI + ' pulau dan ' + JUMLAH_JADI + ' benua', ruas: RUAS_GABUNGAN, warna: s.p, akhiran: ' dunia' },
+  dunia: { level: JUMLAH_LEVEL, tempat: JUMLAH_JADI + ' benua', ruas: RUAS_DUNIA, warna: s.c, akhiran: ' lanjutan' },
+};
+/** Dua gambar kecil di kartu jalur, supaya bedanya terlihat sebelum dibaca. */
+const CONTOH: Record<Mode, [{ src: string }, { src: string }]> = { nasional: [sumatraK, papuaK], padu: [baliK, b2], dunia: [b1, b6] };
+
+/** Pilihan tiga jalur. Peta di bawahnya mengikuti jalur yang dipilih: pulau, benua, atau keduanya. */
+function Jalur({ jalur, onPilih, onMulai }: { jalur: Mode; onPilih: (m: Mode) => void; /** Kosong kalau perangkat ini sudah punya pemain, karena jalurnya sudah dipilih. */ onMulai?: () => void }) {
+  const ref = useRef<HTMLDivElement>(null), J = JALUR[jalur];
   const geser = (d: number) => ref.current?.scrollBy({ left: d * 580, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-  const ruas = (R: [string, number, number][], nama: string, k: string) => R.map(([t, a, n]) => (
-    <div key={nama + t} className={kls(s.ruas, k, a > JUMLAH_JADI && s.nanti)} style={{ gridColumn: a + ' / span ' + n }}>{nama} {t}</div>
-  ));
   return (
-    <section className={s.rute} id="rute">
-      <div className={kls(s.isi, s.jdl, s.jdlrute)}>
-        <div><h2>Satu rute, tiga jalur</h2>
-          <p>{JALUR_INDONESIA} mengikuti Capaian Pembelajaran nasional. {JALUR_GABUNGAN} langsung meneruskan setiap topik ke tantangan dunianya, {JUMLAH_TANTANGAN} level tanpa topik berulang. {JALUR_DUNIA} memuat semuanya, ditambah {JUMLAH_TAMBAHAN} topik lanjutan.</p></div>
-        <div className={s.panah}><button onClick={() => geser(-1)} aria-label="Pulau sebelumnya">←</button><button onClick={() => geser(1)} aria-label="Pulau berikutnya">→</button></div>
-      </div>
-      <div className={s.geser} ref={ref} tabIndex={0} role="group" aria-label="Rute sembilan pulau">
-        <div className={s.rel}>
-          {PULAU.map((p, i) => (
-            <article key={p.n} className={kls(s.kp, i >= JUMLAH_JADI && s.nanti)} style={{ gridColumn: i + 1 }}>
-              <span className={s.gbrkp}><img src={KECIL[i].src} alt="" loading="lazy" width={272} height={272} />{BENUA[i] ? <img className={s.benua} src={BENUA[i].src} alt="" loading="lazy" width={476} height={482} /> : null}</span>
-              <h3>{p.n}</h3><p className={s.kl}>{p.k}{i >= JUMLAH_JADI ? ', segera' : ''}</p>{TEMPAT[i] ? <p>{JALUR_DUNIA}: <b>{TEMPAT[i].benua}</b></p> : null}<p>{p.isi}</p>
-            </article>
+    <section className={s.rute} id="jalur">
+      <div className={kls(s.isi, s.jdl)}>
+        <h2 id="jdljalur">Tiga jalur, pilih yang cocok</h2>
+        <div className={s.jalur3} role="group" aria-labelledby="jdljalur">
+          {PILIH_JALUR.map(([m, d]) => (
+            <button key={m} className={kls(s.kartu, JALUR[m].warna)} aria-pressed={m === jalur} onClick={() => onPilih(m)}>
+              <span className={s.duagbr}>{CONTOH[m].map((g) => <img key={g.src} src={g.src} alt="" loading="lazy" width={240} height={240} />)}</span>
+              <span className={s.isikartu}><b>{namaJalur(m)}</b><span>{d}.</span><small>{JALUR[m].level} level, {JALUR[m].tempat}</small></span>
+            </button>
           ))}
-          {ruas(RUAS_MERDEKA, 'Indonesia', s.m)}
-          {ruas(RUAS_GABUNGAN, 'Gabungan', s.p)}
-          {ruas(RUAS_DUNIA, JALUR_DUNIA, s.c)}
         </div>
       </div>
-      <p className={kls(s.isi, s.ket)}>Pulau dan benua disusun menurut topik matematika, bukan menurut letaknya di peta. Tempat untuk SMA masih dibangun.</p>
+      <div className={kls(s.isi, s.jdlrute)}>
+        <h3 aria-live="polite">Rute {namaJalur(jalur)}</h3>
+        <div className={s.panah}><button onClick={() => geser(-1)} aria-label="Tempat sebelumnya">←</button><button onClick={() => geser(1)} aria-label="Tempat berikutnya">→</button></div>
+      </div>
+      <div className={s.geser} ref={ref} tabIndex={0} role="group" aria-label={'Rute ' + namaJalur(jalur) + ', sembilan tempat'}>
+        <div className={s.rel}>
+          {PULAU.map((p, i) => {
+            const nanti = i >= JUMLAH_JADI, benua = jalur !== 'nasional' && !nanti;
+            return (
+              <article key={p.n} className={kls(s.kp, nanti && s.nanti)} style={{ gridColumn: i + 1 }}>
+                <span className={s.gbrkp}>
+                  {jalur === 'dunia' && benua ? <img className={s.utamabenua} src={BENUA[i].src} alt="" loading="lazy" width={476} height={482} /> : <img src={KECIL[i].src} alt="" loading="lazy" width={272} height={272} />}
+                  {jalur === 'padu' && benua ? <img className={s.benua} src={BENUA[i].src} alt="" loading="lazy" width={476} height={482} /> : null}
+                </span>
+                <h3>{namaTempat(i + 1, jalur)}</h3><p className={s.kl}>{p.k}{nanti ? ', segera' : ''}</p><p>{p.isi}</p>
+              </article>
+            );
+          })}
+          {J.ruas.map(([t, a, n]) => <div key={jalur + a} className={kls(s.ruas, J.warna, a > JUMLAH_JADI && s.nanti)} style={{ gridColumn: a + ' / span ' + n }}>{t}{a > JUMLAH_JADI ? '' : J.akhiran}</div>)}
+        </div>
+      </div>
+      <div className={kls(s.isi, s.kakirute)}>
+        {onMulai ? <button className={kls(s.tbl, s.kuning)} onClick={onMulai}>Mulai di {namaJalur(jalur)}</button> : null}
+        <p>Tempatnya disusun menurut topik matematika, bukan letaknya di peta.</p>
+      </div>
     </section>
   );
 }
@@ -149,12 +174,13 @@ const TANYA: [string, string][] = [
   ['Apakah anak perlu akun?', 'Tidak. Anak langsung bermain, dan kemajuannya disimpan di browser perangkat itu. Karena itu, kemajuan belum ikut berpindah ke perangkat lain.'],
   ['Apa yang gratis?', 'Uji awal lengkap dengan pembahasannya, Bab 1 di kelas yang dipilih anak, dan satu teka-teki setiap hari. Bab berikutnya, kelas lain, dan semua misi ada di versi lengkap, yang sedang disiapkan.'],
   ['Mulai dari pulau mana?', 'Uji awal menentukan titik mulai anak di setiap bidang. Hasilnya bisa dibuka lagi, lengkap dengan pembahasannya.'],
+  ['Jalur mana yang cocok untuk anak?', 'Jalur Indonesia cocok untuk mengikuti pelajaran di sekolah. Jalur Dunia untuk materi yang dipelajari anak di banyak negara. Jalur Gabungan memuat keduanya, dan topik yang sama cukup sekali. Bab 1 bisa dicoba gratis di semua jalur.'],
   ['Bagaimana untuk kelas 10 sampai 12?', 'Belum bisa dimainkan. Tiga tempat untuk SMA sudah ada di peta dan masih dibangun.'],
   ['Apakah ini produk resmi Kurikulum Merdeka?', 'Bukan. Aplikasinya dibuat mandiri dengan acuan Capaian Pembelajaran Kurikulum Merdeka. Semua soal, gambar, dan penjelasannya dibuat khusus untuk aplikasi ini.'],
   ['Perangkat apa yang dipakai?', 'HP, tablet, atau laptop dengan browser. Tidak ada yang perlu dipasang.'],
 ];
 
-const BAGIAN: [string, string][] = [['#rute', 'Rute'], ['#detektif', 'Detektif'], ['#misi', 'Misi'], ['#orangtua', 'Orang tua']];
+const BAGIAN: [string, string][] = [['#jalur', 'Jalur'], ['#detektif', 'Detektif'], ['#misi', 'Misi'], ['#orangtua', 'Orang tua']];
 /** Menu di layar HP. Memakai <details>, jadi tetap terbuka walaupun skripnya belum selesai diunduh. */
 function Menu({ akun }: { akun: AksesAkun | null }) {
   const ref = useRef<HTMLDetailsElement>(null);
@@ -176,13 +202,15 @@ function Menu({ akun }: { akun: AksesAkun | null }) {
 }
 
 export type Tujuan = 'lanjut' | 'pemain' | 'baru';
-export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?: number) => void; pemain: Pemain[]; akun: AksesAkun | null }) {
+export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?: number, jalur?: Mode) => void; pemain: Pemain[]; akun: AksesAkun | null }) {
   const aktif = pemain.find((p) => p.aktif), ada = pemain.length > 0;
   // Kelas pilihan pengunjung, atau kelas pemain yang aktif. Selama belum ada, soal kelas 5 tampil sebagai contoh saja.
   const [pilihan, setPilihan] = useState<number | null>(null);
   const terpilih = pilihan ?? (aktif && SOAL_AWAL[aktif.kelas] ? aktif.kelas : null), kelas = terpilih ?? 5;
   const Q = SOAL_AWAL[kelas], P = PULAU[Q.pulau - 1], W = DUNIA[Q.pulau - 1], gbr = BESAR[W.g];
-  const mulai = (k: number | null) => onMulai(aktif ? 'lanjut' : ada ? 'pemain' : 'baru', k ?? undefined);
+  // Jalur yang ditekan pengunjung ikut ke layar kenalan. Selama belum ada yang ditekan, petanya menampilkan Jalur Indonesia.
+  const [jalur, setJalur] = useState<Mode | null>(null);
+  const mulai = (k: number | null, j = jalur) => onMulai(aktif ? 'lanjut' : ada ? 'pemain' : 'baru', k ?? undefined, j ?? undefined);
   const ajakan = aktif ? (aktif.nama ? 'Lanjut sebagai ' + aktif.nama : 'Lanjutkan petualangan') : ada ? 'Pilih pemain' : 'Mulai petualangan';
   const siap = useRef(new Set<string>());
   const siapkan = (k: number) => { const u = BESAR[DUNIA[SOAL_AWAL[k].pulau - 1].g].src; if (!siap.current.has(u)) { siap.current.add(u); new Image().src = u; } };
@@ -206,7 +234,7 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
               {ada ? (
                 <div className={s.aksi}>
                   <button className={s.tbl} onClick={() => mulai(null)}><span className={s.potong}>{ajakan}</span></button>
-                  <button className={kls(s.tbl, s.kedua)} onClick={() => onMulai(aktif ? 'pemain' : 'baru')}>{aktif ? 'Ganti pemain' : 'Pemain baru'}</button>
+                  <button className={kls(s.tbl, s.kedua)} onClick={() => onMulai(aktif ? 'pemain' : 'baru', undefined, jalur ?? undefined)}>{aktif ? 'Ganti pemain' : 'Pemain baru'}</button>
                   {akun && !akun.masuk ? <p className={s.ajak}>Kemajuan {aktif?.nama || 'anak'} baru ada di perangkat ini. <button onClick={() => akun.buka('daftar')}>Simpan ke akun</button></p> : null}
                 </div>
               ) : <p className={s.sub}>Pilih kelas anak, lalu jawab satu soal yang ada di pulaunya. Uji awal dan Bab 1 di kelasnya gratis, tanpa akun.</p>}
@@ -225,6 +253,8 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
           </div>
         </section>
 
+        <Jalur jalur={jalur ?? 'nasional'} onPilih={setJalur} onMulai={ada ? undefined : () => mulai(pilihan, jalur ?? 'nasional')} />
+
         <section className={s.angka}>
           <div className={s.isi}>
             <p><b>{JUMLAH_LEVEL}</b>level permainan</p>
@@ -234,7 +264,6 @@ export function Landing({ onMulai, pemain, akun }: { onMulai: (m: Tujuan, kelas?
           </div>
         </section>
 
-        <Rute />
         <Detektif />
 
         <section className={s.misi} id="misi">

@@ -56,7 +56,7 @@ export function Kurikulum() {
       <div className="wrap">
         <Kembali ke={() => (data.dari === 'ortu' ? go('ortu') : data.dari === 'pulau' ? go('pulau', { pulau }) : go('dunia'))} judul="Peta jalur belajar" />
         <div className="card">
-          <p className="pengantar">{padu ? <>Di {JALUR_GABUNGAN}, setiap topik sekolah langsung diteruskan ke tantangan dunianya. Topik yang datang dua kali cukup sekali.</> : <>{JALUR_DUNIA} memuat semua level {JALUR_INDONESIA}, ditambah level yang melangkah lebih jauh.</>}</p>
+          <p className="pengantar">{padu ? <>Di {JALUR_GABUNGAN}, setiap topik sekolah langsung diteruskan ke tantangan dunianya. Topik yang datang dua kali cukup sekali.</> : <>{JALUR_INDONESIA} dan {JALUR_DUNIA} punya dasar yang sama. {JALUR_DUNIA} lalu melangkah lebih jauh dengan topik lanjutan.</>}</p>
           <DuaRel S={S} pilih={pulau} onPilih={(p) => { setPulau(p); setLihat(null); }} />
         </div>
         {padu ? (

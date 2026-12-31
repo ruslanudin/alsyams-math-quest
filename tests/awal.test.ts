@@ -5,8 +5,10 @@ import * as A from '../src/lib/awal.ts';
 import * as E from '../src/lib/engine.ts';
 import { POLA } from '../src/lib/pola.ts';
 import { FASE } from '../src/lib/kurikulum.ts';
-import { JUMLAH_JADI } from '../src/lib/seni.ts';
+import { JUMLAH_JADI, JUMLAH_LEVEL } from '../src/lib/seni.ts';
 import { tantangan } from '../src/lib/gabungan.ts';
+import { PILIH_JALUR } from '../src/lib/jalur.ts';
+import { baru, ruteZona, type State } from '../src/lib/store.ts';
 import { SIAGA } from '../src/lib/siaga.ts';
 
 const kunci = (k: number) => A.SOAL_AWAL[k].jawab.filter((j) => !j.alasan).map((j) => j.t);
@@ -42,6 +44,13 @@ test('ruas kurikulum menutup sembilan pulau dan cocok dengan peta kurikulum', ()
   assert.equal(A.JUMLAH_TANTANGAN, E.ZONA.reduce((n, z) => n + tantangan(z).length, 0));
   assert.equal(A.JUMLAH_TAMBAHAN, E.NODES.filter((n) => n.bonus).length);
   assert.equal(A.DUNIA.length, JUMLAH_JADI);
+});
+test('banyak level di kartu ketiga jalur sama dengan isi rutenya, dan ketiganya tampil di halaman awal', () => {
+  const isi = (mode: string) => { const S = { ...baru(), profil: { nama: 'Dina', kelas: 1, mode, minat: 'game' } } as State; return E.ZONA.reduce((n, z) => n + ruteZona(S, z).length, 0); };
+  const sekolah = JUMLAH_LEVEL - A.JUMLAH_TAMBAHAN;
+  assert.deepEqual(PILIH_JALUR.map(([m]) => isi(m)), [sekolah, sekolah + A.JUMLAH_TANTANGAN, JUMLAH_LEVEL]);
+  const tsx = readFileSync(new URL('../src/components/Landing.tsx', import.meta.url), 'utf8');
+  assert.match(tsx, /PILIH_JALUR\.map/); assert.match(tsx, /namaTempat\(i \+ 1, jalur\)/);
 });
 test('gambar yang dipakai halaman awal ada, dan gaya halaman awal memakai light-dark() hanya di dalam @supports', () => {
   const tsx = readFileSync(new URL('../src/components/Landing.tsx', import.meta.url), 'utf8');
