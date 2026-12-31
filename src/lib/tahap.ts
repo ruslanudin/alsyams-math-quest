@@ -45,7 +45,7 @@ export const TAHAP: Partial<Record<NodeId, () => Omit<Tahap, 'node'>>> = {
     const x = ri(2, 4), y = ri(1, 3);
     return { cerita: `${pick(NAMA)} membuat ${x} segitiga dan ${y} persegi dari batang korek. Setiap sisi satu batang, dan semua bangun terpisah.`, langkah: [
       L(`Berapa batang untuk ${x} segitiga?`, 3 * x, `Satu segitiga punya 3 sisi. Lompat 3 sebanyak ${x} kali.`, [[x + 3, 'Setiap segitiga perlu 3 batang, jadi lompat 3 berkali-kali.'], [4 * x, 'Segitiga punya 3 sisi, bukan 4.']], { post: ' batang' }),
-      L(`Berapa batang untuk ${y} persegi?`, 4 * y, `Satu persegi punya 4 sisi. Lompat 4 sebanyak ${y} kali.`, [[y + 4, 'Setiap persegi perlu 4 batang.'], [3 * y, 'Persegi punya 4 sisi, bukan 3.']], { post: ' batang' }),
+      L(`Berapa batang untuk ${y} persegi?`, 4 * y, y === 1 ? 'Tunjuk sisi persegi itu satu per satu. Setiap sisi memakai satu batang.' : `Satu persegi punya 4 sisi. Lompat 4 sebanyak ${y} kali.`, [[y + 4, 'Setiap persegi perlu 4 batang.'], [3 * y, 'Persegi punya 4 sisi, bukan 3.']], { post: ' batang' }),
       L('Berapa batang semuanya?', 3 * x + 4 * y, 'Gabungkan kedua hasil tadi.', [[x + y, 'Itu banyak bangunnya. Kita menghitung batangnya.']], { post: ' batang' }),
     ], akhir: 'Banyak batang sama dengan banyak semua sisi bangunnya.' };
   },

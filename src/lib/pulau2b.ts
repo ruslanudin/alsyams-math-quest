@@ -55,7 +55,7 @@ function genBulat(): Soal {
       node: 'b2r', kind: 'mungkinAsal', prompt: 'Sebuah bilangan dibulatkan ke ' + NAMA_BASIS[b] + ' terdekat menjadi ' + fmtN(T) + '. Mana yang mungkin bilangan awalnya?', visual: null, answer: ans,
       choices: susun(ans, luar.map((v) => ({ v, why: fmtN(v) + ' lebih dekat ke ' + fmtN(bulat(v, b)) + (v === T + h ? ', karena yang tepat di tengah dibulatkan ke atas.' : '.') })), 4, { fmt: N1 }),
       hints: ['Kita bekerja mundur: hasil pembulatannya sudah diketahui.', 'Bulatkan setiap pilihan ke ' + NAMA_BASIS[b] + ' terdekat, lalu lihat mana yang cocok.', 'Lihat garis bilangan di sekitar ' + fmtN(T) + '. Bilangan yang dekat dengannya ada di sekitar titik itu.',
-        'Bilangan awalnya paling kecil ' + fmtN(T - h) + ' dan harus kurang dari ' + fmtN(T + h) + '.', 'Contoh: 48, 51, dan 54 semuanya dibulatkan ke puluhan terdekat menjadi 50. Sekarang coba soalmu.'],
+        (ans === T - h ? 'Bilangan yang tepat di tengah dibulatkan ke atas. Bilangan mana yang tepat di tengah antara ' + fmtN(T - b) + ' dan ' + fmtN(T) + '?' : 'Bilangan awalnya paling kecil ' + fmtN(T - h) + ' dan harus kurang dari ' + fmtN(T + h) + '.'), 'Contoh: 48, 51, dan 54 semuanya dibulatkan ke puluhan terdekat menjadi 50. Sekarang coba soalmu.'],
       hintVisual: { type: 'garisN', lo: T - b, hi: T + b, step: b / 10, label: b, tanda: [T] },
     };
   }
@@ -262,7 +262,7 @@ function genLiter(): Soal {
     return {
       node: 'u2m', kind: 'bacaUkur', prompt: 'Berapa mililiter air di gelas ukur ini?', visual: { type: 'gelasUkur', ml: ans, maks, step, label }, answer: ans,
       choices: susun(ans, [{ v: ans + step, why: 'Kelebihan satu garis. Lihat permukaan airnya lurus dari samping.' }, { v: ans - step, why: 'Kurang satu garis. Lihat permukaan airnya lurus dari samping.' }, lab && lab !== ans ? { v: lab + (ans - lab) / step, why: 'Satu garis kecil bukan 1 ml. Dari ' + lab + ' ke ' + (lab + label) + ' ada ' + label / step + ' loncatan.' } : null, { v: i, why: 'Itu nomor garisnya. Cari dulu nilai satu garis.' }], 4, { max: maks, fmt: (v) => fmtN(v as number) + ' ml' }),
-      hints: ['Kita membaca tinggi air pada garis-garis gelas ukur.', 'Cari dulu nilai satu garis kecil. Lihat dua bilangan yang tertulis berdekatan.', 'Lihat garis bantu di permukaan air.', 'Dari 0 ke ' + label + ' ada ' + label / step + ' loncatan, jadi setiap loncatan bernilai ' + step + ' ml.', 'Contoh: kalau setiap garis bernilai 25 ml dan air ada di garis ke-3, isinya 75 ml. Sekarang coba soalmu.'],
+      hints: ['Kita membaca tinggi air pada garis-garis gelas ukur.', 'Cari dulu nilai satu garis kecil. Lihat dua bilangan yang tertulis berdekatan.', 'Lihat garis bantu di permukaan air.', (ans === label ? 'Permukaan airnya tepat di garis yang ada bilangannya. Baca bilangan itu.' : 'Dari 0 ke ' + label + ' ada ' + label / step + ' loncatan, jadi setiap loncatan bernilai ' + step + ' ml.'), 'Contoh: kalau setiap garis bernilai 25 ml dan air ada di garis ke-3, isinya 75 ml. Sekarang coba soalmu.'],
       hintVisual: { type: 'gelasUkur', ml: ans, maks, step, label, bantu: true },
     };
   }
@@ -287,7 +287,7 @@ function genLiter(): Soal {
     return {
       node: 'u2m', kind: 'kiraIsi', prompt: 'Isi ' + benda + ' kira-kira …', visual: null, answer: v,
       choices: susunP({ v, label: ml(v), why: null }, lain.map((x) => ({ v: x, label: ml(x), why: x > v ? 'Terlalu banyak. Bandingkan dengan botol air 1 liter.' : 'Terlalu sedikit. Satu sendok teh saja 5 ml.' }))),
-      hints: ['Bayangkan bendanya, lalu bayangkan mengisinya dengan air.', 'Ingat dua patokan: satu sendok teh sekitar 5 ml, dan satu botol besar air sekitar 1 liter.', 'Lihat gelas ukur 1 liter ini. Apakah ' + benda + ' memuat lebih banyak atau lebih sedikit?', 'Coret pilihan yang jelas tidak masuk akal, lalu bandingkan yang tersisa.', 'Contoh: satu kaleng minuman kira-kira 330 ml, bukan 330 liter. Sekarang coba soalmu.'],
+      hints: ['Bayangkan bendanya, lalu bayangkan mengisinya dengan air.', (v === 5 ? 'Ingat dua patokan: satu gelas minum sekitar 200 ml, dan satu botol besar air sekitar 1 liter. Berapa banyak sendok teh untuk mengisi satu gelas?' : 'Ingat dua patokan: satu sendok teh sekitar 5 ml, dan satu botol besar air sekitar 1 liter.'), 'Lihat gelas ukur 1 liter ini. Apakah ' + benda + ' memuat lebih banyak atau lebih sedikit?', 'Coret pilihan yang jelas tidak masuk akal, lalu bandingkan yang tersisa.', 'Contoh: satu kaleng minuman kira-kira 330 ml, bukan 330 liter. Sekarang coba soalmu.'],
       hintVisual: { type: 'gelasUkur', ml: 1000, maks: 1000, step: 100, label: 500 },
     };
   }

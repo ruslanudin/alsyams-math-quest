@@ -127,7 +127,7 @@ function genB31(): Soal {
       node: 'b31', kind: 'nilaiAngka6', prompt: 'Pada bilangan ' + fmtN(n) + ', angka ' + x + ' bernilai berapa?', visual: { type: 'nilaiTempat3', ns: [n] }, answer: nilai,
       choices: susun(nilai, [...lain.map((v) => ({ v, why: 'Angka ' + x + ' tidak berada di tempat itu. Hitung tempatnya dari kanan.' })), { v: x, why: 'Itu angkanya saja. Nilainya tergantung tempatnya.' }], 4, { max: 1000000, fmt: fmtV }),
       hints: ['Nilai sebuah angka tergantung tempatnya.', 'Hitung tempatnya dari kanan: satuan, puluhan, ratusan, ribuan, puluh ribuan, ratus ribuan.',
-        'Lihat tabel nilai tempat. Cari kolom tempat angka ' + x + ' berada.', 'Angka ' + x + ' ada di kolom ' + TEMPAT6[i] + '. Satu angka di kolom itu bernilai ' + fmtN(10 ** (5 - i)) + '. Kalikan dengan ' + x + '.',
+        'Lihat tabel nilai tempat. Cari kolom tempat angka ' + x + ' berada.', 'Angka ' + x + ' ada di kolom ' + TEMPAT6[i] + '. ' + (x === 1 ? 'Tulis angka itu, lalu ganti semua angka di kanannya dengan 0.' : 'Satu angka di kolom itu bernilai ' + fmtN(10 ** (5 - i)) + '. Kalikan dengan ' + x + '.'),
         contohLain('Contoh: pada 352.814, angka 5 ada di tempat puluh ribuan, jadi nilainya 50.000.')],
       hintVisual: { type: 'nilaiTempat3', ns: [n], sorot: i },
     };
@@ -778,7 +778,7 @@ function genA33(): Soal {
   return {
     node: 'a33', kind: 'rasioTotal', prompt: 'Ada ' + total + ' ' + jenis + '. Rasio ' + A + ' terhadap ' + B + ' adalah ' + rasioT(x, y) + '. Berapa ' + A + '?', visual: { type: 'rasio', grup: [{ warna: 'abu', n: total }], kelompok: x + y }, answer: ans,
     choices: susun(ans, [{ v: y * k, why: 'Itu banyak ' + B + '.' }, { v: total % x === 0 && total / x !== ans ? total / x : null, why: 'Total dibagi ' + (x + y) + ' bagian, bukan ' + x + '.' }, { v: k, why: 'Itu isi satu bagian. ' + besar1(A) + ' punya ' + x + ' bagian.' }, { v: ans + 1, why: 'Hampir! Hitung lagi.' }], 4),
-    hints: ['Rasio ' + rasioT(x, y) + ' membagi semua ' + jenis + ' ke dalam ' + (x + y) + ' bagian sama besar.', 'Berapa isi satu bagian? Bagi ' + total + ' dengan ' + (x + y) + '.', 'Lihat ' + jenis + ' dalam ' + (x + y) + ' kelompok sama besar.', 'Satu bagian berisi ' + k + '. ' + besar1(A) + ' mendapat ' + x + ' bagian.', contohLain('Contoh: 25 permen dengan rasio 2 : 3. Satu bagian 25 : 5 = 5, jadi bagian 2 = 10 permen.')],
+    hints: ['Rasio ' + rasioT(x, y) + ' membagi semua ' + jenis + ' ke dalam ' + (x + y) + ' bagian sama besar.', 'Berapa isi satu bagian? Bagi ' + total + ' dengan ' + (x + y) + '.', 'Lihat ' + jenis + ' dalam ' + (x + y) + ' kelompok sama besar.', x === 1 ? besar1(A) + ' mendapat 1 bagian saja. Berapa isi satu bagian itu?' : 'Satu bagian berisi ' + k + '. ' + besar1(A) + ' mendapat ' + x + ' bagian.', contohLain('Contoh: 25 permen dengan rasio 2 : 3. Satu bagian 25 : 5 = 5, jadi bagian 2 = 10 permen.')],
     hintVisual: { type: 'model', total, bagian: [...Array.from({ length: x }, () => null), ...Array.from({ length: y }, () => k)] },
   };
 }

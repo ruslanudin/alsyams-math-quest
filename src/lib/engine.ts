@@ -316,7 +316,7 @@ function genN3(): Soal {
       'Angka kiri ada di tempat puluhan, angka kanan di tempat satuan. Angka ' + d + ' ada di kiri atau kanan?',
       'Lihat balok untuk ' + n + '. Batang panjang adalah puluhan, kotak kecil adalah satuan.',
       tanyaPuluhan
-        ? 'Angka ' + t + ' ada di tempat puluhan. Satu puluhan bernilai 10. Jadi ' + t + ' puluhan bernilai berapa?'
+        ? 'Angka ' + t + ' ada di tempat puluhan. ' + (t === 1 ? 'Satu puluhan sama banyak dengan berapa satuan?' : 'Satu puluhan bernilai 10. Jadi ' + t + ' puluhan bernilai berapa?')
         : 'Angka ' + s + ' ada di tempat satuan. Satu satuan bernilai 1. Jadi ' + s + ' satuan bernilai berapa?',
       'Contoh: pada ' + n2 + ', angka ' + t2 + ' bernilai ' + t2 * 10 + ' dan angka ' + s2 + ' bernilai ' + s2 + '. Sekarang coba soalmu.',
     ],

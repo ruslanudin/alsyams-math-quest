@@ -1056,7 +1056,7 @@ function genG52(): Soal {
     return {
       node: 'g52', kind: 'bayangan', prompt: 'Tongkat setinggi ' + t1 + ' m punya bayangan ' + s1 + ' m. Pada saat yang sama, bayangan ' + benda + ' ' + s2 + ' m. Berapa meter tinggi ' + benda + '?', visual: vis, answer: t2,
       choices: susunZ(t2, [{ v: ifInt((s2 * s1) / t1), why: 'Perbandingannya terbalik. Tinggi dibanding bayangan harus sama untuk keduanya.' }, { v: s2 - (s1 - t1) > 0 ? s2 - (s1 - t1) : null, why: 'Segitiga sebangun memakai perkalian, bukan selisih.' }, { v: s2, why: 'Itu panjang bayangannya.' }]),
-      hints: ['Sinar matahari membentuk dua segitiga sebangun.', 'Tinggi : bayangan sama untuk tongkat dan untuk ' + benda + '.', 'Lihat gambar: dua segitiga siku-siku dengan sudut yang sama.', 'Bayangan ' + benda + ' ' + m + ' kali bayangan tongkat. Tingginya juga ' + m + ' kali.', contohLain('Contoh: tongkat 1 m bayangan 2 m, bayangan pohon 10 m, maka tinggi pohon 5 m.')],
+      hints: ['Sinar matahari membentuk dua segitiga sebangun.', 'Tinggi : bayangan sama untuk tongkat dan untuk ' + benda + '.', 'Lihat gambar: dua segitiga siku-siku dengan sudut yang sama.', t1 === 1 ? 'Berapa kali panjang bayangan ' + benda + ' dibanding bayangan tongkat? Tingginya juga sebanyak itu kalinya.' : 'Bayangan ' + benda + ' ' + m + ' kali bayangan tongkat. Tingginya juga ' + m + ' kali.', contohLain('Contoh: tongkat 1 m bayangan 2 m, bayangan pohon 10 m, maka tinggi pohon 5 m.')],
       hintVisual: vis,
     };
   }
@@ -1150,7 +1150,7 @@ function genG53(): Soal {
   return {
     node: 'g53', kind: 'syaratKongruen', prompt: 'Ukuran yang sama pada kedua segitiga ditunjukkan di gambar. Syarat kongruen mana yang dipakai?', visual: vis, answer: jenis,
     choices: (['sss', 'sas', 'asa', 'tidak'] as const).map((j) => ({ v: j, label: LABEL_SYARAT[j], why: j === jenis ? null : j === 'tidak' ? 'Ukuran yang diketahui sudah cukup untuk memastikan kongruen.' : j === 'sss' ? 'Tidak ketiga sisinya diketahui.' : j === 'sas' ? 'Periksa: apakah sudutnya diapit oleh dua sisi yang diketahui?' : 'Periksa: apakah sisinya diapit oleh dua sudut yang diketahui?' })),
-    hints: ['Syarat kongruen: tiga sisi, dua sisi dan sudut apitnya, atau dua sudut dan sisi apitnya.', 'Hitung berapa sisi dan berapa sudut yang diketahui.', 'Lihat gambar: perhatikan letak sudut di antara sisi, atau sisi di antara sudut.', 'Tiga sudut saja tidak cukup, karena segitiga bisa sama bentuk tetapi beda ukuran.', contohLain('Contoh: diketahui AB, AC, dan ∠A. ∠A diapit AB dan AC, jadi syaratnya sisi-sudut-sisi.')],
+    hints: ['Syarat kongruen: tiga sisi, dua sisi dan sudut apitnya, atau dua sudut dan sisi apitnya.', 'Hitung berapa sisi dan berapa sudut yang diketahui.', 'Lihat gambar: perhatikan letak sudut di antara sisi, atau sisi di antara sudut.', 'Cocokkan ukuran yang diketahui dengan syarat kongruen satu per satu. Adakah yang cocok?', contohLain('Contoh: diketahui AB, AC, dan ∠A. ∠A diapit AB dan AC, jadi syaratnya sisi-sudut-sisi.')],
     hintVisual: vis,
   };
 }
@@ -1209,7 +1209,7 @@ function genG5B(): Soal {
     return {
       node: 'g5b', kind: 'mataAngin', prompt: 'Arah ' + nm + ' sama dengan bearing …', visual: null, answer: ans,
       choices: susunP({ v: ans, why: null }, shuffle(MATA_ANGIN.filter(([n]) => n !== nm)).slice(0, 3).map(([n, x]) => ({ v: bearingL(x), why: 'Itu arah ' + n + '.' }))),
-      hints: ['Utara = 000°, lalu berputar searah jarum jam.', 'Setiap seperempat putaran searah jarum jam bertambah 90°.', 'Lihat mawar angin: arah di antaranya berada di tengah-tengah.', 'Cari dua arah utama yang mengapit ' + nm + ', lalu ambil tengahnya.', contohLain('Contoh: arah di antara utara dan timur adalah 045°.')],
+      hints: [d === 0 ? 'Bearing diukur dari utara dan ditulis dengan tiga angka. Kalau tepat menghadap utara, sudah berputar berapa derajat?' : 'Utara = 000°, lalu berputar searah jarum jam.', 'Setiap seperempat putaran searah jarum jam bertambah 90°.', 'Lihat mawar angin: arah di antaranya berada di tengah-tengah.', d % 90 === 0 ? 'Hitung berapa kali seperempat putaran searah jarum jam dari utara sampai ke ' + nm + '.' : 'Cari dua arah utama yang mengapit ' + nm + ', lalu ambil tengahnya.', contohLain('Contoh: arah di antara utara dan timur adalah 045°.')],
       hintVisual: { type: 'bearing', sudut: 0, acuan: 'U', label: '' },
     };
   }
@@ -1402,7 +1402,7 @@ function genD54(): Soal {
     return {
       node: 'd54', kind: 'frekRelatif', prompt: benda + ' dilempar ' + N + ' kali dan ' + hasil + ' sebanyak ' + k + ' kali. Berapa frekuensi relatifnya?', visual: null, answer: ans,
       choices: susunS(ans, [{ v: pecI(k, N - k), why: 'Bandingkan dengan seluruh lemparan, bukan dengan lemparan sisanya.' }, { v: pecI(N - k, N), why: 'Itu untuk hasil sebaliknya.' }, { v: N !== 100 ? pecI(k, 100) : pecI(k, 50), why: 'Bandingkan dengan ' + N + ' lemparan.' }, { v: pecI(k + 1, N), why: 'Hitung lagi banyak kejadiannya.' }]),
-      hints: ['Frekuensi relatif = banyak kejadian : banyak percobaan.', 'Kejadiannya terjadi ' + k + ' kali dari ' + N + ' lemparan.', 'Lihat kartu: pecahan dari hasil percobaan.', 'Tulis ' + k + '/' + N + ', lalu sederhanakan.', contohLain('Contoh: 12 kali dari 40 lemparan, frekuensi relatifnya 12/40 = 3/10.')],
+      hints: ['Frekuensi relatif = banyak kejadian : banyak percobaan.', 'Kejadiannya terjadi ' + k + ' kali dari ' + N + ' lemparan.', 'Lihat kartu: pecahan dari hasil percobaan.', 'Tulis banyak kejadian di atas dan banyak percobaan di bawah. Kalau keduanya bisa dibagi bilangan yang sama, sederhanakan.', contohLain('Contoh: 12 kali dari 40 lemparan, frekuensi relatifnya 12/40 = 3/10.')],
       hintVisual: { type: 'kartu', judul: 'Frekuensi relatif', kartu: [{ atas: String(k), bawah: 'kejadian' }, { atas: String(N), bawah: 'percobaan' }] },
     };
   }
