@@ -7,6 +7,7 @@ import type { RingkasUji } from './ujiawal.ts';
 import { MISI_AWAL } from './awal.ts';
 import type { Mode } from './jalur.ts';
 import { namaTempat } from './tempat.ts';
+import { alamatSitus } from './alamat.ts';
 
 export const BAB: Record<number, [NodeId, NodeId, NodeId]> = {
   1: ['n1', 'g1', 'a1'], 2: ['n3', 'g3', 'a3'], 3: ['b24', 'g21', 'a21'], 4: ['b27', 'g23', 'a24'], 5: ['b36', 'g31', 'a32'],
@@ -71,7 +72,7 @@ export const adaSurat = (S: State) => terbatas(S) && tamatBab(S, kelasGratis(S))
 export const bacaSurat = (t: string | null) => (/^[1-9]$/.test(t ?? '') ? Number(t) : null);
 export const pesanSurat = (kelas: number, alamat: string) => 'Ada surat bersegel dari Kapten Syams untuk Ayah Bunda.\n\nIsinya tentang tiga hal yang dikuasai di Bab 1 kelas ' + kelas + ', dan satu tantangan untuk dicoba bersama.\n\nBuka suratnya: ' + alamat + '/?surat=' + kelas;
 /** Alamat yang dikirim ke keluarga. */
-export const SITUS = 'https://alsyams-math-quest.vercel.app';
+export const SITUS = alamatSitus();
 /** Tempat orang tua bertanya dan meminta kode undangan. Hanya ditampilkan di layar orang tua. */
 export const kontakOrtu = (kelas: number) => ({
   wa: 'https://wa.me/628567892884?text=' + encodeURIComponent('Halo, saya ingin membuka versi lengkap Alsyams Math Quest untuk anak kelas ' + kelas + '.'),

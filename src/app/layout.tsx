@@ -1,14 +1,17 @@
 import type { Metadata, Viewport } from 'next';
 import { Gabarito, Plus_Jakarta_Sans } from 'next/font/google';
 import { SIAGA } from '@/lib/siaga.ts';
+import { RUMAH_BARU } from '@/lib/alamat.ts';
 import './globals.css';
 
 const judul = Gabarito({ subsets: ['latin'], variable: '--font-judul', display: 'swap' });
 const isi = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-isi', display: 'swap' });
 
 const deskripsi = 'Petualangan belajar matematika dari pulau ke pulau. Enam pulau untuk kelas 1 sampai 9 sudah bisa dimainkan, disusun dengan acuan Kurikulum Merdeka dan ditambah topik lanjutan.';
+// Vercel memberi alamat produksi yang terpendek. Kalau itu alsyams.id, yang dipakai tetap alamat aplikasi ini.
+const produksi = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'http://localhost:3000'),
+  metadataBase: new URL(produksi ? 'https://' + (produksi.endsWith('alsyams.id') ? RUMAH_BARU : produksi) : 'http://localhost:3000'),
   title: 'Alsyams Math Quest',
   description: deskripsi,
   applicationName: 'Alsyams Math Quest',
