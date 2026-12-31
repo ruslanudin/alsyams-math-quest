@@ -1,6 +1,6 @@
 /* Peta 3D di dalam permainan: laut dan sembilan pulau (Dunia), lalu jalan level (Pulau).
    Gambarnya dari src/lib/gambarPeta.ts. Jangan memakai light-dark() di luar @supports. */
-.laut{position:relative;background:var(--laut) center top/420px #158ba5;isolation:isolate}
+.laut{position:relative;background:var(--laut) center top/420px #1f7fd6;isolation:isolate}
 .laut::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(12,31,77,0) 30%,rgba(12,31,77,.55));pointer-events:none}
 
 /* ---------- peta dunia ---------- */
@@ -41,7 +41,7 @@
 .kepala .foto{flex:none;width:min(46%,300px);height:auto;margin:-6px -8px -10px 0}
 
 /* ---------- jalan level ---------- */
-.panggung{position:relative;margin-inline:-16px;overflow:hidden;background:var(--laut) center top/420px #158ba5}
+.panggung{position:relative;margin-inline:-16px;overflow:hidden;background:var(--laut) center top/420px #1f7fd6}
 .jalan{position:relative;width:100%;background:var(--hp) center top/430px 688px repeat-y}
 .simpul{position:absolute;left:calc(50% + var(--dx)*1px);width:166px;margin-left:-83px;display:flex;flex-direction:column;align-items:center;padding:0;text-align:center;z-index:1;border-radius:30px}
 .muka{position:relative;width:124px;height:124px;display:grid;place-items:center;background:var(--tombol) calc(var(--t)*-124px) 0/1488px 124px no-repeat;font:800 34px/1 var(--judul);transition:transform .15s}

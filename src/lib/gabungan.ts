@@ -1,4 +1,4 @@
-/* Jalur Gabungan: Jalur Merdeka sebagai tulang punggung, dan setiap topik langsung diteruskan ke tantangan dunianya.
+/* Jalur Gabungan: Jalur Indonesia sebagai tulang punggung, dan setiap topik langsung diteruskan ke tantangan dunianya.
    Bedanya dengan Jalur Dunia: urutannya berselang-seling, bukan semua materi dasar dulu, dan setiap topik cukup dipelajari sekali. */
 import type { InfoZona, NodeId } from './engine.ts';
 

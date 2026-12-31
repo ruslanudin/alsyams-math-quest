@@ -162,7 +162,7 @@ export const SYARAT_MISI: Record<number, NodeId[]> = { 1: ['n5', 'n6'], 2: ['b25
 export const misiTerbuka = (S: State, p = 1) => S.set.ujiBuka || SYARAT_MISI[p].every((id) => kuasai(S, id));
 export const misiSelesai = (S: State, p: number) => (p === 1 ? S.misi.selesai : !!({ 2: S.misi2, 3: S.misi3, 4: S.misi4, 5: S.misi5, 6: S.misi6 } as Record<number, { selesai: boolean } | undefined>)[p]?.selesai);
 export const bonusWajib = (S: State) => !!S.profil && S.profil.mode !== 'nasional';
-/** Level yang dihitung di satu zona menurut jalur anak, urut. Merdeka: level wajib. Dunia: level wajib, lalu semua tambahan. Gabungan: berselang-seling. */
+/** Level yang dihitung di satu zona menurut jalur anak, urut. Indonesia: level wajib. Dunia: level wajib, lalu semua tambahan. Gabungan: berselang-seling. */
 export const ruteZona = (S: State, z: InfoZona): NodeId[] => (!bonusWajib(S) ? wajibZona(z) : S.profil?.mode === 'padu' ? ruteGabungan(z) : [...wajibZona(z), ...z.bonus]);
 /** Tantangan dari level yang hanya lulus lewat uji awal atau gerbang. Di Jalur Gabungan ini ditunda ke akhir zona, supaya anak mulai dari titik mulainya. */
 const susulan = (S: State, z: InfoZona, id: NodeId) => { const s = z.bonus.includes(id) ? z.syarat[id] : undefined; return !!s && (S.nodes[s]?.bintang ?? 0) < 2 && kuasai(S, s); };

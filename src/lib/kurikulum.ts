@@ -1,4 +1,4 @@
-/* Peta jalur: Jalur Merdeka berisi level wajib menurut fase, Jalur Dunia berisi semuanya ditambah level tambahan,
+/* Peta jalur: Jalur Indonesia berisi level wajib menurut fase, Jalur Dunia berisi semuanya ditambah level tambahan,
    dan Jalur Gabungan berisi level wajib dan tambahan tanpa topik yang datang dua kali. */
 import * as E from './engine.ts';
 import type { NodeId } from './engine.ts';

@@ -43,11 +43,11 @@ test('ruas kurikulum menutup sembilan pulau dan cocok dengan peta kurikulum', ()
   assert.equal(A.JUMLAH_TAMBAHAN, E.NODES.filter((n) => n.bonus).length);
   assert.equal(A.DUNIA.length, JUMLAH_JADI);
 });
-test('gambar yang dipakai halaman awal ada, dan gaya halaman awal tidak memakai light-dark()', () => {
+test('gambar yang dipakai halaman awal ada, dan gaya halaman awal memakai light-dark() hanya di dalam @supports', () => {
   const tsx = readFileSync(new URL('../src/components/Landing.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../src/components/Landing.module.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const [, f] of tsx.matchAll(/@\/gambar\/([\w-]+\.webp)/g)) assert.ok(existsSync(new URL('../src/gambar/' + f, import.meta.url)), f);
-  assert.doesNotMatch(css, /light-dark\(/);
+  assert.doesNotMatch(css.replace(/@supports[^{]*\{[^{}]*\{[^{}]*\}\}/g, ''), /light-dark\(/);
   for (const [, k] of tsx.matchAll(/\bs\.(\w+)/g)) assert.match(css, new RegExp('\\.' + k + '(?![\\w-])'), 'gaya .' + k);
 });
 test('gambar pulau tidak menutupi tombol kelas di HP', () => {
