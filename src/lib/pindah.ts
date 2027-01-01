@@ -60,6 +60,12 @@ export async function tujuanPindah(L: Pick<Location, 'hostname' | 'pathname' | '
 }
 
 // ---------- alamat baru: membuka ----------
+/** "Kemajuan Umar dan Aisyah". Anak boleh bermain tanpa nama, jadi kalau ada yang kosong, pemainnya cukup dihitung. */
+export const sebutKemajuan = (nama: string[]): string => {
+  const N = nama.map((n) => n.trim());
+  if (N.every(Boolean)) return 'Kemajuan ' + N.join(', ').replace(/, ([^,]*)$/, N.length > 2 ? ', dan $1' : ' dan $1');
+  return N.length > 1 ? 'Kemajuan ' + N.length + ' pemain' : 'Kemajuanmu';
+};
 const bacaCatatan = (): Record<string, number> => { try { const x = JSON.parse(localStorage.getItem(KEY_PINDAH) ?? '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } };
 /** Memasukkan pemain dari alamat lama dan mengembalikan namanya. Kemajuan yang lebih baru di alamat ini tidak pernah ditimpa,
     dan pemain yang sudah dihapus di alamat ini tidak muncul lagi. */
@@ -84,6 +90,6 @@ export async function terimaPindahan(tanya: (pesan: string) => boolean = (p) => 
   if (!x) return [];
   // Tautan yang tidak datang dari alamat lama ditanyakan dulu.
   const dariLama = document.referrer.startsWith('https://' + RUMAH_LAMA + '/');
-  if (!dariLama && x.pemain.length && !tanya('Pindahkan kemajuan ' + x.pemain.map((p) => p.profil?.nama).join(', ') + ' ke alamat ini?')) return [];
+  if (!dariLama && x.pemain.length && !tanya(sebutKemajuan(x.pemain.map((p) => String(p.profil?.nama ?? ''))) + ' dari alamat lama ditemukan. Pindahkan ke sini?')) return [];
   return bongkar(x);
 }

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { ID_LAMA, KEY, bacaPemain, buangPemain, daftarPemain, jadikanAktif, pilihPemain } from '../src/lib/kunci.ts';
 import { baru, muat, pemainBaru, simpan, type State } from '../src/lib/store.ts';
 import { ISI_TANDA, KEPALA, RUMAH_BARU, RUMAH_LAMA, alamatSitus } from '../src/lib/alamat.ts';
-import { bacaSandi, sandikan, terimaPindahan, tujuanPindah } from '../src/lib/pindah.ts';
+import { bacaSandi, sandikan, sebutKemajuan, terimaPindahan, tujuanPindah } from '../src/lib/pindah.ts';
 
 /** Dua alamat dengan simpanan sendiri-sendiri, seperti di browser. */
 const G = globalThis as any;
@@ -74,6 +74,10 @@ test('tautan yang tidak datang dari alamat lama ditanyakan dulu, dan isi yang ru
   buka(t); assert.deepEqual(await terimaPindahan(() => true), ['Tamu']);
   for (const r of ['', 'g', 'gabc', 'pabc', 'x123', 'p' + btoa('{"v":2}'), 'p' + btoa('null')]) assert.equal(await bacaSandi(r), null, r);
   assert.equal((await bacaSandi('p' + btoa(JSON.stringify({ v: 1, aktif: null, pemain: [null, { id: '<b>', profil: { nama: 'a', kelas: 1 } }, { id: 'ok', profil: { nama: 5 } }] }))))!.pemain.length, 0);
+});
+
+test('pesan pindah tetap rapi untuk pemain tanpa nama', () => {
+  for (const [n, k] of [[['Umar'], 'Kemajuan Umar'], [['Umar', 'Aisyah'], 'Kemajuan Umar dan Aisyah'], [['Umar', 'Aisyah', 'Zahra'], 'Kemajuan Umar, Aisyah, dan Zahra'], [[''], 'Kemajuanmu'], [['Umar', ' ', 'Zahra'], 'Kemajuan 3 pemain']] as [string[], string][]) assert.equal(sebutKemajuan(n), k);
 });
 
 test('browser tanpa pemadatan tetap bisa memindahkan', async () => {

@@ -97,7 +97,7 @@ export default function App() {
       susul = setTimeout(siapDitekan);
     };
     // Alamat baru: buka dulu kemajuan yang dibawa dari alamat lama.
-    if (location.hash.startsWith(KEPALA)) void import('@/lib/pindah.ts').then((m) => m.terimaPindahan()).then((n) => { if (n.length) setPesan('Kemajuan ' + n.join(', ') + ' sudah ikut pindah ke sini.'); }, () => { /* tanpa internet */ }).finally(siapkan);
+    if (location.hash.startsWith(KEPALA)) void import('@/lib/pindah.ts').then(async (m) => { const n = await m.terimaPindahan(); if (n.length) setPesan(m.sebutKemajuan(n) + ' sudah ikut pindah ke sini.'); }, () => { /* tanpa internet */ }).finally(siapkan);
     else siapkan();
     // Pengunjung baru: mulai mengunduh permainan begitu mereka menyentuh halaman.
     const siap = () => unduh();
